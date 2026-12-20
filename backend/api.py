@@ -7,11 +7,11 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from .fixtures import valley, city, example
+from .fixtures import valley, city, example, pune
 from .network import MAX_CLOSED, distances, Scenario
 
 app = FastAPI(title="ReLink classroom simulator", version="0.1.0")
-scenarios = {s.id: s for s in (valley(), city(), example())}
+scenarios = {s.id: s for s in (valley(), city(), example(), pune())}
 root = Path(__file__).resolve().parents[1]
 Hour = Annotated[int, Field(ge=1, le=24)]
 

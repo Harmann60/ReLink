@@ -65,3 +65,24 @@ test('reject invalid counts and out-of-range repair times', () => {
     assert.throws(() => solve(city, { ...initial(city), ...cfg }))
   }
 })
+
+import corridors from '../src/corridors.json'
+
+test('Pune routes meet at the solver nodes and all communities recover', () => {
+  const n = networks.find((network) => network.id === 'pune')!
+  assert.equal(corridors.length, n.roads.length)
+  const locations = new Map<number, number[]>()
+  n.roads.forEach(({ a, b }, i) => {
+    const route = corridors[i]
+    assert.ok(route.length > 2)
+    for (const node of [a, b]) {
+      const point = node === a ? route[0] : route.at(-1)!
+      if (locations.has(node)) assert.deepEqual(point, locations.get(node))
+      locations.set(node, point)
+    }
+  })
+  assert.equal(locations.size, n.nodes.length)
+  const [plan] = solve(n, initial(n))
+  assert.equal(plan.timeline[0].isolated, 6300)
+  assert.equal(plan.timeline.at(-1)!.isolated, 0)
+})

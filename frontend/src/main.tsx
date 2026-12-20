@@ -29,6 +29,8 @@ import data from './networks.json'
 import { initial, solve, closed, stateAt, type Config, type Network, type Plan } from './engine'
 import { MapView, number } from './MapView'
 import { Editor, Dialog, Compare, Method, download } from './Details'
+import { StreetMap } from './StreetMap'
+import { Masthead } from './Masthead'
 import './style.css'
 
 const maps: Network[] = data
@@ -99,7 +101,10 @@ function Benefit({ plans, onCompare }: { plans: Plan[]; onCompare: () => void })
 }
 
 function App() {
-  const [region, setRegion] = useState(0)
+  const [region, setRegion] = useState(3)
+  const [street, setStreet] = useState(true)
+  const isPune = region === 3
+  const View = isPune && street ? StreetMap : MapView
   const n = maps[region]
   const [cfg, setCfg] = useState(() => initial(n))
   const [strategy, changeStrategy] = useState(0)
@@ -114,7 +119,7 @@ function App() {
   const snap = stateAt(plan, t)
   const count = closed(n, snap.mask).length
   const crew = cfg.crews
-  const SceneIcon = [Mountain, Building2, GitFork][region]
+  const SceneIcon = [Mountain, Building2, GitFork, MapIcon][region]
   const done = t === plan.finish
   function jump(hour: number) {
     play(false)
@@ -134,6 +139,7 @@ function App() {
   const [revision, bump] = useState(0)
   function reset(r = region) {
     bump((v) => v + 1)
+    setStreet(true)
     setRegion(r)
     update(initial(maps[r]))
     changeStrategy(0)
@@ -189,11 +195,18 @@ function App() {
         </div>
       </header>
 
+      <Masthead />
       <main className="wrap">
         <section className="row page-title">
           <div>
-            <h1>Road recovery simulator</h1>
-            <p>Test closures and plan repairs to restore hospital access.</p>
+            <h2>
+              {n.name} · {n.event}
+            </h2>
+            <p>
+              {isPune
+                ? 'Real street routes · Simulated closures, populations and times'
+                : 'Fictional network · Classroom simulation'}
+            </p>
           </div>
           <div className="tools">
             <label className="outline pick">
@@ -269,12 +282,26 @@ function App() {
         <div className="workspace">
           <section className="card map-card">
             <div className="row map-top">
-              <h2>Road network</h2>
+              {isPune ? (
+                <div className="views">
+                  {['Street map', 'Diagram'].map((label, i) => (
+                    <button
+                      key={label}
+                      aria-pressed={street === (i === 0)}
+                      onClick={() => setStreet(i === 0)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <h2>Road network</h2>
+              )}
               <span>
                 <MousePointer2 size={14} /> Select a road to change its status
               </span>
             </div>
-            <MapView
+            <View
               n={n}
               key={revision}
               cfg={cfg}
@@ -464,7 +491,7 @@ function App() {
           </aside>
         </div>
         <footer>
-          <span>Fictional roads and populations · For classroom simulation only</span>
+          <span>Classroom simulation only · No live traffic or emergency data</span>
           <span>ReLink · PBL-2</span>
         </footer>
       </main>
