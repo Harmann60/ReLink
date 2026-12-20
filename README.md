@@ -1,2 +1,114 @@
-# ReLink
-A road recovery simulator for comparing repair schedules, community isolation and access to hospitals after road closures. Built with React, TypeScript, FastAPI and NetworkX.
+# ReLink • Road recovery simulator
+
+SIT Pune · PBL-2 · Group 13 · Harman Jassal, Jalaj Maheshwari and Shubham Chitarkar
+
+**Question:** When one crew can repair only one road at a time, which repair order reduces the total time people spend cut off from a hospital?
+
+This first teaching prototype runs offline. The three diagrams use fictional links, residents, hospital locations and durations. Kinnaur and Pune inspire the layouts. They do not depict those places geographically. The program has no live road data or field validation. Use it for classroom studies only.
+
+## First run
+
+Open `ReLink.html` from the extracted folder in a current desktop browser. No server, internet connection, credentials or package installation is required for the demo.
+
+1. Choose **Two roads · Proposal example** and keep one crew. Select **Comparison**. The shortest repair takes two hours but reconnects fewer people.
+2. Compare the isolation totals. X first gives 3,000 × 4 + 500 × 6 = **15,000 person-hours**. Y first gives 500 × 2 + 3,000 × 6 = **19,000**. The reduction is 4,000 ÷ 19,000 ≈ **21.1%** for this constructed example only.
+3. Switch to two crews. Both roads can now start at hour zero. The two orders tie at **13,000 person-hours**. This is a useful check on what caused the earlier improvement.
+4. Switch to **Kinnaur**. Select a road to change its initial closure or **Edit scenario** to adjust durations. Select a community for its population and hospital travel time. Play the timeline or select any job to jump to its completion. Changing inputs restarts the clock. The reset button restores the example.
+5. Switch to **Pune**. Some people still have routes that take longer than usual. Compare the detour figures. **Export CSV** saves all strategies, repair assignments, restoration events and opening conditions. Edits are temporary, so export before switching examples.
+
+## Develop on Linux Mint
+
+Tested with Python 3.12 and Node.js 24. Use Python 3.11+ and a current Node 22 or 24. Run from the extracted ReLink folder. If you use Codex or a JetBrains IDE, open this folder as the project root.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the local URL Vite prints. The UI uses a generated NetworkX travel-time table. It can run independently from the Python API.
+
+For the optional local server, use a second terminal in the project root.
+
+```bash
+source .venv/bin/activate
+python -m uvicorn backend.api:app --reload
+```
+
+Open http://127.0.0.1:8000 for the built app or http://127.0.0.1:8000/docs for the API. The server uses the latest frontend build when available, otherwise the included offline copy. Vite provides live frontend edits.
+
+## Find the code
+
+| File | Responsibility |
+| --- | --- |
+| backend/fixtures.py | Three synthetic road networks, durations, populations and schematic geometry |
+| backend/network.py | Validates the graph and computes shortest hospital travel time with NetworkX |
+| backend/build_data.py | Compiles up to seven simultaneous closures into the offline dataset |
+| backend/api.py | FastAPI routes and independent Python scoring for a proposed schedule |
+| backend/osm_pilot.py | Separate command-line pilot for a small local OpenStreetMap XML extract |
+| frontend/src/engine.ts | Crew assignment, exhaustive order search, baselines and metrics |
+| frontend/src/main.tsx | Simulation, scenarios, plan selection and playback |
+| frontend/src/MapView.tsx | Interactive road diagram and illustrative contours |
+| frontend/src/Details.tsx | Editor, methodology, comparisons and CSV download |
+| scripts/check_results.py | Replays all default browser orders in Python and checks scores and timelines |
+
+## Rebuild and verify
+
+From the project root with the virtual environment active and npm dependencies installed, run the following after changing the graphs or the solver.
+
+```bash
+python -m backend.build_data
+python -m unittest discover -s tests -v
+cd frontend
+npm test
+npm run build
+cd ..
+python scripts/check_results.py
+cp frontend/dist/index.html ReLink.html
+```
+
+The test suite covers simultaneous openings, repair dependencies, empty schedules, input bounds, alternate routes and the worked example. The cross-check uses three networks, three crew counts and three policies for 27 cases. The offline HTML embeds its assets and third-party license notices.
+
+## How the model works
+
+The hospital is node zero. The graph compiler uses Dijkstra's algorithm to find travel times on undirected roads. Bit i of an integer represents the closure of road i. The browser looks up the time vector for the current set of closed roads whenever one or more repairs finish. The value −1 indicates no route. The lookup table is for small teaching graphs only.
+
+A crew takes the next available job as soon as it is free. Crews are identical. Each team can reach any worksite without delay. Durations are fixed at 1–24 hours. Crews do not share a job or stop mid-repair. Simultaneous completions are evaluated together. The model considers path dependencies for hospital access but does not simulate access constraints for machinery.
+
+ReLink searches all dispatch permutations with up to seven blocked links and one to three crews. Seven closures give at most 5,040 orders. Among schedules in that model it first minimizes **isolation**, then **detour burden**, then **time to finish all repairs**. Earlier objectives always take priority. The shortest-first plan is retained on an exact tie when optimal.
+
+- Isolation equals the number of people without a hospital route multiplied by the time in each state, summed across the timeline.
+- Detour burden equals extra minutes above the intact route for each reachable community multiplied by its population and hours in that state. This is exposure to increased travel times. It makes no claim about actual journeys.
+- Shortest first sorts by repair duration. Largest first sorts by how many residents each individual repair would reconnect at hour zero, breaking ties by shorter repairs. This static baseline can miss roads that only help when repaired together.
+
+The tool does not model resident-level fairness, uncertainty, flooding physics, hospital capacity or actual crew travel. A small remote community can wait longer under the total isolation objective. Check its wait separately before drawing conclusions.
+
+### Reference API
+
+GET /api/networks returns the graph definitions. POST /api/evaluate scores a given order using NetworkX directly. Indices are zero-based in the network's road list. Display code R01 corresponds to index 0. The supplied order defines all initial closures. An optional hours array must have one element per road.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/evaluate \
+  -H 'Content-Type: application/json' \
+  -d '{"network":"example","order":[0,1],"crews":1}'
+```
+
+## First geographic experiment
+
+The separate pilot accepts a small trusted, uncompressed local .osm XML file. The supplied XML and study JSON are fictional test fixtures. No real Kinnaur or Pune extract has been validated yet.
+
+```bash
+python -m backend.osm_pilot data/example.osm
+python -m backend.osm_pilot data/example.osm --study data/study.json
+```
+
+The first command lists directed graph edges. The second replays a chosen one-crew repair sequence. Swap the repair entries to reproduce the two-road comparison.
+
+For a small study area, keep a dated extract with enough surrounding roads to avoid clipping alternate routes. Use the edge listing to select checked road node IDs for the hospital entrance and communities. Prepare a separate study file with documented population assumptions. Each closure removes an entire way ID, which may cover many segments. Check way boundaries before interpreting results. The script rejects communities already disconnected before the scenario.
+
+The importer supports common motor-road classes and basic one-way and access tags. It omits detailed turn restrictions, conditional permissions, traffic speeds and road safety. Its output is a connectivity timeline, separate from the schematic UI. Keep source attribution and data permissions with your study. For OpenStreetMap data, see https://www.openstreetmap.org/copyright.
+
+**Next milestone:** pick one small study area, validate one hospital endpoint and three community endpoints, then compare two closure orders with the same durations. Document missing roads, alternative paths and assumptions before expanding to a full district.
