@@ -38,6 +38,6 @@ for line in result.stdout.splitlines():
         if [state[key] for state in expected['timeline']] != [state[key] for state in plan['timeline']]:
             raise AssertionError((item, plan['strategy'], key))
     count += 1
-if count != 27:
-    raise AssertionError(f"Expected 27 checks, got {count}")
-print(f"Passed {count} cross-checks across 3 networks, 3 crew counts and 3 strategies.")
+if count != 36:
+    raise AssertionError(f"Expected 36 checks, got {count}")
+print(f"Passed {count} cross-checks across 4 networks, 3 crew counts and 3 strategies.")
