@@ -33,7 +33,7 @@ test('Pune includes detours and resolves an isolation tie', () => {
   assert.equal(p.isolation, q.isolation)
   assert.deepEqual([p.delay, q.delay], [597700, 679200])
 })
-test('Kinnaur matches the Python result', () => {
+test('Valley matches the Python result', () => {
   assert.equal(solve(valley, initial(valley))[0].isolation, 63600)
 })
 test('scores cannot grow as roads reopen and each job uses a free crew', () => {
@@ -68,24 +68,30 @@ test('reject invalid counts and out-of-range repair times', () => {
 
 import corridors from '../src/corridors.json'
 
-test('Pune routes meet at the solver nodes and all communities recover', () => {
-  const n = networks.find((network) => network.id === 'pune')!
-  assert.equal(corridors.length, n.roads.length)
-  const locations = new Map<number, number[]>()
-  n.roads.forEach(({ a, b }, i) => {
-    const route = corridors[i]
-    assert.ok(route.length > 2)
-    for (const node of [a, b]) {
-      const point = node === a ? route[0] : route.at(-1)!
-      if (locations.has(node)) assert.deepEqual(point, locations.get(node))
-      locations.set(node, point)
-    }
+import kalpa from '../src/kalpa.json'
+
+for (const [id, routes, isolated] of [
+  ['pune', corridors, 6300],
+  ['kalpa', kalpa, 9350],
+] as const)
+  test(id + ' routes meet at the solver nodes and all communities recover', () => {
+    const n = networks.find((network) => network.id === id)!
+    assert.equal(routes.length, n.roads.length)
+    const locations = new Map<number, number[]>()
+    n.roads.forEach(({ a, b }, i) => {
+      const route = routes[i]
+      assert.ok(route.length > 2)
+      for (const node of [a, b]) {
+        const point = node === a ? route[0] : route.at(-1)!
+        if (locations.has(node)) assert.deepEqual(point, locations.get(node))
+        locations.set(node, point)
+      }
+    })
+    assert.equal(locations.size, n.nodes.length)
+    const [plan] = solve(n, initial(n))
+    assert.equal(plan.timeline[0].isolated, isolated)
+    assert.equal(plan.timeline.at(-1)!.isolated, 0)
   })
-  assert.equal(locations.size, n.nodes.length)
-  const [plan] = solve(n, initial(n))
-  assert.equal(plan.timeline[0].isolated, 6300)
-  assert.equal(plan.timeline.at(-1)!.isolated, 0)
-})
 
 import { hospitalRoute, manualPlan, nextImprovement, reconcileOrder } from '../src/engine'
 
