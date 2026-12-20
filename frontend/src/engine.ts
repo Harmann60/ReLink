@@ -21,7 +21,7 @@ export interface Config {
   hours: number[]
   crews: number
 }
-export type Strategy = 'ReLink' | 'Shortest first' | 'Largest first'
+export type Strategy = 'ReLink' | 'Shortest first' | 'Largest first' | 'My plan'
 export interface Job {
   road: number
   start: number
@@ -166,4 +166,50 @@ export function stateAt(plan: Plan, t: number) {
     result = state
   }
   return result
+}
+
+// Distances strictly decrease on each open edge of a shortest path.
+// Road order breaks ties so the route is reproducible across views.
+export function hospitalRoute(n: Network, mask: number, start: number) {
+  const times = n.times[mask]
+  if (!times || !Number.isInteger(start) || !n.nodes[start])
+    throw new Error('Unknown road state or location')
+  if (times[start] < 0) return null
+  const nodes = [start],
+    roads: number[] = []
+  let from = start
+  while (from !== 0) {
+    const edge = n.roads.findIndex(({ a, b, minutes }, i) => {
+      if (mask & (1 << i) || (a !== from && b !== from)) return false
+      const to = from === a ? b : a
+      return times[to] >= 0 && times[from] === times[to] + minutes
+    })
+    if (edge === -1) throw new Error('Travel times do not match the road network')
+    const r = n.roads[edge]
+    from = r.a === from ? r.b : r.a
+    roads.push(edge)
+    nodes.push(from)
+  }
+  return { nodes, roads, minutes: times[start] }
+}
+
+export function nextImprovement(n: Network, plan: Plan, t: number, site: number) {
+  const now = n.times[stateAt(plan, t).mask]![site]
+  return plan.timeline.find((event) => {
+    const minutes = n.times[event.mask]![site]
+    return event.at > t && minutes >= 0 && (now < 0 || minutes < now)
+  })
+}
+
+// Keep relative priorities when crews or durations change. Opening a road
+// removes its job. New closures are appended to the existing queue.
+export function reconcileOrder(n: Network, cfg: Config, order: number[]) {
+  const ids = closed(n, cfg.mask)
+  return [...order.filter((i) => ids.includes(i)), ...ids.filter((i) => !order.includes(i))]
+}
+export function manualPlan(n: Network, cfg: Config, order: number[]) {
+  const ids = closed(n, cfg.mask)
+  if (order.length !== ids.length || ids.some((i) => !order.includes(i)))
+    throw new Error('Choose each closed road once')
+  return evaluate(n, cfg, schedule(order, cfg), 'My plan')
 }

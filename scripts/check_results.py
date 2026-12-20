@@ -1,4 +1,4 @@
-"""Check every default browser schedule against the Python evaluator."""
+"""Check the three default schedules and one manual order against the Python evaluator."""
 from pathlib import Path
 import json
 import subprocess
@@ -10,11 +10,13 @@ sys.path.insert(0,str(root))
 from backend.api import RequestPlan, score
 
 run_js = """
-import { solve, initial } from './src/engine.ts'
+import { solve, initial, manualPlan, closed } from './src/engine.ts'
 import networks from './src/networks.json' with {type:'json'}
 for (const net of networks) {
     for(const crews of [1,2,3]) {
-        for(const plan of solve(net, {...initial(net),crews})) {
+        const cfg={...initial(net),crews}
+        const manual=manualPlan(net,cfg,closed(net,cfg.mask).reverse())
+        for(const plan of [...solve(net,cfg),manual]) {
             console.log(JSON.stringify({network:net.id,crews,plan}))
         }
     }
@@ -38,6 +40,6 @@ for line in result.stdout.splitlines():
         if [state[key] for state in expected['timeline']] != [state[key] for state in plan['timeline']]:
             raise AssertionError((item, plan['strategy'], key))
     count += 1
-if count != 36:
-    raise AssertionError(f"Expected 36 checks, got {count}")
-print(f"Passed {count} cross-checks across 4 networks, 3 crew counts and 3 strategies.")
+if count != 48:
+    raise AssertionError(f"Expected 48 checks, got {count}")
+print(f"Passed {count} cross-checks across 4 networks, 3 crew counts and 4 plans.")

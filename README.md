@@ -6,6 +6,13 @@ SIT Pune · PBL-2 · Group 13 · Harman Jassal, Jalaj Maheshwari and Shubham Chi
 
 ReLink opens on **Pune Central · Flood drill**. Explore ten real street routes on an offline Leaflet map. Select a route to change its closure, select a marker for hospital travel time, or switch to Diagram without losing your edits. Play the schedule to watch access return. [GSAP](https://github.com/greensock/GSAP) animates the introduction and drives [Lenis](https://github.com/darkroomengineering/lenis) scrolling. Both respect reduced motion.
 
+### A one-minute Pune demo
+
+1. Select **Trace route → Shivajinagar**. With the default five closures, 6,300 simulated residents have no hospital route. The first Deccan repair reconnects 5,100 of them.
+2. Select **Access returns · 2h**. Follow the blue 24-minute route to the hospital. Jump to the next improvement or press play. By hour 14 the trip takes six minutes. Numbered circles show active crews and the fraction of each repair completed. They mark the worksite, without modelling vehicle travel.
+3. Open **Build my plan**. Move a road up or down and watch the isolation score change. **Use my plan** adds your order to playback, comparisons and CSV export. All plans use the same crews, closures and durations. Edits keep your priority order for remaining roads. New closures go to the end. Reset, clear all closures or switch scenarios to discard your order.
+4. Select a coloured time block in **Hospital access by community** to replay a different location and hour. **Focus mode** hides the banner during presentations. Escape exits it.
+
 ### Map data and assumptions
 
 The Pune Central map uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The route geometry in `frontend/src/corridors.json` comes from the [OSRM](https://project-osrm.org/) driving service, in road order as latitude/longitude pairs. The offline backdrop in `frontend/src/pune.svg` uses [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/) vector data (20261214_190122_pt, zoom 13, x 5775–5777, y 3666–3667). The source map data and derived route database remain available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The map needs no API key or network connection.
@@ -58,6 +65,8 @@ Open http://127.0.0.1:8000 for the built app or http://127.0.0.1:8000/docs for t
 | frontend/src/engine.ts | Crew assignment, exhaustive order search, baselines and metrics |
 | frontend/src/main.tsx | Simulation, scenarios, plan selection and playback |
 | frontend/src/MapView.tsx | Interactive road diagram and illustrative contours |
+| frontend/src/StreetMap.tsx | Pune map, crew markers and animated route trace |
+| frontend/src/Recovery.tsx | Manual dispatch queue, route details and interactive access timeline |
 | frontend/src/Details.tsx | Editor, methodology, comparisons and CSV download |
 | scripts/check_results.py | Replays all default browser orders in Python and checks scores and timelines |
 
@@ -76,7 +85,7 @@ python scripts/check_results.py
 cp frontend/dist/index.html ReLink.html
 ```
 
-The test suite covers simultaneous openings, repair dependencies, empty schedules, input bounds, alternate routes and the worked example. The cross-check uses four networks, three crew counts and three policies for 36 cases. The offline HTML embeds its assets and third-party license notices.
+The test suite covers simultaneous openings, repair dependencies, empty schedules, input bounds, alternate routes and the worked example. The cross-check uses four networks, three crew counts and three built-in policies and a manual order for 48 cases. The offline HTML embeds its assets and third-party license notices.
 
 ## How the model works
 

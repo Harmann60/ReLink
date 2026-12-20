@@ -86,3 +86,62 @@ test('Pune routes meet at the solver nodes and all communities recover', () => {
   assert.equal(plan.timeline[0].isolated, 6300)
   assert.equal(plan.timeline.at(-1)!.isolated, 0)
 })
+
+import { hospitalRoute, manualPlan, nextImprovement, reconcileOrder } from '../src/engine'
+
+test('all routes use open roads and match NetworkX travel times for every valid closure set', () => {
+  for (const n of networks) {
+    n.times.forEach((times, mask) => {
+      times?.forEach((time, site) => {
+        const route = hospitalRoute(n, mask, site)
+        if (time === -1) {
+          assert.equal(route, null)
+          return
+        }
+        assert.ok(route)
+        assert.equal(route.nodes[0], site)
+        assert.equal(route.nodes.at(-1), 0)
+        let sum = 0
+        route.roads.forEach((id, i) => {
+          assert.equal(mask & (1 << id), 0)
+          const r = n.roads[id]
+          assert.ok(
+            (route.nodes[i] === r.a && route.nodes[i + 1] === r.b) ||
+              (route.nodes[i] === r.b && route.nodes[i + 1] === r.a),
+          )
+          sum += r.minutes
+        })
+        assert.equal(sum, time)
+        assert.equal(route.minutes, time)
+      })
+    })
+  }
+})
+
+test('Shivajinagar reconnects via Deccan before regaining its normal route', () => {
+  const n = networks[3],
+    [plan] = solve(n, initial(n))
+  const reopened = nextImprovement(n, plan, 0, 1)!
+  assert.equal(reopened.at, 2)
+  assert.equal(hospitalRoute(n, reopened.mask, 1)?.minutes, 24)
+  assert.deepEqual(hospitalRoute(n, reopened.mask, 1)?.nodes, [1, 2, 3, 4, 5, 6, 0])
+  assert.equal(nextImprovement(n, plan, 2, 1)?.at, 7)
+  assert.equal(nextImprovement(n, plan, 14, 1), undefined)
+  assert.equal(hospitalRoute(n, 0, 1)?.minutes, 6)
+})
+
+test('manual plans respect simultaneous repairs and reject duplicate, missing, or open roads', () => {
+  const cfg = initial(example)
+  assert.equal(manualPlan(example, cfg, [1, 0]).isolation, 19000)
+  assert.equal(manualPlan(example, cfg, [0, 1]).isolation, 15000)
+  for (const order of [
+    [1, 0],
+    [0, 1],
+  ])
+    assert.equal(manualPlan(example, { ...cfg, crews: 2 }, order).isolation, 13000)
+  for (const order of [[1], [1, 1], [1, 2]]) assert.throws(() => manualPlan(example, cfg, order))
+  const n = networks[3],
+    changed = { ...initial(n), mask: 7 }
+  assert.deepEqual(reconcileOrder(n, changed, [2, 8, 9, 0]), [2, 0, 1])
+  assert.equal(manualPlan(n, { ...changed, mask: 0 }, []).finish, 0)
+})
