@@ -1,0 +1,86 @@
+"""Local web server and reference calculation for dispatch orders."""
+from pathlib import Path
+import heapq
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+from .fixtures import valley, city, example
+from .network import MAX_CLOSED, distances, Scenario
+
+app = FastAPI(title="ReLink classroom simulator", version="0.1.0")
+scenarios = {s.id: s for s in (valley(), city(), example())}
+root = Path(__file__).resolve().parents[1]
+Hour = Annotated[int, Field(ge=1, le=24)]
+
+
+class RequestPlan(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    network: str = 'example'
+    order: list[int] = Field(max_length=MAX_CLOSED, description="Zero-based road indices in dispatch order. These are exactly the initial closures.")
+    crews: int = Field(default=1, ge=1, le=3)
+    hours: list[Hour] | None = Field(default=None, description="Optional duration for every road, in network order.")
+
+
+def evaluate(s: Scenario, request: RequestPlan):
+    """Independently score a dispatch permutation from raw edges, with no lookup table."""
+    order = request.order
+    if len(order) != len(set(order)) or any(i < 0 or i >= len(s.roads) for i in order):
+        raise ValueError("Use each closed road index once and stay within this network.")
+    if request.hours is not None and len(request.hours) != len(s.roads):
+        raise ValueError("Supply one duration per road or omit hours.")
+    durations = request.hours or [r.hours for r in s.roads]
+    mask = sum(1 << i for i in order)
+    free = [(0, i+1) for i in range(request.crews)]
+    completed = {}
+    jobs = []
+    for index in order:
+        start, crew = heapq.heappop(free)
+        end = start + durations[index]
+        completed.setdefault(end, []).append(index)
+        heapq.heappush(free, (end, crew))
+        jobs.append(dict(index=index, crew=crew, start=start, end=end))
+
+    baseline = distances(s, 0)
+    isolation = delay = previous = 0
+    timeline = []
+    for at, repairs in [(0, []), *sorted(completed.items())]:
+        if timeline:
+            isolation += timeline[-1]['isolated'] * (at - previous)
+            delay += timeline[-1]['extra'] * (at - previous)
+        for i in repairs:
+            mask &= ~(1 << i)
+        travel = distances(s, mask)
+        isolated = sum(v.population for v, d in zip(s.nodes, travel) if d < 0)
+        extra = sum(v.population * max(t - b, 0)
+                    for v, t, b in zip(s.nodes, travel, baseline))
+        timeline.append(dict(at=at, isolated=isolated, extra=extra, travel=travel))
+        previous = at
+    return dict(isolation=isolation, delay=delay, finish=previous, timeline=timeline, jobs=jobs)
+
+
+@app.get("/api/networks")
+def networks():
+    return list(scenarios.values())
+
+
+@app.post("/api/evaluate")
+def score(plan: RequestPlan):
+    if plan.network not in scenarios:
+        raise HTTPException(404, "Unknown network")
+    try:
+        return evaluate(scenarios[plan.network], plan)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/", include_in_schema=False)
+def simulator():
+    path = root / "frontend/dist/index.html"
+    if not path.is_file():
+        path = root / "ReLink.html"
+    if not path.is_file():
+        raise HTTPException(503, "Run npm run build in frontend first.")
+    return FileResponse(path)
