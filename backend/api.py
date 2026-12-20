@@ -7,11 +7,11 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from .fixtures import valley, city, example, pune
+from .fixtures import valley, city, example, pune, kalpa
 from .network import MAX_CLOSED, distances, Scenario
 
 app = FastAPI(title="ReLink classroom simulator", version="0.1.0")
-scenarios = {s.id: s for s in (valley(), city(), example(), pune())}
+scenarios = {s.id: s for s in (valley(), city(), example(), pune(), kalpa())}
 root = Path(__file__).resolve().parents[1]
 Hour = Annotated[int, Field(ge=1, le=24)]
 
@@ -84,3 +84,65 @@ def simulator():
     if not path.is_file():
         raise HTTPException(503, "Run npm run build in frontend first.")
     return FileResponse(path)
+
+
+class OptimizeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    network: str
+    closed: list[int] = Field(max_length=MAX_CLOSED)
+    crews: int = Field(default=1, ge=1, le=3)
+    hours: list[Hour] | None = Field(default=None, max_length=14)
+
+
+@app.post("/api/optimize")
+def optimize(request: OptimizeRequest):
+    """Enumerate bounded dispatch orders, caching distances for each closure mask."""
+    from functools import lru_cache
+    from itertools import permutations
+    from math import factorial
+
+    network = scenarios.get(request.network)
+    if network is None:
+        raise HTTPException(404, "Unknown network")
+    roads = request.closed
+    if len(set(roads)) != len(roads) or any(i < 0 or i >= len(network.roads) for i in roads):
+        raise HTTPException(422, "Supply distinct valid road indices.")
+    if request.hours is not None and len(request.hours) != len(network.roads):
+        raise HTTPException(422, "Supply one duration for every road.")
+    hours = request.hours or [r.hours for r in network.roads]
+    initial = sum(1 << i for i in roads)
+    usual = distances(network, 0)
+
+    @lru_cache(maxsize=128)
+    def impact(mask):
+        travel = distances(network, mask)
+        isolated = sum(v.population for v, t in zip(network.nodes, travel) if t < 0)
+        detour = sum(v.population * max(t-b, 0)
+                      for v, t, b in zip(network.nodes, travel, usual))
+        return isolated, detour
+
+    def objective(order):
+        ready = [0] * request.crews
+        events = {}
+        for i in order:
+            done = ready[0] + hours[i]
+            heapq.heapreplace(ready, done)
+            events[done] = events.get(done, 0) | (1 << i)
+        mask = initial
+        last = isolation = delay = 0
+        for at in sorted(events):
+            people, extra = impact(mask)
+            isolation += people * (at-last)
+            delay += extra * (at-last)
+            mask &= ~events[at]
+            last = at
+        return isolation, delay, last
+
+    # Reproduce the offline solver's deterministic tie break.
+    shortest = sorted(roads, key=lambda i: (hours[i], i))
+    best = min(permutations(sorted(roads)), key=objective)
+    if objective(shortest) == objective(best):
+        best = shortest
+    plan = RequestPlan(network=request.network, order=list(best), crews=request.crews,
+                       hours=hours)
+    return dict(order=list(best), checked=factorial(len(roads)), **evaluate(network, plan))
