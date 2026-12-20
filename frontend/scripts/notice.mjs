@@ -4,6 +4,8 @@ const libs = [
   'react',
   'react-dom',
   'scheduler',
+  'lenis',
+  'leaflet',
   'd3-array',
   'd3-geo',
   'd3-contour',
@@ -16,5 +18,7 @@ const text = libs
   .join('\n\n')
 appendFileSync(
   'dist/index.html',
-  '\n<!-- Third-party notices\n' + text.replaceAll('-->', '-- >') + '\n-->\n',
+  '\n<!-- Third-party notices\nGSAP © GreenSock · https://gsap.com/standard-license/\n' +
+    text.replaceAll('-->', '-- >') +
+    '\n-->\n',
 )
