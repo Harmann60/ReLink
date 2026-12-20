@@ -45,3 +45,22 @@ class ReLinkTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OptimizerTests(unittest.TestCase):
+    def test_dispatch(self):
+        from backend.api import optimize, OptimizeRequest
+        for crew, expected in [(1, 15000), (2, 13000)]:
+            result = optimize(OptimizeRequest(network='example', closed=[1,0], crews=crew))
+            self.assertEqual(result['isolation'], expected)
+            self.assertEqual(result['checked'], 2)
+        empty = optimize(OptimizeRequest(network='kalpa', closed=[]))
+        self.assertEqual(empty['finish'], 0)
+        result = optimize(OptimizeRequest(network='example', closed=[1,0], hours=[12,1]))
+        self.assertEqual(result['order'], [1,0])
+
+    def test_invalid_inputs(self):
+        from backend.api import optimize, OptimizeRequest, HTTPException
+        for fields in (dict(closed=[0,0]), dict(closed=[2]), dict(closed=[1],hours=[1])):
+            with self.assertRaises(HTTPException):
+                optimize(OptimizeRequest(network='example', **fields))

@@ -7,8 +7,9 @@ import { hospitalRoute } from './engine'
 import base from './pune.svg?raw'
 import geometry from './corridors.json'
 
-const routes = geometry as L.LatLngTuple[][]
-const bounds = L.latLngBounds(routes.flat())
+import hpGeometry from './kalpa.json'
+import hpBase from './kalpa.svg?raw'
+import { workVehicle } from './Vehicle'
 type Props = ComponentProps<typeof MapView>
 
 // Give map features the same controls as the keyboard-accessible diagram.
@@ -30,13 +31,16 @@ function activate(layer: L.Path, name: string, select: () => void) {
 
 export function StreetMap(props: Props) {
   const { n, snap, cfg, hot, origin, jobs, hour } = props
+  const hp = n.id === 'kalpa'
+  const routes = (hp ? hpGeometry : geometry) as L.LatLngTuple[][]
   const el = useRef<HTMLDivElement>(null)
   const fit = useRef(() => {})
   const current = useRef(props)
-  const roads = useRef<{ line: L.Polyline; hit: L.Polyline; badge: L.Marker }[]>([])
+  const roads = useRef<
+    { line: L.Polyline; hit: L.Polyline; vehicle: ReturnType<typeof workVehicle> }[]
+  >([])
   const sites = useRef<L.CircleMarker[]>([])
   const trace = useRef<L.Polyline[]>([])
-  const mapRef = useRef<L.Map | null>(null)
   useLayoutEffect(() => {
     current.current = props
   })
@@ -44,11 +48,11 @@ export function StreetMap(props: Props) {
     const map = L.map(el.current!, {
       zoomSnap: 0.1,
       scrollWheelZoom: false,
-      minZoom: 12,
+      minZoom: 11,
       maxZoom: 16,
       zoomAnimation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
     })
-    mapRef.current = map
+    const bounds = L.latLngBounds(routes.flat())
     fit.current = () => map.fitBounds(bounds, { padding: [45, 41], animate: false })
     fit.current()
     const observer = new ResizeObserver(() => {
@@ -57,12 +61,18 @@ export function StreetMap(props: Props) {
     })
     observer.observe(el.current!)
     map.attributionControl.setPrefix(false)
-    const extent = L.latLngBounds([18.4796090558, 73.7841796875], [18.5629474429, 73.916015625])
-    const background = new DOMParser().parseFromString(base, 'image/svg+xml').documentElement
+    const extent = hp
+      ? L.latLngBounds([31.495, 78.192], [31.583, 78.332])
+      : L.latLngBounds([18.4796090558, 73.7841796875], [18.5629474429, 73.916015625])
+    const background = new DOMParser().parseFromString(
+      hp ? hpBase : base,
+      'image/svg+xml',
+    ).documentElement
     L.svgOverlay(background as unknown as SVGSVGElement, extent, {
       pane: 'tilePane',
-      attribution:
-        '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://openmaptiles.org">OpenMapTiles</a> · OSRM',
+      attribution: hp
+        ? '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>'
+        : '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://openmaptiles.org">OpenMapTiles</a> · OSRM',
     }).addTo(map)
     map.setMaxBounds(extent)
     const points: L.LatLngTuple[] = []
@@ -84,14 +94,7 @@ export function StreetMap(props: Props) {
       const path = activate(hit, r.name, () => current.current.toggle(i))
       path.addEventListener('focus', () => current.current.setHot(i))
       path.addEventListener('blur', () => current.current.setHot(-1))
-      // Place repair badges clear of the tightly spaced central junction labels.
-      const position = [0.24, 0.73, 0.56, 0.44, 0.58, 0.63, 0.54, 0.35, 0.31, 0.51][i]
-      const badge = L.marker(coords[Math.floor(coords.length * position)], {
-        keyboard: false,
-        interactive: false,
-        icon: L.divIcon({ className: 'work-pin', iconSize: [30, 30], html: '<span></span>' }),
-      })
-      return { line, hit, badge }
+      return { line, hit, vehicle: workVehicle(map, coords) }
     })
     trace.current = [
       L.polyline([], { color: '#fff', weight: 10, interactive: false }).addTo(map),
@@ -115,8 +118,9 @@ export function StreetMap(props: Props) {
       marker.bindTooltip(i ? n.nodes[i].name : '✚ Hospital', {
         permanent: true,
         interactive: true,
-        direction: i === 5 ? 'bottom' : 'top',
-        offset: [0, i === 5 ? 7 : -7],
+        direction:
+          hp && i === 7 ? 'right' : (hp ? [0, 4, 3].includes(i) : i === 5) ? 'bottom' : 'top',
+        offset: hp && i === 7 ? [5, 0] : [0, (hp ? [0, 4, 3].includes(i) : i === 5) ? 7 : -7],
         className: i ? 'district' : 'district hospital',
       })
       if (!i) marker.bindPopup('<b>' + n.nodes[0].name + '</b><br>Simulated hospital access point')
@@ -137,8 +141,8 @@ export function StreetMap(props: Props) {
     })
     return () => {
       observer.disconnect()
+      roads.current.forEach((r) => r.vehicle.clear())
       map.remove()
-      mapRef.current = null
     }
   }, [n])
   useLayoutEffect(() => {
@@ -154,19 +158,18 @@ export function StreetMap(props: Props) {
     })
   }, [n, snap, cfg, hot])
   useLayoutEffect(() => {
-    const map = mapRef.current!
-    roads.current.forEach(({ badge }, i) => {
+    roads.current.forEach(({ vehicle }, i) => {
       const job = jobs.find((j) => j.road === i && j.start <= hour && j.end > hour)
-      if (!job) {
-        badge.remove()
-        return
-      }
-      if (!map.hasLayer(badge)) badge.addTo(map)
-      const pin = badge.getElement()!
-      pin.firstElementChild!.textContent = 'C' + (job.crew + 1)
-      pin.style.setProperty('--progress', (100 * (hour - job.start)) / (job.end - job.start) + '%')
+      if (!job) vehicle.clear()
+      else
+        vehicle.move(
+          (hour - job.start) / (job.end - job.start),
+          job.crew,
+          props.playing,
+          props.speed,
+        )
     })
-  }, [jobs, hour, n])
+  }, [jobs, hour, n, props.playing, props.speed])
   useLayoutEffect(() => {
     const path = hospitalRoute(n, snap.mask, origin)
     const coords =
@@ -195,7 +198,7 @@ export function StreetMap(props: Props) {
   }, [n, snap, origin])
   return (
     <div className="geo" data-lenis-prevent-touch="">
-      <div ref={el} className="street" aria-label="Pune street map" />
+      <div ref={el} className="street" aria-label={hp ? 'Kinnaur street map' : 'Pune street map'} />
       <button className="fit" title="Fit network" onClick={() => fit.current()}>
         <Scan />
       </button>

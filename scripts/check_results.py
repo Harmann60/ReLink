@@ -7,7 +7,7 @@ import sys
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
 
-from backend.api import RequestPlan, score
+from backend.api import RequestPlan, score, OptimizeRequest, optimize
 
 run_js = """
 import { solve, initial, manualPlan, closed } from './src/engine.ts'
@@ -33,6 +33,11 @@ for line in result.stdout.splitlines():
     plan = item.pop('plan')
     request = RequestPlan(**item, order=[job['road'] for job in plan['jobs']])
     expected = score(request)
+    if plan['strategy'] == 'ReLink':
+        result = optimize(OptimizeRequest(network=request.network, closed=request.order,
+                                          crews=request.crews))
+        if result['order'] != request.order:
+            raise AssertionError((request, result['order']))
     for key in ['isolation','delay','finish']:
         if expected[key] != plan[key]:
             raise AssertionError((item, plan['strategy'], key))
@@ -40,6 +45,6 @@ for line in result.stdout.splitlines():
         if [state[key] for state in expected['timeline']] != [state[key] for state in plan['timeline']]:
             raise AssertionError((item, plan['strategy'], key))
     count += 1
-if count != 48:
-    raise AssertionError(f"Expected 48 checks, got {count}")
-print(f"Passed {count} cross-checks across 4 networks, 3 crew counts and 4 plans.")
+if count != 60:
+    raise AssertionError(f"Expected 60 checks, got {count}")
+print(f"Passed {count} cross-checks across 5 networks, 3 crew counts and 4 plans.")

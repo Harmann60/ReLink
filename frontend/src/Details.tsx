@@ -121,16 +121,18 @@ export function Method() {
     <div className="dlg-content prose">
       <p>
         ReLink compares schedules for restoring access to one hospital. Pune Central shows ten
-        routes from OpenStreetMap via OSRM. Each route acts as one two-way link. Crossings and
-        shared streets do not create additional connections. The hospital point, populations,
-        closures and travel and repair times are simulated. Other networks are fictional. This is a
-        classroom model for research, unsuitable for emergency use.
+        routes from OpenStreetMap via OSRM. Kinnaur shows seven corridors from OpenStreetMap in
+        Himachal Pradesh. Each route acts as one two-way link. Crossings and shared streets do not
+        create additional connections. The hospital point, populations, closures and travel and
+        repair times are simulated. Other networks are fictional. This is a classroom model for
+        research, unsuitable for emergency use.
       </p>
       <h3>Follow a community</h3>
       <p>
-        Select a location or choose Trace route. Blue shows a shortest available route. On the Pune
-        street map, numbered badges mark work in progress. Each ring represents the fraction of a
-        repair completed. Click a road to change the starting closures and reset the clock.
+        Select a location or choose Trace route. Blue shows a shortest available route. On either
+        street map, a truck shows how much of a repair is complete. Its position is illustrative.
+        Road access changes only after the entire repair. Click a road to change the starting
+        closures and reset the clock.
       </p>
       <h3>Test your own priorities</h3>
       <p>
@@ -292,9 +294,11 @@ export function download(n: Network, cfg: Config, plans: Plan[]) {
       'ReLink sample simulation',
       n.name,
       n.event,
-      n.id === 'pune'
-        ? 'Simulated data · Routes © OpenStreetMap contributors via OSRM (ODbL)'
-        : 'Fictional data for classroom use',
+      n.id === 'kalpa'
+        ? 'Simulated data · © OpenStreetMap contributors (ODbL)'
+        : n.id === 'pune'
+          ? 'Simulated data · Routes © OpenStreetMap contributors via OSRM (ODbL)'
+          : 'Fictional data for classroom use',
     ],
     ['Crews', cfg.crews],
     [],

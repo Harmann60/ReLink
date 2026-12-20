@@ -15,7 +15,7 @@ def sites(names, residents, coords):
 # Each path is the centreline between two site indices. Road times are symmetric.
 def valley():
     return Scenario(
-        id="valley", name="Kinnaur", event="Landslides",
+        id="valley", name="Valley", event="Fictional landslides",
         nodes=sites(
             ["Valley Hospital", "Pine Ridge", "Cedar Pass", "North Peak", "High Meadow",
              "West Bend", "River Gate", "Willow", "South Bank", "Oak Hollow", "East Bank"],
@@ -95,4 +95,25 @@ def pune():
             road("East Street link",6,0,3,1,"L548 185"),
             road("Bund Garden link",7,0,5,2,"L548 185",True),
             road("Sassoon approach",4,0,5,3,"L548 185",True),
+        ])
+
+
+def kalpa():
+    """Seven mapped Kinnaur links. Names describe areas served, times are simulated."""
+    return Scenario(
+        id="kalpa", name="Kinnaur, Himachal", event="Landslide drill",
+        nodes=sites(
+            ["Hospital approach", "Chini", "Peo junction", "Sharbo", "Kalpa",
+             "Chungling", "Kothi", "Reckong Peo"],
+            [0, 410, 630, 850, 2200, 760, 1100, 3400],
+            [(430,254),(238,249),(504,145),(662,344),(105,361),
+             (168,96),(405,65),(670,112)]),
+        roads=[
+            road("Chini approach",0,1,13,4,"L238 249",True),
+            road("Hospital link",0,2,2,3,"L504 145",True),
+            road("Sharbo road",0,3,11,2,"L662 344",True),
+            road("Kalpa bends",1,4,9,3,"L105 361",True),
+            road("Chungling road",1,5,8,2,"L168 96"),
+            road("Kothi link",2,6,4,1,"L405 65",True),
+            road("Peo town road",2,7,7,2,"L670 112"),
         ])

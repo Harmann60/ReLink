@@ -23,6 +23,8 @@ import {
   StepForward,
   StepBack,
   ListOrdered,
+  Expand,
+  Shrink,
   Maximize2,
   Minimize2,
   X,
@@ -32,7 +34,6 @@ import {
   manualPlan,
   reconcileOrder,
   initial,
-  solve,
   closed,
   stateAt,
   type Config,
@@ -46,6 +47,8 @@ import { Masthead } from './Masthead'
 import { AccessTimeline, OrderEditor, RouteDetail } from './Recovery'
 import './style.css'
 import './recovery.css'
+import './studio.css'
+import { useOptimizer, AccessMeter } from './Optimizer'
 
 const maps: Network[] = data
 type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | null
@@ -119,8 +122,8 @@ function Benefit({ plans, onCompare }: { plans: Plan[]; onCompare: () => void })
 function App() {
   const [region, setRegion] = useState(3)
   const [street, setStreet] = useState(true)
-  const isPune = region === 3
-  const View = isPune && street ? StreetMap : MapView
+  const geographic = ['pune', 'kalpa'].includes(maps[region].id)
+  const View = geographic && street ? StreetMap : MapView
   const n = maps[region]
   const [cfg, setCfg] = useState(() => initial(n))
   const [strategy, changeStrategy] = useState(0)
@@ -133,24 +136,52 @@ function App() {
   const [order, setOrder] = useState<number[] | null>(null)
   const [site, select] = useState(0)
   const [focus, setFocus] = useState(false)
-  const standard = useMemo(() => solve(n, cfg), [n, cfg])
+  const { plans: standard, status } = useOptimizer(n, cfg)
+  const [expanded, expand] = useState(false)
+  useEffect(() => {
+    if (!expanded) return
+    function leave() {
+      if (!document.fullscreenElement) expand(false)
+    }
+    function key(e: KeyboardEvent) {
+      if (e.key === 'Escape') closeMap()
+    }
+    document.addEventListener('fullscreenchange', leave)
+    window.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('fullscreenchange', leave)
+      window.removeEventListener('keydown', key)
+    }
+  }, [expanded])
+  function closeMap() {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    expand(false)
+  }
+  function toggleMap() {
+    if (expanded) return closeMap()
+    expand(true)
+    document
+      .querySelector<HTMLElement>('.map-card')
+      ?.requestFullscreen?.()
+      .catch(() => {})
+  }
   const plans = useMemo(
     () => (order ? [...standard, manualPlan(n, cfg, order)] : standard),
     [order, standard, n, cfg],
   )
   useEffect(() => {
-    if (!focus || modal) return
+    if (!focus || modal || expanded) return
     const exit = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setFocus(false)
     }
     window.addEventListener('keydown', exit)
     return () => window.removeEventListener('keydown', exit)
-  }, [focus, modal])
+  }, [focus, modal, expanded])
   const plan = plans[strategy]
   const snap = stateAt(plan, t)
   const count = closed(n, snap.mask).length
   const crew = cfg.crews
-  const SceneIcon = [Mountain, Building2, GitFork, MapIcon][region]
+  const SceneIcon = [Mountain, Building2, GitFork, MapIcon, Mountain][region]
   const done = t === plan.finish
   function jump(hour: number) {
     play(false)
@@ -232,15 +263,20 @@ function App() {
         </div>
       </header>
 
-      <Masthead />
-      <main className="wrap">
+      <Masthead
+        start={(which) => {
+          if (which !== region) reset(which)
+          requestAnimationFrame(() => document.getElementById('simulator')?.scrollIntoView())
+        }}
+      />
+      <main className="wrap" id="simulator">
         <section className="row page-title">
           <div>
             <h2>
               {n.name} <span className="event-label">{n.event}</span>
             </h2>
             <p>
-              {isPune
+              {geographic
                 ? 'Real street routes · Simulated closures, populations and times'
                 : 'Fictional network · Classroom simulation'}
             </p>
@@ -317,16 +353,28 @@ function App() {
           </div>
         </section>
 
+        <AccessMeter n={n} plan={plan} t={t} isolated={snap.isolated} status={status} />
         <div className="workspace" id="recovery-map">
-          <section className="card map-card">
+          <section className={'card map-card' + (expanded ? ' expanded' : '')}>
+            {expanded && (
+              <div className="full-meta">
+                <b>{n.name} · Simulation</b>
+                <span>
+                  {number(snap.isolated)} isolated · {count} blocked
+                </span>
+              </div>
+            )}
             <div className="row map-top">
-              {isPune ? (
+              {geographic ? (
                 <div className="views">
                   {['Street map', 'Diagram'].map((label, i) => (
                     <button
                       key={label}
                       aria-pressed={street === (i === 0)}
-                      onClick={() => setStreet(i === 0)}
+                      onClick={() => {
+                        if (expanded && i === 1) closeMap()
+                        setStreet(i === 0)
+                      }}
                     >
                       {label}
                     </button>
@@ -352,16 +400,26 @@ function App() {
                   </select>
                   <ChevronDown size={15} />
                 </label>
-                <button
-                  title={focus ? 'Exit focus mode' : 'Focus mode'}
-                  aria-pressed={focus}
-                  onClick={() => {
-                    setFocus(!focus)
-                    window.scrollTo(0, 0)
-                  }}
-                >
-                  {focus ? <Minimize2 /> : <Maximize2 />}
-                </button>
+                {geographic && street && (
+                  <button
+                    title={expanded ? 'Exit full screen' : 'Full-screen map'}
+                    onClick={toggleMap}
+                  >
+                    {expanded ? <Shrink /> : <Expand />}
+                  </button>
+                )}
+                {!expanded && (
+                  <button
+                    title={focus ? 'Exit focus mode' : 'Focus mode'}
+                    aria-pressed={focus}
+                    onClick={() => {
+                      setFocus(!focus)
+                      window.scrollTo(0, 0)
+                    }}
+                  >
+                    {focus ? <Minimize2 /> : <Maximize2 />}
+                  </button>
+                )}
               </div>
             </div>
             <View
@@ -376,7 +434,10 @@ function App() {
               select={select}
               jobs={plan.jobs}
               hour={t}
+              speed={speed}
+              playing={playing}
             />
+            {expanded && notice && <span className="full-warning">{notice}</span>}
             {site > 0 && <RouteDetail {...recovery} />}
             <div className="legend">
               <span>

@@ -4,20 +4,22 @@ SIT Pune · PBL-2 · Group 13 · Harman Jassal, Jalaj Maheshwari and Shubham Chi
 
 **Question:** When one crew can repair only one road at a time, which repair order reduces the total time people spend cut off from a hospital?
 
-ReLink opens on **Pune Central · Flood drill**. Explore ten real street routes on an offline Leaflet map. Select a route to change its closure, select a marker for hospital travel time, or switch to Diagram without losing your edits. Play the schedule to watch access return. [GSAP](https://github.com/greensock/GSAP) animates the introduction and drives [Lenis](https://github.com/darkroomengineering/lenis) scrolling. Both respect reduced motion.
+Launch **Pune floods** or **Kinnaur landslides** from the illustrated landing page. Explore ten Pune corridors or seven Himachal Pradesh corridors on an offline Leaflet map. Select a route to change its closure, select a marker for hospital travel time, or switch to Diagram without losing your edits. Play the schedule to watch access return. [GSAP](https://github.com/greensock/GSAP) and ScrollTrigger animate the landscape in layers as you scroll, with [Lenis](https://github.com/darkroomengineering/lenis) scrolling. The introduction respects reduced motion.
 
 ### A one-minute Pune demo
 
 1. Select **Trace route → Shivajinagar**. With the default five closures, 6,300 simulated residents have no hospital route. The first Deccan repair reconnects 5,100 of them.
-2. Select **Access returns · 2h**. Follow the blue 24-minute route to the hospital. Jump to the next improvement or press play. By hour 14 the trip takes six minutes. Numbered circles show active crews and the fraction of each repair completed. They mark the worksite, without modelling vehicle travel.
+2. Select **Access returns · 2h**. Follow the blue 24-minute route to the hospital. Jump to the next improvement or press play. By hour 14 the trip takes six minutes. Numbered trucks move along the work corridors. The green stroke shows progress, but routes remain closed until the job finishes. Trucks represent work progress, not GPS positions or simulated travel. The meter reports current hospital access and accumulated isolation in person-hours.
 3. Open **Build my plan**. Move a road up or down and watch the isolation score change. **Use my plan** adds your order to playback, comparisons and CSV export. All plans use the same crews, closures and durations. Edits keep your priority order for remaining roads. New closures go to the end. Reset, clear all closures or switch scenarios to discard your order.
-4. Select a coloured time block in **Hospital access by community** to replay a different location and hour. **Focus mode** hides the banner during presentations. Escape exits it.
+4. Select a coloured time block in **Hospital access by community** to replay a different location and hour. **Full-screen map** expands the map and playback controls. **Focus mode** hides the landing page while retaining the plan table. Escape exits either view.
 
 ### Map data and assumptions
 
 The Pune Central map uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The route geometry in `frontend/src/corridors.json` comes from the [OSRM](https://project-osrm.org/) driving service, in road order as latitude/longitude pairs. The offline backdrop in `frontend/src/pune.svg` uses [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/) vector data (20261214_190122_pt, zoom 13, x 5775–5777, y 3666–3667). The source map data and derived route database remain available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The map needs no API key or network connection.
 
-The solver treats each route as one bidirectional link. Only the eight marked endpoints connect links. Geometric crossings, shared segments, one-way restrictions and other streets in the background do not affect routing. The hospital point near Sassoon, demand, closures and all durations are classroom assumptions. The other three networks are fictional. There is no live traffic, flood feed or field validation. Never use this model for emergency decisions.
+The Kinnaur drill uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. On 20 December 2026 we extracted road geometry around Kalpa and Reckong Peo (west, south, east, north = 78.245, 31.513, 78.294, 31.553) and a wider map backdrop (78.192, 31.495, 78.332, 31.583). `frontend/src/kalpa.json` contains paths from a simplified undirected motor-road graph, selected by distance and split at study sites and junctions. `frontend/src/kalpa.svg` supplies the offline backdrop. OSM node IDs in model order are 762006062, 762006123, 2139585590, 781199697, 762006024, 299637131, 2139585589 and 762006148. The hospital is an assumed approach point, not a validated entrance. The seven links form a tree, so closing any one cuts off communities instead of creating a detour.
+
+These are two small study areas, not complete city or state road networks. The solver treats each route as one bidirectional link. Only the eight marked endpoints connect links. Geometric crossings, shared segments, one-way restrictions and other streets in the background do not affect routing. Hospital access points, populations, closures, travel times and repair durations are classroom assumptions, not field measurements. The other three networks are fictional. There is no live traffic, flood feed or field validation. Never use this model for emergency decisions.
 
 ## First run
 
@@ -27,7 +29,7 @@ Open `ReLink.html` from the extracted folder in a current desktop browser. No se
 2. Compare the isolation totals. X first gives 3,000 × 4 + 500 × 6 = **15,000 person-hours**. Y first gives 500 × 2 + 3,000 × 6 = **19,000**. The reduction is 4,000 ÷ 19,000 ≈ **21.1%** for this constructed example only.
 3. Switch to two crews. Both roads can now start at hour zero. The two orders tie at **13,000 person-hours**. This is a useful check on what caused the earlier improvement.
 4. Switch to **Kinnaur**. Select a road to change its initial closure or **Edit scenario** to adjust durations. Select a community for its population and hospital travel time. Play the timeline or select any job to jump to its completion. Changing inputs restarts the clock. The reset button restores the example.
-5. Switch to **Pune**. Some people still have routes that take longer than usual. Compare the detour figures. **Export CSV** saves all strategies, repair assignments, restoration events and opening conditions. Edits are temporary, so export before switching examples.
+5. Switch to **Pune Central**. Some people still have routes that take longer than usual. Compare the detour figures. **Export CSV** saves all strategies, repair assignments, restoration events and opening conditions. Edits are temporary, so export before switching examples.
 
 ## Develop on Linux Mint
 
@@ -57,15 +59,18 @@ Open http://127.0.0.1:8000 for the built app or http://127.0.0.1:8000/docs for t
 
 | File | Responsibility |
 | --- | --- |
-| backend/fixtures.py | Pune Central and three synthetic networks, durations, populations and schematic geometry |
+| backend/fixtures.py | Pune Central, Kinnaur and three synthetic networks, durations, populations and schematic geometry |
 | backend/network.py | Validates the graph and computes shortest hospital travel time with NetworkX |
 | backend/build_data.py | Compiles up to seven simultaneous closures into the offline dataset |
-| backend/api.py | FastAPI routes and independent Python scoring for a proposed schedule |
+| backend/api.py | FastAPI optimization and independent Python scoring for a proposed schedule |
 | backend/osm_pilot.py | Separate command-line pilot for a small local OpenStreetMap XML extract |
 | frontend/src/engine.ts | Crew assignment, exhaustive order search, baselines and metrics |
 | frontend/src/main.tsx | Simulation, scenarios, plan selection and playback |
 | frontend/src/MapView.tsx | Interactive road diagram and illustrative contours |
-| frontend/src/StreetMap.tsx | Pune map, crew markers and animated route trace |
+| frontend/src/StreetMap.tsx | Pune and Kinnaur maps, crew markers and animated route trace |
+| frontend/src/Masthead.tsx | Landing animation, Lenis scrolling and scenario launch |
+| frontend/src/Vehicle.ts | Animated work progress along each geographic route |
+| frontend/src/Optimizer.tsx | Browser and FastAPI result checks, live simulation metrics |
 | frontend/src/Recovery.tsx | Manual dispatch queue, route details and interactive access timeline |
 | frontend/src/Details.tsx | Editor, methodology, comparisons and CSV download |
 | scripts/check_results.py | Replays all default browser orders in Python and checks scores and timelines |
@@ -85,7 +90,7 @@ python scripts/check_results.py
 cp frontend/dist/index.html ReLink.html
 ```
 
-The test suite covers simultaneous openings, repair dependencies, empty schedules, input bounds, alternate routes and the worked example. The cross-check uses four networks, three crew counts and three built-in policies and a manual order for 48 cases. The offline HTML embeds its assets and third-party license notices.
+The test suite covers simultaneous openings, repair dependencies, empty schedules, input bounds, alternate routes and the worked example. The cross-check uses five networks, three crew counts, three built-in policies and a manual order for 60 cases. The offline HTML embeds its assets and third-party license notices.
 
 ## How the model works
 
@@ -102,6 +107,14 @@ ReLink searches all dispatch permutations with up to seven blocked links and one
 The tool does not model resident-level fairness, uncertainty, flooding physics, hospital capacity or actual crew travel. A small remote community can wait longer under the total isolation objective. Check its wait separately before drawing conclusions.
 
 ### Reference API
+
+When served over HTTP, the simulator posts the current closures, crew count and repair estimates to `/api/optimize`. FastAPI searches the dispatch orders and returns the best order, job assignments, scores, timeline and number of orders checked. The browser verifies the returned order is a valid permutation and checks its scores against the local optimum. **FastAPI verified** indicates a match. **Local solver** indicates offline mode or a failed server check. Vite proxies API calls to port 8000 during development. The root vercel.json routes /api requests to the Python service.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/optimize \
+  -H 'Content-Type: application/json' \
+  -d '{"network":"kalpa","closed":[0,1,2,3,5],"crews":1}'
+```
 
 GET /api/networks returns the graph definitions. POST /api/evaluate scores a given order using NetworkX directly. Indices are zero-based in the network's road list. Display code R01 corresponds to index 0. The supplied order defines all initial closures. An optional hours array must have one element per road.
 
