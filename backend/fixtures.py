@@ -1,4 +1,4 @@
-"""Small fictional networks. Coordinates refer to the drawing, never to the earth."""
+"""Classroom scenarios with drawing coordinates and simulated demands."""
 from .network import Community, Road, Scenario
 
 
@@ -72,4 +72,27 @@ def example():
         roads=[
             road("Road X",0,1,12,4,"C368 192 305 142 296 199 S213 219 210 260 S161 285 170 328",True),
             road("Road Y",0,2,15,2,"C471 137 453 203 528 207 S562 275 607 271 S645 290 643 323",True),
+        ])
+
+
+def pune():
+    """Stylized diagram for ten Pune corridors. Times and demand are hypothetical."""
+    return Scenario(
+        id="pune", name="Pune Central", event="Flood drill",
+        nodes=sites(
+            ["Sassoon area", "Shivajinagar", "Gokhale Rd", "Deccan",
+             "Bajirao Rd", "Ghaseti Pul", "East Street", "Bund Garden Rd"],
+            [0, 3200, 1900, 2650, 4100, 1550, 2100, 1200],
+            [(548,185),(317,85),(107,85),(107,312),(316,238),(452,382),(685,330),(704,74)]),
+        roads=[
+            road("Shivajinagar link",0,1,6,4,"L317 85",True),
+            road("Gokhale link",1,2,6,2,"L107 85"),
+            road("Deccan link",2,3,4,2,"L107 312",True),
+            road("Bajirao approach",3,4,4,2,"L316 238"),
+            road("River crossing",4,1,3,3,"L317 85",True),
+            road("Ghaseti approach",4,5,3,3,"L452 382"),
+            road("Camp corridor",5,6,4,2,"L685 330"),
+            road("East Street link",6,0,3,1,"L548 185"),
+            road("Bund Garden link",7,0,5,2,"L548 185",True),
+            road("Sassoon approach",4,0,5,3,"L548 185",True),
         ])
