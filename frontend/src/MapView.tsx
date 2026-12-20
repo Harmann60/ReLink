@@ -163,6 +163,8 @@ export function MapView({
   select: (site: number) => void
   jobs: Job[]
   hour: number
+  playing: boolean
+  speed: number
   n: Network
   cfg: Config
   snap: Snapshot
