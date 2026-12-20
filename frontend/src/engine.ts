@@ -1,0 +1,169 @@
+export interface Road {
+  name: string
+  a: number
+  b: number
+  hours: number
+  minutes: number
+  path: string
+  blocked: boolean
+}
+export interface Network {
+  name: string
+  id: string
+  event: string
+  nodes: { name: string; population: number; x: number; y: number }[]
+  roads: Road[]
+  times: (number[] | null)[]
+  limit: number
+}
+export interface Config {
+  mask: number
+  hours: number[]
+  crews: number
+}
+export type Strategy = 'ReLink' | 'Shortest first' | 'Largest first'
+export interface Job {
+  road: number
+  start: number
+  end: number
+  crew: number
+}
+export interface Snapshot {
+  at: number
+  mask: number
+  isolated: number
+  detour: number
+  extra: number
+  reopened: number[]
+  restored: number
+  people: string[]
+}
+export interface Plan {
+  strategy: Strategy
+  jobs: Job[]
+  timeline: Snapshot[]
+  isolation: number
+  delay: number
+  access: number
+  finish: number
+}
+
+export function initial(n: Network): Config {
+  return {
+    mask: n.roads.reduce((m, r, i) => (r.blocked ? m | (1 << i) : m), 0),
+    hours: n.roads.map((r) => r.hours),
+    crews: 1,
+  }
+}
+export function closed(n: Network, mask: number) {
+  return n.roads.map((_, i) => i).filter((i) => mask & (1 << i))
+}
+export function impact(n: Network, mask: number) {
+  let isolated = 0,
+    detour = 0,
+    extra = 0
+  const base = n.times[0]!,
+    times = n.times[mask]
+  if (!times) throw new Error('Closure count exceeds the network limit')
+  for (let i = 1; i < times.length; i++) {
+    const p = n.nodes[i].population
+    if (times[i] < 0) isolated += p
+    else if (times[i] > base[i]) {
+      detour += p
+      extra += p * (times[i] - base[i])
+    }
+  }
+  return { isolated, detour, extra }
+}
+
+// Assign the next road to the first crew available. All clocks start at zero.
+export function schedule(order: number[], cfg: Config): Job[] {
+  const ready = Array(cfg.crews).fill(0)
+  return order.map((road) => {
+    const start = Math.min(...ready),
+      crew = ready.indexOf(start)
+    const end = start + cfg.hours[road]
+    ready[crew] = end
+    return { road, crew, start, end }
+  })
+}
+
+// Integrate the loss over intervals. Treat simultaneous completions as one
+// event, so shared paths cannot count the same community twice.
+export function evaluate(n: Network, cfg: Config, jobs: Job[], strategy: Strategy): Plan {
+  let mask = cfg.mask,
+    isolation = 0,
+    delay = 0
+  const timeline: Snapshot[] = [
+    { at: 0, mask, ...impact(n, mask), reopened: [], restored: 0, people: [] },
+  ]
+  const times = [...new Set(jobs.map((j) => j.end))].sort((a, b) => a - b)
+  for (const at of times) {
+    const prev = timeline[timeline.length - 1]
+    isolation += (at - prev.at) * prev.isolated
+    delay += (at - prev.at) * prev.extra
+    const reopened = jobs.filter((j) => j.end === at).map((j) => j.road)
+    for (const i of reopened) mask &= ~(1 << i)
+    const next = impact(n, mask)
+    const people = n.nodes
+      .filter((_, i) => n.times[prev.mask]![i] < 0 && n.times[mask]![i] >= 0)
+      .map((v) => v.name)
+    timeline.push({ at, mask, ...next, reopened, restored: prev.isolated - next.isolated, people })
+  }
+  const access = timeline.find((t) => !t.isolated && !t.detour)?.at ?? Infinity
+  return { strategy, jobs, timeline, isolation, delay, access, finish: times.at(-1) ?? 0 }
+}
+
+function better(a: Plan, b: Plan) {
+  return (a.isolation - b.isolation || a.delay - b.delay || a.finish - b.finish) < 0
+}
+
+export function solve(n: Network, cfg: Config): Plan[] {
+  const { mask, crews, hours } = cfg
+  if (
+    !Number.isInteger(crews) ||
+    crews < 1 ||
+    crews > 3 ||
+    !Number.isInteger(mask) ||
+    mask < 0 ||
+    !n.times[mask] ||
+    hours.length !== n.roads.length ||
+    hours.some((h) => !Number.isInteger(h) || h < 1 || h > 24)
+  )
+    throw new Error('Invalid scenario settings')
+  const ids = closed(n, mask)
+  const fastest = ids.slice().sort((a, b) => hours[a] - hours[b] || a - b)
+  const first = evaluate(n, cfg, schedule(fastest, cfg), 'Shortest first')
+  // "Largest first" is a static ranking by the impact of reopening each
+  // link individually in the initial state, with shortest duration as tie-break.
+  const after = hours.map((_, i) => impact(n, mask & ~(1 << i)))
+  const largest = fastest.slice().sort((a, b) => after[a].isolated - after[b].isolated)
+  const second = evaluate(n, cfg, schedule(largest, cfg), 'Largest first')
+  let best: Plan = { ...first, strategy: 'ReLink' }
+  // Exhaustive search for <= 7 closures. No speculative savings or fixed list.
+  // Symmetric schedules can be skipped when all repairs run concurrently.
+  const order: number[] = []
+  function search(left: number) {
+    if (!left) {
+      const candidate = evaluate(n, cfg, schedule(order, cfg), 'ReLink')
+      if (better(candidate, best)) best = candidate
+      return
+    }
+    for (const i of ids) {
+      if (!(left & (1 << i))) continue
+      order.push(i)
+      search(left ^ (1 << i))
+      order.pop()
+    }
+  }
+  if (ids.length > crews) search(mask)
+  return [best, first, second]
+}
+export function stateAt(plan: Plan, t: number) {
+  let result = plan.timeline[0]
+  for (const state of plan.timeline) {
+    if (state.at > t) break
+    result = state
+  }
+  return result
+}

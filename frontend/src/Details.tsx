@@ -1,0 +1,326 @@
+import { useState, useEffect, useRef, type ReactNode } from 'react'
+import { X, Check, Minus, Plus } from 'lucide-react'
+import { closed, initial, type Config, type Network, type Plan } from './engine'
+import { code, number } from './MapView'
+
+export function Dialog({
+  title,
+  children,
+  close,
+}: {
+  title: string
+  children: ReactNode
+  close: () => void
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current!
+    d.showModal()
+    return () => d.close()
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      aria-labelledby="dialog-title"
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close()
+      }}
+    >
+      <div className="dlg">
+        <div className="row title">
+          <h2 id="dialog-title">{title}</h2>
+          <button title="Close" onClick={close}>
+            <X size={19} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+
+export function Editor({
+  n,
+  config,
+  apply,
+}: {
+  n: Network
+  config: Config
+  apply: (config: Config) => void
+}) {
+  const [d, set] = useState(config)
+  const count = closed(n, d.mask).length
+  function change(i: number, add: number) {
+    set({ ...d, hours: d.hours.map((v, j) => (i === j ? v + add : v)) })
+  }
+  return (
+    <>
+      <div className="dlg-content">
+        <p>Check roads to close them at hour zero. Set the repair duration for each closure.</p>
+        <div className="row caption">
+          <span>
+            {count} of {n.limit} closures selected
+          </span>
+          <button onClick={() => set({ ...d, mask: 0 })}>Clear all</button>
+        </div>
+        {n.roads.map((r, i) => {
+          const on = !!(d.mask & (1 << i))
+          return (
+            <div className="row road-row" key={i}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={on}
+                  disabled={!on && count >= n.limit}
+                  onChange={() => set({ ...d, mask: d.mask ^ (1 << i) })}
+                />
+                <span>
+                  {r.name}
+                  <small>
+                    {n.nodes[r.a].name} – {n.nodes[r.b].name}
+                  </small>
+                </span>
+              </label>
+              <div className="step">
+                <button
+                  title={'Decrease time on ' + r.name}
+                  disabled={!on || d.hours[i] <= 1}
+                  onClick={() => change(i, -1)}
+                >
+                  <Minus size={14} />
+                </button>
+                <b>{d.hours[i]} h</b>
+                <button
+                  title={'Increase time on ' + r.name}
+                  disabled={!on || d.hours[i] >= 24}
+                  onClick={() => change(i, 1)}
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <div className="row dlg-actions">
+        <button className="text" onClick={() => set(initial(n))}>
+          Restore defaults
+        </button>
+        <button className="primary" onClick={() => apply(d)}>
+          <Check size={16} /> Apply changes
+        </button>
+      </div>
+    </>
+  )
+}
+
+export function Method() {
+  return (
+    <div className="dlg-content prose">
+      <p>
+        ReLink compares schedules for restoring access to one hospital. All roads, travel times,
+        populations and repair durations are fictional. Kinnaur and Pune inspire the layouts. This
+        is a classroom model for research, unsuitable for emergency use.
+      </p>
+      <h3>Try the proposal example</h3>
+      <p>
+        Select <b>Two roads</b> with one crew. Road X takes four hours and serves 3,000 residents.
+        Road Y takes two and serves 500. Both schedules finish at hour six.
+      </p>
+      <div className="calc">
+        Y first · 500 × 2 + 3,000 × 6 = <b>19,000</b>
+        <br />X first · 3,000 × 4 + 500 × 6 = <b>15,000</b>
+      </div>
+      <h3>What the numbers mean</h3>
+      <p>
+        <b>Isolation</b> counts people without a route multiplied by hours until a route returns.
+        One hundred people isolated for two hours incur 200 person-hours.
+      </p>
+      <p>
+        <b>Detour burden</b> applies to people with a slower route. It sums extra hospital travel
+        minutes × residents × hours in each state. This measures exposure to longer journeys,
+        without assuming actual trips.
+      </p>
+      <h3>Three scheduling rules</h3>
+      <p>
+        <b>ReLink</b> evaluates every repair order for up to seven closures. It minimizes isolation,
+        then detour burden, then the last repair time. On a tie, it keeps the shortest-first
+        schedule if that is optimal.
+      </p>
+      <p>
+        <b>Shortest first</b> ranks repairs by duration. <b>Largest first</b> ranks each road by the
+        residents it would reconnect alone at hour zero, breaking ties by shorter repairs.
+      </p>
+      <h3>Model assumptions</h3>
+      <p>
+        Roads run both ways. All crews can reach all sites immediately, work independently and start
+        the next job as soon as available. Repairs cannot be interrupted. Multiple jobs finishing
+        together count as a single restoration event. A repair can reconnect nobody until a second
+        link opens.
+      </p>
+      <p>
+        NetworkX computes shortest paths for each allowed closure set. The browser uses those
+        results to compare schedules locally. There is no live traffic feed, actual terrain model,
+        dispatch or fairness constraint.
+      </p>
+    </div>
+  )
+}
+
+const colors = ['#05796e', '#dc7330', '#6778b1']
+export function Compare({ plans, n }: { plans: Plan[]; n: Network }) {
+  const maxTime = Math.max(...plans.map((p) => p.finish), 1)
+  const field =
+    plans[0].delay > 0 && plans[0].isolation === plans[1].isolation ? 'detour' : 'isolated'
+  const maxPeople = Math.max(...plans.flatMap((p) => p.timeline.map((t) => t[field])), 1)
+  const x = (v: number) => 69 + (v * 488) / maxTime
+  const y = (v: number) => 187 - (v * 162) / maxPeople
+  return (
+    <div className="dlg-content compare">
+      <p>
+        All strategies use the same closures, crew count and repair times. Lower values are better.
+      </p>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Strategy</th>
+              <th>
+                Isolation
+                <br />
+                (person-hours)
+              </th>
+              <th>Detour burden¹</th>
+              <th>All repairs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plans.map((p, i) => (
+              <tr key={i}>
+                <td>
+                  <i style={{ background: colors[i] }} />
+                  {p.strategy}
+                </td>
+                <td>{number(p.isolation)}</td>
+                <td>{number(p.delay)}</td>
+                <td>{p.finish} h</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <small>¹ Extra hospital travel minutes × residents × hours of exposure.</small>
+      <h3>{field === 'detour' ? 'People on detours' : 'People isolated'} over time</h3>
+      {plans[0].timeline[0][field] === 0 ? (
+        <p>Travel times stay at baseline throughout.</p>
+      ) : (
+        <svg viewBox="0 0 580 225" aria-label="Residents affected at each hour">
+          {[0, 0.25, 0.5, 0.75, 1].map((r) => (
+            <g key={r}>
+              <text x="58" y={y(maxPeople * r) + 4} textAnchor="end">
+                {number(Math.round(maxPeople * r))}
+              </text>
+              <path d={'M69 ' + y(maxPeople * r) + ' H560'} stroke="#e2e8e9" />
+              <text x={x(maxTime * r)} y="213" textAnchor="middle">
+                {maxTime * r}h
+              </text>
+            </g>
+          ))}
+          {plans.map((p, i) => (
+            <path
+              key={i}
+              stroke={colors[i]}
+              fill="none"
+              strokeWidth={4 - i * 0.7}
+              strokeDasharray={['', '9 6', '3 7'][i]}
+              d={
+                'M69 ' +
+                y(p.timeline[0][field]) +
+                ' ' +
+                p.timeline.map((t) => 'H' + x(t.at) + 'V' + y(t[field])).join(' ') +
+                ' H557'
+              }
+            />
+          ))}
+        </svg>
+      )}
+      <h3>Repair orders</h3>
+      {plans.map((p) => (
+        <div className="order" key={p.strategy}>
+          <b>{p.strategy}</b>
+          {p.jobs.map((j) => n.roads[j.road].name).join(' → ') || 'No repairs required'}
+        </div>
+      ))}
+      <small>
+        The order shows dispatch priority. With multiple crews, repairs can overlap. Identical chart
+        lines overlap too.
+      </small>
+    </div>
+  )
+}
+
+export function download(n: Network, cfg: Config, plans: Plan[]) {
+  const rows: (string | number)[][] = [
+    ['ReLink sample simulation', n.name, n.event, 'Fictional data for classroom use'],
+    ['Crews', cfg.crews],
+    [],
+    [
+      'Strategy',
+      'Isolation (person-hours)',
+      'Detours (person-minutes x hours)',
+      'Baseline access restored (h)',
+      'Repairs complete (h)',
+    ],
+    ...plans.map((p) => [p.strategy, p.isolation, p.delay, p.access, p.finish]),
+    [],
+    ['Strategy', 'Crew', 'Road ID', 'Road', 'Start (h)', 'End (h)'],
+    ...plans.flatMap((p) =>
+      p.jobs.map((j) => [
+        p.strategy,
+        j.crew + 1,
+        code(j.road),
+        n.roads[j.road].name,
+        j.start,
+        j.end,
+      ]),
+    ),
+    [],
+    [
+      'Strategy',
+      'Hour',
+      'Roads opened',
+      'People isolated',
+      'People with detours',
+      'People reconnected',
+      'Communities reconnected',
+    ],
+    ...plans.flatMap((p) =>
+      p.timeline.map((s) => [
+        p.strategy,
+        s.at,
+        s.reopened.map(code).join(' | '),
+        s.isolated,
+        s.detour,
+        s.restored,
+        s.people.join(' | '),
+      ]),
+    ),
+    [],
+    [
+      'Location',
+      'Population',
+      'Usual minutes to hospital',
+      'Initial minutes to hospital (-1 means isolated)',
+    ],
+    ...n.nodes.map((v, i) => [v.name, v.population, n.times[0]![i], n.times[cfg.mask]![i]]),
+  ]
+  const csv = rows
+    .map((row) => row.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(','))
+    .join('\r\n')
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
+  a.download = 'ReLink-' + n.name.replaceAll(' ', '-') + '.csv'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
