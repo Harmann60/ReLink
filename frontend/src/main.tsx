@@ -22,19 +22,33 @@ import {
   GitFork,
   StepForward,
   StepBack,
-  MousePointer2,
+  ListOrdered,
+  Maximize2,
+  Minimize2,
   X,
 } from 'lucide-react'
 import data from './networks.json'
-import { initial, solve, closed, stateAt, type Config, type Network, type Plan } from './engine'
+import {
+  manualPlan,
+  reconcileOrder,
+  initial,
+  solve,
+  closed,
+  stateAt,
+  type Config,
+  type Network,
+  type Plan,
+} from './engine'
 import { MapView, number } from './MapView'
 import { Editor, Dialog, Compare, Method, download } from './Details'
 import { StreetMap } from './StreetMap'
 import { Masthead } from './Masthead'
+import { AccessTimeline, OrderEditor, RouteDetail } from './Recovery'
 import './style.css'
+import './recovery.css'
 
 const maps: Network[] = data
-type Modal = 'Edit scenario' | 'How it works' | 'Compare plans' | null
+type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | null
 
 function Brand() {
   return (
@@ -69,7 +83,9 @@ function Brand() {
 }
 
 function Benefit({ plans, onCompare }: { plans: Plan[]; onCompare: () => void }) {
-  const [best, base] = plans
+  const best = plans[0]
+  const base = plans[3] ?? plans[1]
+  const comparison = plans[3] ? 'your plan' : 'shortest first'
   const travel = best.isolation === base.isolation && base.delay > best.delay
   const key = travel ? 'delay' : 'isolation'
   const saved = base[key] - best[key]
@@ -82,13 +98,13 @@ function Benefit({ plans, onCompare }: { plans: Plan[]; onCompare: () => void })
           ? (pct < 0.1 ? '<0.1' : Number(pct.toFixed(1))) +
             '% less ' +
             (travel ? 'detour burden' : 'isolation')
-          : 'Same isolation as shortest first'}
+          : 'Same isolation as ' + comparison}
       </strong>
       <p>
         {saved
           ? travel
-            ? 'ReLink reduces detours vs. shortest first.'
-            : 'ReLink saves ' + number(saved) + ' person-hours vs. shortest first.'
+            ? 'ReLink reduces detour burden vs. ' + comparison + '.'
+            : 'ReLink saves ' + number(saved) + ' person-hours vs. ' + comparison + '.'
           : best.finish < base.finish
             ? 'ReLink finishes all repairs earlier.'
             : 'Both plans have equal total access loss.'}
@@ -114,7 +130,22 @@ function App() {
   const [modal, setModal] = useState<Modal>(null)
   const [hot, highlight] = useState(-1)
   const [notice, tell] = useState('')
-  const plans = useMemo(() => solve(n, cfg), [n, cfg])
+  const [order, setOrder] = useState<number[] | null>(null)
+  const [site, select] = useState(0)
+  const [focus, setFocus] = useState(false)
+  const standard = useMemo(() => solve(n, cfg), [n, cfg])
+  const plans = useMemo(
+    () => (order ? [...standard, manualPlan(n, cfg, order)] : standard),
+    [order, standard, n, cfg],
+  )
+  useEffect(() => {
+    if (!focus || modal) return
+    const exit = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFocus(false)
+    }
+    window.addEventListener('keydown', exit)
+    return () => window.removeEventListener('keydown', exit)
+  }, [focus, modal])
   const plan = plans[strategy]
   const snap = stateAt(plan, t)
   const count = closed(n, snap.mask).length
@@ -130,7 +161,11 @@ function App() {
     setModal(id)
     highlight(-1)
   }
-  function update(c: Config) {
+  function update(c: Config, clear = false) {
+    if (clear || !c.mask) {
+      setOrder(null)
+      if (strategy === 3) changeStrategy(0)
+    } else if (order) setOrder(reconcileOrder(n, c, order))
     setCfg(c)
     jump(0)
     highlight(-1)
@@ -141,7 +176,8 @@ function App() {
     bump((v) => v + 1)
     setStreet(true)
     setRegion(r)
-    update(initial(maps[r]))
+    select(0)
+    update(initial(maps[r]), true)
     changeStrategy(0)
     speedTo(1)
   }
@@ -166,16 +202,17 @@ function App() {
     const id = setTimeout(() => tell(''), 4500)
     return () => clearTimeout(id)
   }, [notice])
+  function scrollToMap() {
+    document.getElementById('recovery-map')?.scrollIntoView({ block: 'start' })
+  }
+  const recovery = { n, plan, t, site, jump, select }
   return (
-    <>
+    <div className={focus ? 'focus-mode' : 'dashboard'}>
       <header>
         <div className="wrap nav">
           <Brand />
           <nav>
-            <button
-              className="active"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            >
+            <button className="active" onClick={scrollToMap}>
               <MapIcon />
               Simulator
             </button>
@@ -200,7 +237,7 @@ function App() {
         <section className="row page-title">
           <div>
             <h2>
-              {n.name} · {n.event}
+              {n.name} <span className="event-label">{n.event}</span>
             </h2>
             <p>
               {isPune
@@ -209,8 +246,9 @@ function App() {
             </p>
           </div>
           <div className="tools">
-            <label className="outline pick">
+            <label className="outline pick scenario-picker">
               <SceneIcon />
+              <span>Change scenario</span>
               <select
                 aria-label="Scenario"
                 value={region}
@@ -279,7 +317,7 @@ function App() {
           </div>
         </section>
 
-        <div className="workspace">
+        <div className="workspace" id="recovery-map">
           <section className="card map-card">
             <div className="row map-top">
               {isPune ? (
@@ -297,9 +335,34 @@ function App() {
               ) : (
                 <h2>Road network</h2>
               )}
-              <span>
-                <MousePointer2 size={14} /> Select a road to change its status
-              </span>
+              <div className="map-tools">
+                <label className="pick trace">
+                  <Route size={16} />
+                  <select
+                    aria-label="Trace hospital route"
+                    value={site}
+                    onChange={(e) => select(Number(e.target.value))}
+                  >
+                    <option value={0}>Trace route</option>
+                    {n.nodes.slice(1).map((v, i) => (
+                      <option key={i} value={i + 1}>
+                        {v.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={15} />
+                </label>
+                <button
+                  title={focus ? 'Exit focus mode' : 'Focus mode'}
+                  aria-pressed={focus}
+                  onClick={() => {
+                    setFocus(!focus)
+                    window.scrollTo(0, 0)
+                  }}
+                >
+                  {focus ? <Minimize2 /> : <Maximize2 />}
+                </button>
+              </div>
             </div>
             <View
               n={n}
@@ -309,7 +372,12 @@ function App() {
               toggle={toggle}
               hot={hot}
               setHot={highlight}
+              origin={site}
+              select={select}
+              jobs={plan.jobs}
+              hour={t}
             />
+            {site > 0 && <RouteDetail {...recovery} />}
             <div className="legend">
               <span>
                 <i className="sample closed" />
@@ -369,6 +437,9 @@ function App() {
                 <StepForward />
               </button>
               <div className="track">
+                {plan.timeline.slice(1, -1).map((event) => (
+                  <i key={event.at} style={{ left: (event.at / plan.finish) * 100 + '%' }} />
+                ))}
                 <input
                   aria-label="Simulation hour"
                   type="range"
@@ -472,6 +543,12 @@ function App() {
                         {more}
                       </small>
                     </span>
+                    {!done && t >= j.start && (
+                      <span
+                        className="job-progress"
+                        style={{ width: (100 * (t - j.start)) / (j.end - j.start) + '%' }}
+                      />
+                    )}
                     <span className="hours">
                       {j.start}–{j.end} h
                     </span>
@@ -487,9 +564,22 @@ function App() {
                 </div>
               )}
             </div>
+            {plan.jobs.length > 0 && (
+              <button className="outline plan-builder" onClick={() => open('Build my plan')}>
+                <ListOrdered />
+                {order ? 'Edit my plan' : 'Build my plan'}
+              </button>
+            )}
             <Benefit plans={plans} onCompare={() => open('Compare plans')} />
           </aside>
         </div>
+        <AccessTimeline
+          {...recovery}
+          select={(i) => {
+            select(i)
+            scrollToMap()
+          }}
+        />
         <footer>
           <span>Classroom simulation only · No live traffic or emergency data</span>
           <span>ReLink · PBL-2</span>
@@ -505,7 +595,20 @@ function App() {
       )}
       {modal && (
         <Dialog title={modal} close={() => open(null)}>
-          {modal === 'Edit scenario' ? (
+          {modal === 'Build my plan' ? (
+            <OrderEditor
+              n={n}
+              cfg={cfg}
+              best={plans[0]}
+              seed={order ?? closed(n, cfg.mask)}
+              apply={(ids) => {
+                setOrder(ids)
+                changeStrategy(3)
+                jump(0)
+                open(null)
+              }}
+            />
+          ) : modal === 'Edit scenario' ? (
             <Editor
               n={n}
               config={cfg}
@@ -521,7 +624,7 @@ function App() {
           )}
         </Dialog>
       )}
-    </>
+    </div>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

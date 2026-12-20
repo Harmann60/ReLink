@@ -2,7 +2,7 @@ import { useMemo, useRef, useState, memo, useLayoutEffect, type PointerEvent } f
 import { contours } from 'd3-contour'
 import { geoPath } from 'd3-geo'
 import { Minus, Plus, Scan, X } from 'lucide-react'
-import type { Network, Config, Snapshot } from './engine'
+import { hospitalRoute, type Network, type Config, type Snapshot, type Job } from './engine'
 
 export const number = (v: number) => v.toLocaleString('en-US')
 export const code = (i: number) => 'R' + String(i + 1).padStart(2, '0')
@@ -156,7 +156,13 @@ export function MapView({
   toggle,
   hot,
   setHot,
+  origin,
+  select,
 }: {
+  origin: number
+  select: (site: number) => void
+  jobs: Job[]
+  hour: number
   n: Network
   cfg: Config
   snap: Snapshot
@@ -166,7 +172,8 @@ export function MapView({
 }) {
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState([0, 0])
-  const [site, setSite] = useState(-1)
+  const [hospital, showHospital] = useState(false)
+  const route = hospitalRoute(n, snap.mask, origin)
   const drag = useRef<number[] | null>(null)
   const svg = useRef<SVGSVGElement>(null)
   const scale = 1 / Math.pow(zoom, 0.6)
@@ -186,7 +193,11 @@ export function MapView({
     )
     setZoom(next)
   }
-  const selected = site >= 0 ? n.nodes[site] : null
+  const selected = hospital && !origin
+  function pick(i: number) {
+    showHospital(i === 0 && !selected)
+    select(i === origin ? 0 : i)
+  }
   return (
     <div className="mapbox">
       <svg
@@ -197,7 +208,7 @@ export function MapView({
         style={{ touchAction: zoom > 1 ? 'none' : 'pan-y', cursor: zoom > 1 ? 'grab' : 'default' }}
         onPointerDown={(e) => {
           if ((e.target as Element).closest('[role=button]')) return
-          setSite(-1)
+          showHospital(false)
           if (zoom > 1) {
             drag.current = [e.clientX, e.clientY, ...pan]
             e.currentTarget.setPointerCapture(e.pointerId)
@@ -240,7 +251,7 @@ export function MapView({
                 hot={hot === i}
                 focus={(v) => setHot(v ? i : -1)}
                 select={() => {
-                  setSite(-1)
+                  showHospital(false)
                   toggle(i)
                 }}
                 label={
@@ -254,6 +265,20 @@ export function MapView({
               />
             ))}
           </g>
+          {route?.roads.map((i) => {
+            const r = n.roads[i]
+            return (
+              <path
+                key={i}
+                d={'M' + n.nodes[r.a].x + ' ' + n.nodes[r.a].y + ' ' + r.path}
+                fill="none"
+                stroke="#3759dd"
+                strokeWidth="6"
+                strokeLinecap="round"
+                pointerEvents="none"
+              />
+            )
+          })}
           {n.nodes.map((v, i) => {
             const color =
               times[i] < 0 ? '#e45d46' : times[i] > n.times[0]![i] ? '#d18b22' : '#087a70'
@@ -265,12 +290,12 @@ export function MapView({
                 role="button"
                 tabIndex={0}
                 aria-label={v.name + ' details'}
-                aria-pressed={site === i}
-                onClick={() => setSite(site === i ? -1 : i)}
+                aria-pressed={i ? origin === i : selected}
+                onClick={() => pick(i)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault()
-                    setSite(i)
+                    pick(i)
                   }
                 }}
                 transform={'translate(' + v.x + ' ' + v.y + ') scale(' + scale + ')'}
@@ -291,7 +316,8 @@ export function MapView({
                   </g>
                 ) : (
                   <>
-                    <circle r="17" fill={color} opacity=".15" />
+                    <circle r="15" fill={color} opacity=".15" />
+                    {origin === i && <circle r="13" fill="none" stroke="#3759dd" strokeWidth="3" />}
                     <circle r="8.5" fill={color} stroke="white" strokeWidth="3" className="pin" />
                   </>
                 )}
@@ -326,22 +352,11 @@ export function MapView({
       </div>
       {selected && (
         <aside className="place-popup">
-          <button title="Close details" onClick={() => setSite(-1)}>
+          <button title="Close details" onClick={() => showHospital(false)}>
             <X size={15} />
           </button>
-          <b>{selected.name}</b>
-          <p>
-            {site === 0
-              ? 'All routes lead to this hospital.'
-              : number(selected.population) + ' residents'}
-          </p>
-          {site > 0 && (
-            <small>
-              {times[site] < 0
-                ? 'No hospital route'
-                : times[site] + ' min to hospital · usually ' + n.times[0]![site] + ' min'}
-            </small>
-          )}
+          <b>{n.nodes[0].name}</b>
+          <p>Hospital access point</p>
         </aside>
       )}
       {hot >= 0 && !selected && (

@@ -20,6 +20,7 @@ export function Dialog({
   }, [])
   return (
     <dialog
+      data-lenis-prevent=""
       ref={ref}
       aria-labelledby="dialog-title"
       onCancel={close}
@@ -125,6 +126,18 @@ export function Method() {
         closures and travel and repair times are simulated. Other networks are fictional. This is a
         classroom model for research, unsuitable for emergency use.
       </p>
+      <h3>Follow a community</h3>
+      <p>
+        Select a location or choose Trace route. Blue shows a shortest available route. On the Pune
+        street map, numbered badges mark work in progress. Each ring represents the fraction of a
+        repair completed. Click a road to change the starting closures and reset the clock.
+      </p>
+      <h3>Test your own priorities</h3>
+      <p>
+        Choose Build my plan and reorder the roads. Use my plan adds your schedule to the comparison
+        and CSV. Editing closures keeps your remaining priorities and adds newly blocked roads at
+        the end. Reset or change the scenario to clear your plan.
+      </p>
       <h3>Try the proposal example</h3>
       <p>
         Select <b>Two roads</b> with one crew. Road X takes four hours and serves 3,000 residents.
@@ -170,11 +183,12 @@ export function Method() {
   )
 }
 
-const colors = ['#05796e', '#dc7330', '#6778b1']
+const colors = ['#05796e', '#dc7330', '#6778b1', '#a14694']
 export function Compare({ plans, n }: { plans: Plan[]; n: Network }) {
   const maxTime = Math.max(...plans.map((p) => p.finish), 1)
-  const field =
-    plans[0].delay > 0 && plans[0].isolation === plans[1].isolation ? 'detour' : 'isolated'
+  const [field, choose] = useState<'detour' | 'isolated'>(
+    plans[0].timeline[0].isolated ? 'isolated' : 'detour',
+  )
   const maxPeople = Math.max(...plans.flatMap((p) => p.timeline.map((t) => t[field])), 1)
   const x = (v: number) => 69 + (v * 488) / maxTime
   const y = (v: number) => 187 - (v * 162) / maxPeople
@@ -213,9 +227,19 @@ export function Compare({ plans, n }: { plans: Plan[]; n: Network }) {
         </table>
       </div>
       <small>¹ Extra hospital travel minutes × residents × hours of exposure.</small>
-      <h3>{field === 'detour' ? 'People on detours' : 'People isolated'} over time</h3>
-      {plans[0].timeline[0][field] === 0 ? (
-        <p>Travel times stay at baseline throughout.</p>
+      <div className="tabs chart-toggle">
+        {(['isolated', 'detour'] as const).map((v) => (
+          <button key={v} aria-pressed={field === v} onClick={() => choose(v)}>
+            {v === 'isolated' ? 'People isolated' : 'People on detours'}
+          </button>
+        ))}
+      </div>
+      {plans.every((p) => p.timeline.every((s) => !s[field])) ? (
+        <p>
+          {field === 'isolated'
+            ? 'Everyone has a route throughout.'
+            : 'No residents use a detour during this simulation.'}
+        </p>
       ) : (
         <svg viewBox="0 0 580 225" aria-label="Residents affected at each hour">
           {[0, 0.25, 0.5, 0.75, 1].map((r) => (
@@ -235,7 +259,7 @@ export function Compare({ plans, n }: { plans: Plan[]; n: Network }) {
               stroke={colors[i]}
               fill="none"
               strokeWidth={4 - i * 0.7}
-              strokeDasharray={['', '9 6', '3 7'][i]}
+              strokeDasharray={['', '9 6', '3 7', '12 4 2 4'][i]}
               d={
                 'M69 ' +
                 y(p.timeline[0][field]) +
@@ -324,6 +348,17 @@ export function download(n: Network, cfg: Config, plans: Plan[]) {
     ],
     ...n.nodes.map((v, i) => [v.name, v.population, n.times[0]![i], n.times[cfg.mask]![i]]),
   ]
+  rows.push(
+    [],
+    ['Strategy', 'Community', 'First access (h)', 'Usual travel time restored (h)', 'Population'],
+  )
+  for (const plan of plans) {
+    n.nodes.slice(1).forEach((v, i) => {
+      const first = plan.timeline.find((s) => n.times[s.mask]![i + 1] >= 0)!
+      const usual = plan.timeline.find((s) => n.times[s.mask]![i + 1] === n.times[0]![i + 1])!
+      rows.push([plan.strategy, v.name, first.at, usual.at, v.population])
+    })
+  }
   const csv = rows
     .map((row) => row.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(','))
     .join('\r\n')
