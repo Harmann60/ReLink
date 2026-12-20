@@ -4,7 +4,13 @@ SIT Pune · PBL-2 · Group 13 · Harman Jassal, Jalaj Maheshwari and Shubham Chi
 
 **Question:** When one crew can repair only one road at a time, which repair order reduces the total time people spend cut off from a hospital?
 
-This first teaching prototype runs offline. The three diagrams use fictional links, residents, hospital locations and durations. Kinnaur and Pune inspire the layouts. They do not depict those places geographically. The program has no live road data or field validation. Use it for classroom studies only.
+ReLink opens on **Pune Central · Flood drill**. Explore ten real street routes on an offline Leaflet map. Select a route to change its closure, select a marker for hospital travel time, or switch to Diagram without losing your edits. Play the schedule to watch access return. [GSAP](https://github.com/greensock/GSAP) animates the introduction and drives [Lenis](https://github.com/darkroomengineering/lenis) scrolling. Both respect reduced motion.
+
+### Map data and assumptions
+
+The Pune Central map uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The route geometry in `frontend/src/corridors.json` comes from the [OSRM](https://project-osrm.org/) driving service, in road order as latitude/longitude pairs. The offline backdrop in `frontend/src/pune.svg` uses [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/) vector data (20261214_190122_pt, zoom 13, x 5775–5777, y 3666–3667). The source map data and derived route database remain available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The map needs no API key or network connection.
+
+The solver treats each route as one bidirectional link. Only the eight marked endpoints connect links. Geometric crossings, shared segments, one-way restrictions and other streets in the background do not affect routing. The hospital point near Sassoon, demand, closures and all durations are classroom assumptions. The other three networks are fictional. There is no live traffic, flood feed or field validation. Never use this model for emergency decisions.
 
 ## First run
 
@@ -44,7 +50,7 @@ Open http://127.0.0.1:8000 for the built app or http://127.0.0.1:8000/docs for t
 
 | File | Responsibility |
 | --- | --- |
-| backend/fixtures.py | Three synthetic road networks, durations, populations and schematic geometry |
+| backend/fixtures.py | Pune Central and three synthetic networks, durations, populations and schematic geometry |
 | backend/network.py | Validates the graph and computes shortest hospital travel time with NetworkX |
 | backend/build_data.py | Compiles up to seven simultaneous closures into the offline dataset |
 | backend/api.py | FastAPI routes and independent Python scoring for a proposed schedule |
@@ -70,7 +76,7 @@ python scripts/check_results.py
 cp frontend/dist/index.html ReLink.html
 ```
 
-The test suite covers simultaneous openings, repair dependencies, empty schedules, input bounds, alternate routes and the worked example. The cross-check uses three networks, three crew counts and three policies for 27 cases. The offline HTML embeds its assets and third-party license notices.
+The test suite covers simultaneous openings, repair dependencies, empty schedules, input bounds, alternate routes and the worked example. The cross-check uses four networks, three crew counts and three policies for 36 cases. The offline HTML embeds its assets and third-party license notices.
 
 ## How the model works
 
