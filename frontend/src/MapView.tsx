@@ -208,8 +208,8 @@ export function MapView({
         onPointerCancel={() => (drag.current = null)}
       >
         <g transform={'translate(' + pan.join(' ') + ') scale(' + zoom + ')'}>
-          <Terrain city={n.id === 'city'} />
-          {n.id !== 'city' && (
+          <Terrain city={n.id === 'city' || n.id === 'pune'} />
+          {n.id !== 'city' && n.id !== 'pune' && (
             <g fill="#8d947f" opacity=".44" pointerEvents="none">
               {n.nodes.map(({ x, y }, k) => (
                 <g

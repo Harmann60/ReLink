@@ -1302,3 +1302,148 @@ td i {
     padding-inline: 14px;
   }
 }
+.mast {
+  background: linear-gradient(109deg, #092a30, #0a4946);
+  color: white;
+  overflow: hidden;
+}
+.mast .wrap {
+  position: relative;
+}
+.mast svg {
+  position: absolute;
+  right: -5%;
+  height: 100%;
+  width: 60%;
+  mask-image: linear-gradient(90deg, transparent, #000 42%);
+}
+.intro {
+  position: relative;
+  padding: 26px 0 30px;
+}
+.intro small {
+  font-weight: 650;
+  font-size: 10.5px;
+  color: #96eac8;
+  letter-spacing: 0.18em;
+}
+.mast h1 {
+  font-size: clamp(35px, 3.6vw, 58px);
+  line-height: 1.15;
+  margin: 8px 0;
+  letter-spacing: -0.055em;
+}
+.mast em {
+  color: #98efc8;
+  font-style: normal;
+  font-weight: 480;
+}
+.mast p {
+  color: #d3e9e4;
+  font-size: 14px;
+}
+.page-title h2 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.page-title p {
+  font-size: 13px;
+}
+.geo {
+  position: relative;
+  isolation: isolate;
+}
+.street {
+  height: clamp(405px, 34vw, 535px);
+  background-color: #e5eeec;
+  background-image:
+    linear-gradient(#c7d7d666 1px, transparent 1px),
+    linear-gradient(90deg, #c7d7d666 1px, transparent 1px);
+  background-size: 40px 40px;
+  font-family: inherit;
+  z-index: 0;
+}
+.views {
+  display: flex;
+  gap: 3px;
+  background: #eff4f5;
+  border-radius: 9px;
+  padding: 3px;
+}
+.views button {
+  font-size: 12px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  color: #526777;
+}
+.views [aria-pressed='true'] {
+  background: white;
+  color: #046557;
+  box-shadow: 0 1px 4px #13373220;
+}
+.fit {
+  position: absolute;
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 1px 5px #162e3930;
+}
+.fit {
+  top: 11px;
+  right: 11px;
+  height: 34px;
+  width: 34px;
+}
+.fit svg {
+  width: 19px;
+  height: 19px;
+}
+.street .district {
+  border: none;
+  font-weight: 660;
+  font-size: 11px;
+  padding: 2px 6px;
+  color: #163736;
+  box-shadow: 0 1px 4px #07232d28;
+}
+.street .district:before {
+  display: none;
+}
+.street .hospital {
+  background: #046557;
+  color: white;
+}
+.street .leaflet-control-attribution {
+  font-size: 10px;
+}
+.street .leaflet-bar {
+  border: none;
+  box-shadow: 0 1px 5px #162e3930;
+}
+@media (max-width: 760px) {
+  .mast svg {
+    width: 32%;
+    opacity: 0.22;
+    right: -13%;
+  }
+  .intro {
+    padding: 16px 0 21px;
+  }
+  .mast p {
+    font-size: 12px;
+    max-width: 80%;
+  }
+  .mast h1 {
+    font-size: clamp(25px, 7.6vw, 36px);
+  }
+  .views button {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .map-top span {
+    max-width: 46%;
+  }
+  .street .district {
+    font-size: 9px;
+    padding: 2px 3px;
+  }
+}

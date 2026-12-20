@@ -119,9 +119,11 @@ export function Method() {
   return (
     <div className="dlg-content prose">
       <p>
-        ReLink compares schedules for restoring access to one hospital. All roads, travel times,
-        populations and repair durations are fictional. Kinnaur and Pune inspire the layouts. This
-        is a classroom model for research, unsuitable for emergency use.
+        ReLink compares schedules for restoring access to one hospital. Pune Central shows ten
+        routes from OpenStreetMap via OSRM. Each route acts as one two-way link. Crossings and
+        shared streets do not create additional connections. The hospital point, populations,
+        closures and travel and repair times are simulated. Other networks are fictional. This is a
+        classroom model for research, unsuitable for emergency use.
       </p>
       <h3>Try the proposal example</h3>
       <p>
@@ -262,7 +264,14 @@ export function Compare({ plans, n }: { plans: Plan[]; n: Network }) {
 
 export function download(n: Network, cfg: Config, plans: Plan[]) {
   const rows: (string | number)[][] = [
-    ['ReLink sample simulation', n.name, n.event, 'Fictional data for classroom use'],
+    [
+      'ReLink sample simulation',
+      n.name,
+      n.event,
+      n.id === 'pune'
+        ? 'Simulated data · Routes © OpenStreetMap contributors via OSRM (ODbL)'
+        : 'Fictional data for classroom use',
+    ],
     ['Crews', cfg.crews],
     [],
     [
