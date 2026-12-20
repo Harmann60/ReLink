@@ -1,0 +1,11 @@
+{
+  "hospital": 1,
+  "communities": [
+    {"name": "Village A", "node": 2, "population": 3000},
+    {"name": "Village B", "node": 3, "population": 500}
+  ],
+  "repairs": [
+    {"way": 101, "hours": 4},
+    {"way": 102, "hours": 2}
+  ]
+}

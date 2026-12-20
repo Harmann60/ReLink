@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="ReLink fictional XML fixture">
+  <node id="1" lat="0.0" lon="0.0"/>
+  <node id="2" lat="0.1" lon="-0.1"/>
+  <node id="3" lat="0.1" lon="0.1"/>
+  <way id="101">
+    <nd ref="2"/><nd ref="1"/>
+    <tag k="highway" v="primary"/><tag k="name" v="Road X"/>
+    <tag k="oneway" v="yes"/>
+  </way>
+  <way id="102">
+    <nd ref="3"/><nd ref="1"/>
+    <tag k="highway" v="residential"/><tag k="name" v="Road Y"/>
+  </way>
+</osm>
