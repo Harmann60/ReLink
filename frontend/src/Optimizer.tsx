@@ -33,6 +33,29 @@ export function useOptimizer(n: Network, cfg: Config) {
         const plan = evaluate(n, cfg, schedule(data.order, cfg), 'ReLink')
         for (const key of ['finish', 'isolation', 'delay'] as const)
           if (plan[key] !== data[key] || plan[key] !== local[0][key]) throw Error()
+        if (!Array.isArray(data.jobs) || data.jobs.length !== plan.jobs.length) throw Error()
+        plan.jobs.forEach((job, i) => {
+          const remote = data.jobs[i]
+          if (
+            remote.index !== job.road ||
+            remote.crew !== job.crew + 1 ||
+            remote.start !== job.start ||
+            remote.end !== job.end
+          ) throw Error()
+        })
+        if (!Array.isArray(data.timeline) || data.timeline.length !== plan.timeline.length)
+          throw Error()
+        plan.timeline.forEach((state, i) => {
+          const remote = data.timeline[i]
+          if (
+            remote.at !== state.at ||
+            remote.isolated !== state.isolated ||
+            remote.extra !== state.extra ||
+            !Array.isArray(remote.travel) ||
+            remote.travel.length !== n.nodes.length ||
+            remote.travel.some((time: number, site: number) => time !== n.times[state.mask]![site])
+          ) throw Error()
+        })
         if (active)
           save({ input: local, plans: [plan, ...local.slice(1)], status: 'FastAPI verified' })
       } catch {

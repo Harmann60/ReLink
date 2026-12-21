@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-react'
 import data from './networks.json'
+import { validateNetwork } from './validateNetwork'
 import {
   manualPlan,
   reconcileOrder,
@@ -50,7 +51,7 @@ import './recovery.css'
 import './studio.css'
 import { useOptimizer, AccessMeter } from './Optimizer'
 
-const maps: Network[] = data
+const maps: Network[] = data.map(validateNetwork)
 type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | null
 
 function Brand() {
