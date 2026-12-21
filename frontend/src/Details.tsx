@@ -288,7 +288,7 @@ export function Compare({ plans, n }: { plans: Plan[]; n: Network }) {
   )
 }
 
-export function download(n: Network, cfg: Config, plans: Plan[]) {
+export function createCsv(n: Network, cfg: Config, plans: Plan[]) {
   const rows: (string | number)[][] = [
     [
       'ReLink sample simulation',
@@ -363,9 +363,13 @@ export function download(n: Network, cfg: Config, plans: Plan[]) {
       rows.push([plan.strategy, v.name, first.at, usual.at, v.population])
     })
   }
-  const csv = rows
+  return rows
     .map((row) => row.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(','))
     .join('\r\n')
+}
+
+export function download(n: Network, cfg: Config, plans: Plan[]) {
+  const csv = createCsv(n, cfg, plans)
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
   a.download = 'ReLink-' + n.name.replaceAll(' ', '-') + '.csv'
