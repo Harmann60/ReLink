@@ -169,6 +169,12 @@ export function Method() {
         <b>Shortest first</b> ranks repairs by duration. <b>Largest first</b> ranks each road by the
         residents it would reconnect alone at hour zero, breaking ties by shorter repairs.
       </p>
+      <h3>Compare crew counts</h3>
+      <p>
+        Experiments runs all three crew counts locally with your current closures and repair
+        estimates. Longest wait ends when every populated community has a hospital route, even if
+        some still face detours. Benchmarks uses a separate fixed set of simulated cases.
+      </p>
       <h3>Model assumptions</h3>
       <p>
         Roads run both ways. All crews can reach all sites immediately, work independently and start
@@ -363,16 +369,23 @@ export function createCsv(n: Network, cfg: Config, plans: Plan[]) {
       rows.push([plan.strategy, v.name, first.at, usual.at, v.population])
     })
   }
+  return encodeCsv(rows)
+}
+
+export function encodeCsv(rows: (string | number)[][]) {
   return rows
     .map((row) => row.map((v) => '"' + String(v).replaceAll('"', '""') + '"').join(','))
     .join('\r\n')
 }
 
 export function download(n: Network, cfg: Config, plans: Plan[]) {
-  const csv = createCsv(n, cfg, plans)
+  saveCsv(createCsv(n, cfg, plans), 'ReLink-' + n.name.replaceAll(' ', '-') + '.csv')
+}
+
+export function saveCsv(csv: string, filename: string) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }))
-  a.download = 'ReLink-' + n.name.replaceAll(' ', '-') + '.csv'
+  a.download = filename
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }

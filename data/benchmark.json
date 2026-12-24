@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "crews": [1, 2, 3],
+  "assumptions": "Simulated closures, populations, hospital points, travel minutes and repair hours. No field observations.",
+  "fixtures": [
+    {"id": "pune", "source": "Pune Central corridors via OSRM, © OpenStreetMap contributors (ODbL). See README for bounds and assumptions."},
+    {"id": "kalpa", "source": "Kalpa and Reckong Peo corridors, 2026-12-20, © OpenStreetMap contributors (ODbL). See README for bounds and assumptions."},
+    {"id": "example", "source": "Fictional two-road teaching example, backend/fixtures.py"},
+    {"id": "valley", "source": "Fictional mountain network, backend/fixtures.py"},
+    {"id": "city", "source": "Fictional urban network, backend/fixtures.py"}
+  ],
+  "families": ["tree", "ring", "ladder"],
+  "variants": [
+    {"seed": 17, "closures": 3},
+    {"seed": 41, "closures": 5},
+    {"seed": 73, "closures": 7}
+  ]
+}

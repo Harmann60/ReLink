@@ -97,13 +97,20 @@ class OptimizeRequest(BaseModel):
 @app.post("/api/optimize")
 def optimize(request: OptimizeRequest):
     """Enumerate bounded dispatch orders, caching distances for each closure mask."""
+    network = scenarios.get(request.network)
+    if network is None:
+        raise HTTPException(404, "Unknown network")
+    return optimize_scenario(network, request)
+
+
+def optimize_scenario(network: Scenario, request: OptimizeRequest):
+    """Use the same search for the API and offline experiments without registering fixtures."""
     from functools import lru_cache
     from itertools import permutations
     from math import factorial
 
-    network = scenarios.get(request.network)
-    if network is None:
-        raise HTTPException(404, "Unknown network")
+    if request.network != network.id:
+        raise ValueError("The request must match the supplied scenario.")
     roads = request.closed
     if len(set(roads)) != len(roads) or any(i < 0 or i >= len(network.roads) for i in roads):
         raise HTTPException(422, "Supply distinct valid road indices.")

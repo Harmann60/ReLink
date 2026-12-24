@@ -125,3 +125,40 @@ for line in result.stdout.splitlines():
 if count != len(cases) * 4:
     raise AssertionError((count, len(cases)))
 print(f'Passed {count} full cross-language plan checks across {len(cases)} deterministic cases.')
+
+# Exercise the browser solver on generated topologies as well as its five
+# bundled networks. Compare all three policies with the published snapshot.
+from backend.network import compile_scenario
+from scripts.benchmark import BUNDLE, MANIFEST, Manifest, cases
+
+spec = Manifest.model_validate_json(MANIFEST.read_text(encoding="utf8"))
+report = json.loads(BUNDLE.read_text(encoding="utf8"))
+inputs = [compile_scenario(n) for n, _, _ in cases(spec)]
+replay = """
+import { solve, initial } from './src/engine.ts'
+import { validateNetwork } from './src/validateNetwork.ts'
+let text = ''
+process.stdin.setEncoding('utf8')
+for await (const chunk of process.stdin) text += chunk
+for (const raw of JSON.parse(text)) {
+  const n = validateNetwork(raw)
+  for (const crews of [1, 2, 3]) {
+    const plans = solve(n, {...initial(n), crews}).map(p => ({
+      policy: p.strategy, order: p.jobs.map(j => j.road), isolation: p.isolation,
+      delay: p.delay, finish: p.finish, longest: p.timeline.find(s => s.isolated === 0).at
+    }))
+    console.log(JSON.stringify({id:n.id, crews, plans}))
+  }
+}
+"""
+result = subprocess.run(
+    ['node', '--import', 'tsx', '--input-type=module', '-e', replay],
+    cwd=root / 'frontend', input=json.dumps(inputs), capture_output=True, text=True,
+)
+if result.returncode:
+    raise SystemExit(result.stderr)
+expected_runs = [dict(id=c["id"], **run) for c in report["cases"] for run in c["runs"]]
+for line, run in zip(result.stdout.splitlines(), expected_runs, strict=True):
+    if json.loads(line) != run:
+        raise AssertionError((run["id"], run["crews"], "benchmark mismatch"))
+print(f"Verified {sum(len(run['plans']) for run in expected_runs)} benchmark plans in TypeScript.")

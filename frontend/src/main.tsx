@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useMemo } from 'react'
 import {
   BookOpen,
+  FlaskConical,
   Download,
   ChartNoAxesColumn,
   ChevronDown,
@@ -43,6 +44,7 @@ import {
 } from './engine'
 import { MapView, number } from './MapView'
 import { Editor, Dialog, Compare, Method, download } from './Details'
+import { Experiments } from './Experiments'
 import { StreetMap } from './StreetMap'
 import { Masthead } from './Masthead'
 import { AccessTimeline, OrderEditor, RouteDetail } from './Recovery'
@@ -52,7 +54,7 @@ import './studio.css'
 import { useOptimizer, AccessMeter } from './Optimizer'
 
 const maps: Network[] = data.map(validateNetwork)
-type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | null
+type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | null
 
 function Brand() {
   return (
@@ -86,7 +88,7 @@ function Brand() {
   )
 }
 
-function Benefit({ plans, onCompare }: { plans: Plan[]; onCompare: () => void }) {
+function Benefit({ plans, onCompare, study }: { plans: Plan[]; onCompare: () => void; study: () => void }) {
   const best = plans[0]
   const base = plans[3] ?? plans[1]
   const comparison = plans[3] ? 'your plan' : 'shortest first'
@@ -113,9 +115,10 @@ function Benefit({ plans, onCompare }: { plans: Plan[]; onCompare: () => void })
             ? 'ReLink finishes all repairs earlier.'
             : 'Both plans have equal total access loss.'}
       </p>
-      <button onClick={onCompare}>
-        Compare all plans <ArrowRight size={15} />
-      </button>
+      <div className="compare-links">
+        <button onClick={onCompare}>Compare all plans <ArrowRight size={15} /></button>
+        <button onClick={study}>Compare crews <UsersRound size={15} /></button>
+      </div>
     </div>
   )
 }
@@ -251,6 +254,10 @@ function App() {
             <button onClick={() => open('Compare plans')}>
               <ChartNoAxesColumn />
               Comparison
+            </button>
+            <button onClick={() => open('Experiments')}>
+              <FlaskConical />
+              Experiments
             </button>
             <button onClick={() => open('How it works')}>
               <BookOpen />
@@ -632,7 +639,8 @@ function App() {
                 {order ? 'Edit my plan' : 'Build my plan'}
               </button>
             )}
-            <Benefit plans={plans} onCompare={() => open('Compare plans')} />
+            <Benefit plans={plans} onCompare={() => open('Compare plans')}
+              study={() => open('Experiments')} />
           </aside>
         </div>
         <AccessTimeline
@@ -677,6 +685,17 @@ function App() {
               apply={(d) => {
                 open(null)
                 update(d)
+              }}
+            />
+          ) : modal === 'Experiments' ? (
+            <Experiments n={n} cfg={cfg} order={order} strategy={strategy}
+              apply={(crews, policy, location = 0, hour = 0) => {
+                open(null)
+                update({ ...cfg, crews })
+                changeStrategy(policy)
+                select(location)
+                jump(hour)
+                requestAnimationFrame(scrollToMap)
               }}
             />
           ) : modal === 'How it works' ? (

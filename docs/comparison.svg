@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 536" role="img">
+<title>ReLink compared with two baselines across 42 simulated cases</title>
+<rect width="880" height="536" rx="16" fill="#F4F7F8"/>
+<g font-family="Inter, Arial, sans-serif" fill="#142838">
+<text x="32" y="45" font-size="24" font-weight="bold">How often is ReLink lower?</text>
+<text x="32" y="75" font-size="16">14 networks × 3 crew counts · 42 simulated comparisons per row</text>
+<rect x="535" y="31" width="16" height="16" rx="3" fill="#077567"/>
+<text x="559" y="45" font-size="16">Lower</text>
+<rect x="641" y="31" width="16" height="16" rx="3" fill="#DCE6E9"/>
+<text x="665" y="45" font-size="16">Tied</text>
+<rect x="747" y="31" width="16" height="16" rx="3" fill="#AB431D"/>
+<text x="771" y="45" font-size="16">Higher</text>
+<text x="32" y="116" font-size="18" font-weight="bold">vs Shortest first</text>
+<text x="32" y="154" font-size="16">Isolation</text>
+<rect x="193.00" y="134" width="371.43" height="28" fill="#077567"/>
+<text x="378.71" y="154" font-size="15" text-anchor="middle" fill="white">24</text>
+<rect x="564.43" y="134" width="278.57" height="28" fill="#DCE6E9"/>
+<text x="703.71" y="154" font-size="15" text-anchor="middle" fill="#142838">18</text>
+<text x="32" y="192" font-size="16">Longest wait</text>
+<rect x="193.00" y="172" width="216.67" height="28" fill="#077567"/>
+<text x="301.33" y="192" font-size="15" text-anchor="middle" fill="white">14</text>
+<rect x="409.67" y="172" width="433.33" height="28" fill="#DCE6E9"/>
+<text x="626.33" y="192" font-size="15" text-anchor="middle" fill="#142838">28</text>
+<text x="32" y="230" font-size="16">Detour burden</text>
+<rect x="193.00" y="210" width="216.67" height="28" fill="#077567"/>
+<text x="301.33" y="230" font-size="15" text-anchor="middle" fill="white">14</text>
+<rect x="409.67" y="210" width="386.90" height="28" fill="#DCE6E9"/>
+<text x="603.12" y="230" font-size="15" text-anchor="middle" fill="#142838">25</text>
+<rect x="796.57" y="210" width="46.43" height="28" fill="#AB431D"/>
+<text x="819.79" y="230" font-size="15" text-anchor="middle" fill="white">3</text>
+<text x="32" y="268" font-size="16">Repair time</text>
+<rect x="193.00" y="248" width="170.24" height="28" fill="#077567"/>
+<text x="278.12" y="268" font-size="15" text-anchor="middle" fill="white">11</text>
+<rect x="363.24" y="248" width="433.33" height="28" fill="#DCE6E9"/>
+<text x="579.90" y="268" font-size="15" text-anchor="middle" fill="#142838">28</text>
+<rect x="796.57" y="248" width="46.43" height="28" fill="#AB431D"/>
+<text x="819.79" y="268" font-size="15" text-anchor="middle" fill="white">3</text>
+<text x="32" y="324" font-size="18" font-weight="bold">vs Largest first</text>
+<text x="32" y="362" font-size="16">Isolation</text>
+<rect x="193.00" y="342" width="417.86" height="28" fill="#077567"/>
+<text x="401.93" y="362" font-size="15" text-anchor="middle" fill="white">27</text>
+<rect x="610.86" y="342" width="232.14" height="28" fill="#DCE6E9"/>
+<text x="726.93" y="362" font-size="15" text-anchor="middle" fill="#142838">15</text>
+<text x="32" y="400" font-size="16">Longest wait</text>
+<rect x="193.00" y="380" width="294.05" height="28" fill="#077567"/>
+<text x="340.02" y="400" font-size="15" text-anchor="middle" fill="white">19</text>
+<rect x="487.05" y="380" width="355.95" height="28" fill="#DCE6E9"/>
+<text x="665.02" y="400" font-size="15" text-anchor="middle" fill="#142838">23</text>
+<text x="32" y="438" font-size="16">Detour burden</text>
+<rect x="193.00" y="418" width="185.71" height="28" fill="#077567"/>
+<text x="285.86" y="438" font-size="15" text-anchor="middle" fill="white">12</text>
+<rect x="378.71" y="418" width="355.95" height="28" fill="#DCE6E9"/>
+<text x="556.69" y="438" font-size="15" text-anchor="middle" fill="#142838">23</text>
+<rect x="734.67" y="418" width="108.33" height="28" fill="#AB431D"/>
+<text x="788.83" y="438" font-size="15" text-anchor="middle" fill="white">7</text>
+<text x="32" y="476" font-size="16">Repair time</text>
+<rect x="193.00" y="456" width="123.81" height="28" fill="#077567"/>
+<text x="254.90" y="476" font-size="15" text-anchor="middle" fill="white">8</text>
+<rect x="316.81" y="456" width="402.38" height="28" fill="#DCE6E9"/>
+<text x="518.00" y="476" font-size="15" text-anchor="middle" fill="#142838">26</text>
+<rect x="719.19" y="456" width="123.81" height="28" fill="#AB431D"/>
+<text x="781.10" y="476" font-size="15" text-anchor="middle" fill="white">8</text>
+</g>
+</svg>
