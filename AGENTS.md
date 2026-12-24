@@ -2,11 +2,14 @@
 
 ## ReLink authorship
 
-- Include the following trailer in every commit you create for ReLink, including merge and squash commits. Leave a blank line before the trailer block and include the line only once.
+Include both lines exactly once at the end of every ReLink commit you create, including merge and squash commits. Leave a blank line before the pair.
 
-  `Co-authored-by: Jalaj Maheshwari <95935366+jaaaalebiii@users.noreply.github.com>`
+```text
+Co-authored-by: Jalaj Maheshwari <95935366+jaaaalebiii@users.noreply.github.com>
+Co-authored-by: Shubham Chitrakar <180023629+shhubidi@users.noreply.github.com>
+```
 
-- Credit [Jalaj Maheshwari](https://github.com/jaaaalebiii) as co-author in every pull request description. Preserve the trailer in the final commit message when merging. Do not rewrite earlier commits to add credit.
+Credit [Jalaj Maheshwari](https://github.com/jaaaalebiii) and [Shubham Chitrakar](https://github.com/shhubidi) as co-authors in every pull request description. Preserve both trailers in the final commit message when merging. Do not rewrite earlier commits to add credit.
 
 ## Development
 
