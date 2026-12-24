@@ -62,7 +62,7 @@ nav .active {
   margin: 22px 0;
 }
 .story h1 em {
-  color: #aff3cc;
+  color: inherit;
   font-style: normal;
 }
 .story p {
