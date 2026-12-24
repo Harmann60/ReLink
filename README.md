@@ -24,6 +24,12 @@ Two schedules can finish at the same time and have very different consequences. 
 
 Switch between the full-screen street map and the network diagram to see how roads connect. Select a time block in **Hospital access by community** to inspect who is still waiting. Export your results before resetting or changing scenarios.
 
+## Would another crew help?
+
+Open **Experiments → Crew impact** to compare one, two and three crews with your current road closures and repair estimates. Try a different strategy or a priority order from **Build my plan**. Select a community’s wait time to jump to the first moment its hospital route reopens. **Study CSV** saves the inputs, repair orders and waits for every crew count.
+
+In the default Pune drill, the second crew restores access for Bund Garden Rd at hour 2 instead of hour 4. For 1,200 simulated residents, that saves **2,400 person-hours**. A third crew finishes the repairs three hours sooner, but everyone already has access by hour 2 with two crews. Try the same comparison in Kinnaur, where a third crew saves another **7,270 person-hours**.
+
 ## Compare the results
 
 The three strategy columns show **person-hours of isolation**. One resident cut off for one hour adds one person-hour. Lower totals are better. These results use one crew and the default closures and durations in each [scenario](backend/fixtures.py).
@@ -49,6 +55,22 @@ Road X serves 3,000 residents and takes four hours to repair. Road Y serves 500 
 With two crews, both repairs start at hour zero. Both orders now give 3,000 × 4 + 500 × 2 = **13,000 person-hours**. Try changing the crew count in **Two roads** to reproduce the tie.
 
 </details>
+
+## Reproduce the experiments
+
+**Experiments → Benchmarks** compares three strategies on 14 networks with one, two and three crews. These 126 plans use fixed inputs so you can edit the current drill without changing the reference results. Choose a crew count and metric or export all plans with **Benchmark CSV**.
+
+Across 42 matched simulations, ReLink reduced isolation relative to shortest first in 24 cases and tied in 18. It finished all repairs later in three cases. The [study report](docs/M2-REPORT.md) explains these trade-offs, the generated networks and how to interpret the results.
+
+![Counts of lower, tied and higher outcomes across 42 matched simulations per metric and baseline](docs/comparison.svg)
+
+After [setting up Python](#run-locally), run this command from the repository root.
+
+```bash
+python -m scripts.benchmark --check
+```
+
+The command reads the [study manifest](data/benchmark.json), writes the results to `dist/benchmark/` and checks the saved browser data and chart. The CSV, JSON, Markdown table and SVG figure are reproducible. Runtime and peak Python allocations vary by machine and are recorded separately in `profile.json`.
 
 ## How the optimizer works
 
@@ -116,6 +138,7 @@ Expect `order: [0, 1]`, `isolation: 15000` and `finish: 6`. To evaluate the reve
 | Interface | [React and TypeScript](frontend/src/main.tsx), [GSAP, ScrollTrigger and Lenis](frontend/src/Masthead.tsx) |
 | Maps and playback | [Leaflet street map](frontend/src/StreetMap.tsx), [network diagram](frontend/src/MapView.tsx), [repair vehicles](frontend/src/Vehicle.ts) |
 | Browser solver | [Scheduling and scoring](frontend/src/engine.ts), [network validation](frontend/src/validateNetwork.ts), [server checks](frontend/src/Optimizer.tsx) |
+| Experiments | [Crew comparisons](frontend/src/study.ts), [interactive results](frontend/src/Experiments.tsx), [benchmark runner](scripts/benchmark.py) |
 | Python solver | [FastAPI endpoints](backend/api.py), [NetworkX routing](backend/network.py), [offline data compiler](backend/build_data.py) |
 | Deployment | [Vercel routing](vercel.json) for the Vite frontend and Python API |
 
@@ -129,12 +152,13 @@ npm --prefix frontend test
 python scripts/check_results.py
 ```
 
-The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 17 frontend tests, 15 Python tests and 456 plan checks across 114 deterministic cases. The [technical audit](docs/TECHNICAL-AUDIT.md) and [milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 21 frontend tests, 20 Python tests, 456 full plan checks across 114 deterministic cases and 126 benchmark comparisons. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
-After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table before testing. Rebuild the offline copy after frontend or data changes.
+After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Rebuild the offline copy after frontend or data changes.
 
 ```bash
 python -m backend.build_data
+python -m scripts.benchmark --publish
 npm --prefix frontend run build
 cp frontend/dist/index.html ReLink.html
 ```
