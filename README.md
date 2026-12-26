@@ -17,7 +17,7 @@ Two schedules can finish at the same time and have very different consequences. 
 
 ## Try the Pune flood drill
 
-1. Launch **Pune floods** and select **Trace route → Shivajinagar**. Five closures leave 6,300 simulated residents without a hospital route.
+1. Choose **Pune** on the opening screen, press **Start simulation** and select **Trace route → Shivajinagar**. Five closures leave 6,300 simulated residents without a hospital route.
 2. Select **Access returns · 2h**. Reopening the Deccan link reconnects 5,100 residents. Shivajinagar now has a 24-minute hospital route.
 3. Press **Play** or jump to hour 14. The same journey now takes six minutes. The numbered trucks show work progress. Each road stays closed until its repair finishes.
 4. Open **Build my plan**, reorder the repairs and select **Use my plan**. Open **Comparison** to see how your schedule performs under the same conditions. **Export CSV** saves the schedules and access timelines.
@@ -72,6 +72,14 @@ python -m scripts.benchmark --check
 
 The command reads the [study manifest](data/benchmark.json), writes the results to `dist/benchmark/` and checks the saved browser data and chart. The CSV, JSON, Markdown table and SVG figure are reproducible. Runtime and peak Python allocations vary by machine and are recorded separately in `profile.json`.
 
+## Test larger networks
+
+Open **Experiments → Solver lab**. Try the 10-closure network with two crews, play the repair order and switch to 16 closures. The lab compares a fast two-repair lookahead method with an exact search that reuses work across schedules. It shows the gap only when the optimum is known.
+
+The exact search reproduced the exhaustive solver’s order and scores in all 42 reference cases. Lookahead matched all three scores in 40. In Kinnaur with three crews, the faster schedule added 1,100 person-hours of isolation. Select **Current drill → Use lookahead as my plan** to replay it on the map. This replaces any existing manual queue.
+
+The [Milestone 3 report](docs/M3-REPORT.md) includes the runtime measurements, both misses, resource limits and reproduction steps. The offline lab includes recorded results and playable synthetic networks with up to 34 roads and 16 closures. **Run on server** requests a fresh comparison when FastAPI is available.
+
 ## How the optimizer works
 
 ReLink models communities and one hospital as nodes in a graph. Each road is a two-way edge with a travel time in minutes and a repair duration in hours.
@@ -80,7 +88,7 @@ ReLink models communities and one hospital as nodes in a graph. Each road is a t
 2. **Schedule repairs.** Each available crew takes the next road in the priority order. Repairs that finish together reopen in a single event. The simulator recalculates who has access after each event.
 3. **Rank schedules.** Compare total isolation first, then population-weighted detour exposure, then the time to finish all work. A later criterion only decides a tie. Shortest first wins an exact tie.
 
-The model supports **14 roads, seven simultaneous closures and one to three crews**. With seven closures, the exact search considers up to 5,040 priority orders. **Shortest first** ranks roads by repair duration. **Largest first** ranks each road by how many people it would reconnect if repaired alone at the start.
+The interactive map supports **14 roads, seven simultaneous closures and one to three crews**. With seven closures, the exact search considers up to 5,040 priority orders. **Shortest first** ranks roads by repair duration. **Largest first** ranks each road by how many people it would reconnect if repaired alone at the start.
 
 The browser solves locally. When FastAPI is available, it also requests an independent solution and checks the scores, crew assignments, job times and travel times at every event. **FastAPI verified** means those checks passed. **Local solver** means the browser is working offline or could not verify the server response.
 
@@ -119,6 +127,7 @@ Open the URL printed by Vite. The development server forwards requests under `/a
 | --- | --- | --- |
 | GET | `/api/networks` | List the available scenarios, nodes and roads |
 | POST | `/api/optimize` | Find the best priority order for a set of closed roads |
+| POST | `/api/search` | Compare lookahead with bounded exact search on a drill or synthetic ladder |
 | POST | `/api/evaluate` | Score a supplied priority order and return its recovery timeline |
 
 Try the two-road example against the local server.
@@ -131,6 +140,8 @@ curl -X POST http://127.0.0.1:8000/api/optimize \
 
 Expect `order: [0, 1]`, `isolation: 15000` and `finish: 6`. To evaluate the reverse order, use `/api/evaluate` and replace `"closed":[0,1]` with `"order":[1,0]`. Road indices start at zero, so `R01` is index 0. An optional `hours` array must include one duration for every road, including open roads.
 
+For the larger experiment, post `{"network":"scale-16","crews":2}` to `/api/search`. The endpoint accepts the five drill IDs and `scale-8`, `scale-10`, `scale-12`, `scale-14` and `scale-16`. Omit `closed` and `hours` for the default inputs. An empty `closed` list requests zero closures. Check `exact.status` before using the scores. A state or time limit returns a null gap.
+
 ## Code guide
 
 | Component | Implementation |
@@ -139,6 +150,7 @@ Expect `order: [0, 1]`, `isolation: 15000` and `finish: 6`. To evaluate the reve
 | Maps and playback | [Leaflet street map](frontend/src/StreetMap.tsx), [network diagram](frontend/src/MapView.tsx), [repair vehicles](frontend/src/Vehicle.ts) |
 | Browser solver | [Scheduling and scoring](frontend/src/engine.ts), [network validation](frontend/src/validateNetwork.ts), [server checks](frontend/src/Optimizer.tsx) |
 | Experiments | [Crew comparisons](frontend/src/study.ts), [interactive results](frontend/src/Experiments.tsx), [benchmark runner](scripts/benchmark.py) |
+| Solver lab | [Search algorithms](backend/search.py), [scaling study](scripts/scaling.py), [lab and replay](frontend/src/SolverLab.tsx) |
 | Python solver | [FastAPI endpoints](backend/api.py), [NetworkX routing](backend/network.py), [offline data compiler](backend/build_data.py) |
 | Deployment | [Vercel routing](vercel.json) for the Vite frontend and Python API |
 
@@ -150,20 +162,25 @@ From the repository root, with the virtual environment active and frontend depen
 python -m unittest discover -s tests -v
 npm --prefix frontend test
 python scripts/check_results.py
+python -m scripts.benchmark --check
+python -m scripts.scaling --check
 ```
 
-The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 21 frontend tests, 20 Python tests, 456 full plan checks across 114 deterministic cases and 126 benchmark comparisons. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 25 frontend tests, 26 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
 After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Rebuild the offline copy after frontend or data changes.
 
 ```bash
 python -m backend.build_data
 python -m scripts.benchmark --publish
+python -m scripts.scaling --publish
 npm --prefix frontend run build
 cp frontend/dist/index.html ReLink.html
 ```
 
 ## Map data and limitations
+
+The two opening scenes are AI-generated illustrations of the drills. The route data comes from the sources below.
 
 **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 

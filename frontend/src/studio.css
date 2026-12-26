@@ -1,102 +1,3 @@
-header {
-  background: #06232b;
-  border-bottom: 1px solid #ffffff19;
-}
-.brand,
-nav button:hover:not(:disabled) {
-  color: white;
-}
-nav button {
-  color: #c5d7d6;
-}
-nav .active {
-  color: #adf5cf;
-  border-color: #adf5cf;
-}
-.nav > .outline {
-  border-color: #ffffff4a;
-  background: transparent;
-  color: #eefbf6;
-}
-.nav > .outline:hover:not(:disabled) {
-  color: #103c3e;
-}
-.landing {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #06232b;
-  color: white;
-}
-.land {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-}
-.story {
-  padding: clamp(56px, 5.7vw, 98px) 0;
-  width: 51%;
-}
-.kicker {
-  display: flex;
-  align-items: center;
-  color: #9fecc7;
-  font-size: 11px;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
-  font-weight: 680;
-  gap: 11px;
-}
-.kicker span {
-  width: 28px;
-  height: 2px;
-  background: #94edc5;
-}
-.story h1 {
-  font-size: clamp(55px, 6vw, 100px);
-  line-height: 0.99;
-  font-weight: 660;
-  letter-spacing: -0.065em;
-  margin: 22px 0;
-}
-.story h1 em {
-  color: inherit;
-  font-style: normal;
-}
-.story p {
-  max-width: 455px;
-  font-size: clamp(15px, 1.2vw, 18px);
-  color: #d5e5e4;
-  line-height: 1.6;
-}
-.launch {
-  display: flex;
-  gap: 12px;
-  margin-top: 32px;
-}
-.launch button {
-  background: #b0f8ce;
-  color: #092e31;
-  padding: 0 18px;
-  height: 48px;
-  border-radius: 9px;
-  font-weight: 630;
-  transition: background 0.2s;
-}
-.launch button + button {
-  background: #06232bb0;
-  color: #f4fffc;
-  border: 1px solid #ffffff62;
-}
-.launch button:hover:not(:disabled) {
-  color: #08232b;
-  background: white;
-}
-.launch svg:last-child {
-  margin-left: 10px;
-}
 .focus-mode .landing {
   display: none;
 }
@@ -210,27 +111,7 @@ body:has(.expanded) {
   font-size: 13px;
   background: #fff7d3;
 }
-@media (min-width: 1600px) {
-  .story {
-    padding-block: 7vw;
-  }
-}
 @media (max-width: 970px) {
-  .story {
-    width: 63%;
-    padding: 50px 0;
-  }
-  .story p {
-    max-width: 345px;
-  }
-  .launch button {
-    font-size: 12px;
-    padding-inline: 12px;
-  }
-  .land {
-    width: 115%;
-    left: -12%;
-  }
   .meter {
     gap: 12px;
     flex-wrap: wrap;
@@ -243,45 +124,6 @@ body:has(.expanded) {
   }
 }
 @media (max-width: 740px) {
-  .story {
-    width: 100%;
-    padding: 36px 0 0;
-  }
-  .story h1 {
-    font-size: clamp(46px, 11vw, 63px);
-    margin: 14px 0;
-  }
-  .story p {
-    font-size: 14px;
-    line-height: 1.5;
-    max-width: 380px;
-  }
-  .kicker {
-    font-size: 9px;
-  }
-  .landing {
-    padding-bottom: clamp(257px, 69vw, 365px);
-  }
-  .land {
-    width: 177%;
-    height: clamp(295px, 74vw, 420px);
-    inset: auto 0 0 auto;
-    mask-image: linear-gradient(transparent, #000 28%);
-  }
-  .launch {
-    gap: 8px;
-    margin-top: 20px;
-  }
-  .launch button {
-    height: 42px;
-    font-size: 12px;
-    padding: 0 11px;
-    gap: 5px;
-  }
-  .launch svg:last-child {
-    margin-left: 2px;
-    width: 14px;
-  }
   .meter {
     font-size: 11px;
     padding: 12px;
@@ -328,15 +170,8 @@ body:has(.expanded) {
   .map-top {
     padding-inline: 6px;
   }
-  .launch button {
-    font-size: 11px;
-    padding: 0 9px;
-  }
 }
 @media (max-width: 355px) {
-  .launch svg:last-child {
-    display: none;
-  }
   .map-top .trace select {
     width: 80px;
   }

@@ -8,8 +8,8 @@ colors:
   surface: "#F4F7F8"
   on-surface: "#142838"
   muted: "#586A7B"
-  horizon: "#06232B"
-  highlight: "#B0F8CE"
+  horizon: "#101812"
+  highlight: "#FFAE41"
   blocked: "#DB4939"
   open: "#526777"
   repaired: "#00876F"
@@ -17,8 +17,8 @@ colors:
 typography:
   headline:
     fontFamily: Inter Variable
-    fontSize: 86px
-    fontWeight: 660
+    fontSize: 104px
+    fontWeight: 610
     lineHeight: 0.99
     letterSpacing: -0.065em
   body:
@@ -37,19 +37,19 @@ rounded:
 
 ## Overview
 
-Start with a decision about which road to repair. Let the mountain illustration introduce the setting. In the simulator, give the map and the repair queue priority.
+Start with a decision about which road to repair. Use full-bleed, illustrative aerial scenes of a mountain bend and a city bridge. Keep the truck on the right and place the question over the darker landscape. In the simulator, give the map and the repair queue priority.
 
 ## Colors
 
-Reserve deep teal for the landscape and navigation. Use a single white headline and keep mint for the primary action. On the map, draw blocked roads as dashed red lines, open roads in slate, completed repairs in green and the selected hospital route in blue. Pair color with a line style, icon or text.
+Overlay white navigation and a white headline on the scene. Repeat the truck’s safety orange in the launch action and selected drill. Keep teal in the simulator. On the map, draw blocked roads as dashed red lines, open roads in slate, completed repairs in green and the selected hospital route in blue. Pair color with a line style, icon or text.
 
 ## Typography
 
-Use Inter Variable with tabular numerals so values stay aligned as the clock advances. Scale the opening question with the viewport and keep community names legible at mobile widths.
+Use Inter Variable with tabular numerals so values stay aligned as the clock advances. Set the last word of the question in italic serif. Scale the opening question with the viewport and keep community names legible at mobile widths.
 
 ## Layout
 
-Place the queue beside the map on desktop and below it on narrow screens. Keep playback controls beside the timeline. Give the map the full viewport during presentation mode.
+Keep the scenario switcher along the bottom of the landscape. Place the queue beside the map on desktop and below it on narrow screens. Keep playback controls beside the timeline. Give the map the full viewport during presentation mode.
 
 ## Elevation & Depth
 

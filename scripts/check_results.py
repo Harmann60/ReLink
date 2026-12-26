@@ -9,6 +9,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
 from backend.api import RequestPlan, OptimizeRequest, evaluate, optimize, scenarios
 from backend.network import distances
+from backend.search import Search
 
 networks = dict(scenarios)
 zero = scenarios['example'].model_copy(deep=True)
@@ -33,6 +34,7 @@ for name, network in networks.items():
 
 run_js = """
 import { solve, manualPlan } from './src/engine.ts'
+import { lookahead } from './src/solverStudy.ts'
 import { validateNetwork } from './src/validateNetwork.ts'
 import networks from './src/networks.json' with {type:'json'}
 const data=JSON.parse(await new Promise((resolve) => {
@@ -48,7 +50,7 @@ for (const c of data) {
   const n=byId.get(c.network)
   const cfg={mask:c.closed.reduce((m,i)=>m|(1<<i),0),crews:c.crews,hours:c.hours}
   const manual=manualPlan(n,cfg,c.closed.slice().reverse())
-  console.log(JSON.stringify({case:c,plans:[...solve(n,cfg),manual]}))
+  console.log(JSON.stringify({case:c,fast:lookahead(n,cfg),plans:[...solve(n,cfg),manual]}))
 }
 """
 result = subprocess.run(
@@ -61,6 +63,11 @@ if result.returncode:
 count = 0
 for line in result.stdout.splitlines():
     item = json.loads(line)
+    settings = item['case']
+    fast = Search(networks[settings['network']], settings['closed'],
+                  settings['crews'], settings['hours']).lookahead()
+    if fast != item['fast']:
+        raise AssertionError((settings, 'lookahead', fast, item['fast']))
     case = item['case']
     network = networks[case['network']]
     ids = case['closed']
@@ -124,7 +131,7 @@ for line in result.stdout.splitlines():
 
 if count != len(cases) * 4:
     raise AssertionError((count, len(cases)))
-print(f'Passed {count} full cross-language plan checks across {len(cases)} deterministic cases.')
+print(f'Passed {count} full cross-language plan checks plus lookahead across {len(cases)} deterministic cases.')
 
 # Exercise the browser solver on generated topologies as well as its five
 # bundled networks. Compare all three policies with the published snapshot.

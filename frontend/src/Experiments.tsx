@@ -5,6 +5,7 @@ import { number } from './MapView'
 import { type Config, type Network } from './engine'
 import { benchmarkRows, crewStudy, difference, studyRows, workforce } from './study'
 import benchmark from './benchmarks.json'
+import { SolverLab } from './SolverLab'
 import './experiments.css'
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
   cfg: Config
   order: number[] | null
   strategy: number
+  useOrder: (crews: number, order: number[]) => void
   apply: (crews: number, policy: number, site?: number, hour?: number) => void
 }
 
@@ -24,8 +26,8 @@ const labels = {
 type Metric = keyof typeof labels
 const crewLabel = (i: number) => i === 1 ? '1 crew' : i + ' crews'
 
-export function Experiments({ n, cfg, order, strategy, apply }: Props) {
-  const [archive, showArchive] = useState(false)
+export function Experiments({ n, cfg, order, strategy, apply, useOrder }: Props) {
+  const [view, setView] = useState('impact')
   const [policy, setPolicy] = useState(strategy)
   const [choice, choose] = useState(cfg.crews === 1 ? 2 : cfg.crews)
   const study = useMemo(() => crewStudy(n, cfg, order), [n, cfg, order])
@@ -42,10 +44,12 @@ export function Experiments({ n, cfg, order, strategy, apply }: Props) {
   return (
     <>
       <div className="study-nav" role="group" aria-label="Experiment view">
-        <button aria-pressed={!archive} onClick={() => showArchive(false)}>Crew impact</button>
-        <button aria-pressed={archive} onClick={() => showArchive(true)}>Benchmarks</button>
+        <button aria-pressed={view === 'impact'} onClick={() => setView('impact')}>Crew impact</button>
+        <button aria-pressed={view === 'archive'} onClick={() => setView('archive')}>Benchmarks</button>
+        <button aria-pressed={view === 'search'} onClick={() => setView('search')}>Solver lab</button>
       </div>
-      {archive ? <Benchmarks initialCrews={cfg.crews} /> : (
+      {view === 'search' ? <SolverLab n={n} cfg={cfg} study={study} useOrder={useOrder} /> :
+        view === 'archive' ? <Benchmarks initialCrews={cfg.crews} /> : (
         <>
           <div className="dlg-content study" key="impact">
             <div className="study-controls">

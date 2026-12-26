@@ -153,3 +153,31 @@ def optimize_scenario(network: Scenario, request: OptimizeRequest):
     plan = RequestPlan(network=request.network, order=list(best), crews=request.crews,
                        hours=hours)
     return dict(order=list(best), checked=factorial(len(roads)), **evaluate(network, plan))
+
+
+class SearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    network: str
+    crews: int = Field(default=1, ge=1, le=3)
+    closed: list[int] | None = Field(default=None, max_length=16)
+    hours: list[Hour] | None = Field(default=None, max_length=36)
+
+
+@app.post("/api/search")
+def compare_search(request: SearchRequest):
+    """Compare a feasible lookahead plan to an exact search with fixed resource limits."""
+    from .search import compare, ladder, SIZES
+
+    graph = scenarios.get(request.network)
+    if graph is None:
+        sizes = {f"scale-{n}": n for n in SIZES}
+        if request.network not in sizes:
+            raise HTTPException(404, "Unknown network")
+        graph = ladder(sizes[request.network])
+    closed = request.closed
+    if closed is None:
+        closed = [i for i, r in enumerate(graph.roads) if r.blocked]
+    try:
+        return compare(graph, closed, request.crews, request.hours)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
