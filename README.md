@@ -24,6 +24,14 @@ Two schedules can finish at the same time and have very different consequences. 
 
 Switch between the full-screen street map and the network diagram to see how roads connect. Select a time block in **Hospital access by community** to inspect who is still waiting. Export your results before resetting or changing scenarios.
 
+## Can the crew reach the road?
+
+Select **Kinnaur → Start simulation → Field planner**. Try two crews with two equipment sets and eight-hour shifts. The field plan finishes in seven hours. Switch to **Shortest first** and the final job has to wait until tomorrow. Both schedules use the same simulated travel and repair times.
+
+Choose where crews start, restrict equipment, add repair prerequisites and replay each journey. **Stress test** compares fixed priorities under 32 paired changes to repair times. With seed 42 and ±25% variation, open trial 9 to see why shortest first can win. **Field CSV** exports the inputs, assignments and trial scores.
+
+Field settings are separate from the main simulation. They reset when you reset the scenario or change its network, closures or main crew count. The [field study](docs/M4-REPORT.md) gives the operating rules, limitations, results and demo steps.
+
 ## Would another crew help?
 
 Open **Experiments → Crew impact** to compare one, two and three crews with your current road closures and repair estimates. Try a different strategy or a priority order from **Build my plan**. Select a community’s wait time to jump to the first moment its hospital route reopens. **Study CSV** saves the inputs, repair orders and waits for every crew count.
@@ -127,6 +135,7 @@ Open the URL printed by Vite. The development server forwards requests under `/a
 | --- | --- | --- |
 | GET | `/api/networks` | List the available scenarios, nodes and roads |
 | POST | `/api/optimize` | Find the best priority order for a set of closed roads |
+| POST | `/api/field` | Plan travel, shared equipment, shifts and prerequisites with 32 paired duration trials |
 | POST | `/api/search` | Compare lookahead with bounded exact search on a drill or synthetic ladder |
 | POST | `/api/evaluate` | Score a supplied priority order and return its recovery timeline |
 
@@ -142,6 +151,16 @@ Expect `order: [0, 1]`, `isolation: 15000` and `finish: 6`. To evaluate the reve
 
 For the larger experiment, post `{"network":"scale-16","crews":2}` to `/api/search`. The endpoint accepts the five drill IDs and `scale-8`, `scale-10`, `scale-12`, `scale-14` and `scale-16`. Omit `closed` and `hours` for the default inputs. An empty `closed` list requests zero closures. Check `exact.status` before using the scores. A state or time limit returns a null gap.
 
+To try field planning on the two-road example, run the following.
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/field \
+  -H 'Content-Type: application/json' \
+  -d '{"network":"example","closed":[0,1],"hours":[4,2],"crews":2,"kits":1,"depot":0,"shift":8,"requires":[-1,-1],"seed":42,"spread":25}'
+```
+
+Supply one repair duration and one prerequisite per road. Use `-1` for no prerequisite. Shift options are 8, 12 or 0 for continuous work. Spread options are 0, 10, 25 or 50 percent. The optional `manual` array must be a permutation of the closures. A stalled plan returns its partial assignments and the reason for each blocked job.
+
 ## Code guide
 
 | Component | Implementation |
@@ -151,6 +170,7 @@ For the larger experiment, post `{"network":"scale-16","crews":2}` to `/api/sear
 | Browser solver | [Scheduling and scoring](frontend/src/engine.ts), [network validation](frontend/src/validateNetwork.ts), [server checks](frontend/src/Optimizer.tsx) |
 | Experiments | [Crew comparisons](frontend/src/study.ts), [interactive results](frontend/src/Experiments.tsx), [benchmark runner](scripts/benchmark.py) |
 | Solver lab | [Search algorithms](backend/search.py), [scaling study](scripts/scaling.py), [lab and replay](frontend/src/SolverLab.tsx) |
+| Field planner | [Dispatch rules](backend/field.py), [offline solver](frontend/src/field.ts), [map replay and scenarios](frontend/src/FieldPlanner.tsx) |
 | Python solver | [FastAPI endpoints](backend/api.py), [NetworkX routing](backend/network.py), [offline data compiler](backend/build_data.py) |
 | Deployment | [Vercel routing](vercel.json) for the Vite frontend and Python API |
 
@@ -164,9 +184,10 @@ npm --prefix frontend test
 python scripts/check_results.py
 python -m scripts.benchmark --check
 python -m scripts.scaling --check
+python -m scripts.field_study --check
 ```
 
-The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 25 frontend tests, 26 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 30 frontend tests, 32 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
 After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Rebuild the offline copy after frontend or data changes.
 
@@ -184,7 +205,7 @@ The two opening scenes are AI-generated illustrations of the drills. The route d
 
 **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 
-Only marked endpoints connect roads. Nearby streets, geometric crossings and one-way restrictions do not change the model. Crews can reach any site immediately. The simulator does not account for live traffic, hospital capacity, changing hazards or equipment travel. Minimizing total isolation can leave a small community waiting longer, so check each community’s timeline as well.
+Only marked endpoints connect roads. Nearby streets, geometric crossings and one-way restrictions do not change the model. The main simulator assumes immediate crew access. The field planner requires a route to the site and accounts for crew travel. The simulator does not account for live traffic, hospital capacity, changing hazards or equipment travel. Minimizing total isolation can leave a small community waiting longer, so check each community’s timeline as well.
 
 <details>
 <summary><strong>Map sources, extraction bounds and attribution</strong></summary>

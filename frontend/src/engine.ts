@@ -23,6 +23,8 @@ export interface Config {
 }
 export type Strategy = 'ReLink' | 'Shortest first' | 'Largest first' | 'My plan'
 export interface Job {
+  reverse?: boolean
+  driving?: boolean
   road: number
   start: number
   end: number
