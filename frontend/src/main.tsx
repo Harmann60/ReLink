@@ -13,6 +13,7 @@ import {
   ArrowRight,
   RotateCcw,
   SlidersHorizontal,
+  Truck,
   Pause,
   Play,
   Map as MapIcon,
@@ -52,10 +53,13 @@ import './style.css'
 import './recovery.css'
 import './studio.css'
 import './opening.css'
+import { FieldPlanner } from './FieldPlanner'
+import { defaults, type Settings } from './field'
+import './field.css'
 import { useOptimizer, AccessMeter } from './Optimizer'
 
 const maps: Network[] = data.map(validateNetwork)
-type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | null
+type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | null
 
 function Brand() {
   return (
@@ -110,6 +114,8 @@ function App() {
   const View = geographic && street ? StreetMap : MapView
   const n = maps[region]
   const [cfg, setCfg] = useState(() => initial(n))
+  const [field, setField] = useState<Settings | null>(null)
+  const fieldSettings = useMemo(() => field ?? defaults(n, cfg), [n, cfg, field])
   const [strategy, changeStrategy] = useState(0)
   const [t, seek] = useState(0)
   const [playing, play] = useState(false)
@@ -177,6 +183,7 @@ function App() {
     highlight(-1)
   }
   function update(c: Config, clear = false) {
+    if (clear || c.mask !== cfg.mask || c.crews !== cfg.crews) setField(null)
     if (clear || !c.mask) {
       setOrder(null)
       if (strategy === 3) changeStrategy(0)
@@ -293,6 +300,9 @@ function App() {
               onClick={() => reset()}
             >
               <RotateCcw />
+            </button>
+            <button className="open-field" onClick={() => open('Field planner')}>
+              <Truck /> Field planner
             </button>
             <button className="primary" onClick={() => open('Edit scenario')}>
               <SlidersHorizontal />
@@ -645,7 +655,9 @@ function App() {
       )}
       {modal && (
         <Dialog title={modal} close={() => open(null)}>
-          {modal === 'Build my plan' ? (
+          {modal === 'Field planner' ? (
+            <FieldPlanner n={n} cfg={cfg} manual={order} settings={fieldSettings} save={setField} />
+          ) : modal === 'Build my plan' ? (
             <OrderEditor
               n={n}
               cfg={cfg}

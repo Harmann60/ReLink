@@ -19,8 +19,9 @@ export function workVehicle(map: L.Map, coords: L.LatLngTuple[]) {
   })
   const repaired = L.polyline([], { color: '#07816d', weight: 5, interactive: false })
   const state = { fraction: 0 }
+  let backward = false
   function render() {
-    const distance = lengths.at(-1)! * state.fraction
+    const distance = lengths.at(-1)! * (backward ? 1 - state.fraction : state.fraction)
     let i = 1
     while (i < points.length - 1 && lengths[i] < distance) i++
     const a = points[i - 1],
@@ -28,9 +29,9 @@ export function workVehicle(map: L.Map, coords: L.LatLngTuple[]) {
     const f = (distance - lengths[i - 1]) / (lengths[i] - lengths[i - 1] || 1)
     const point = L.latLng(a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f)
     truck.setLatLng(point)
-    repaired.setLatLngs([...points.slice(0, i), point])
+    repaired.setLatLngs(backward ? [point, ...points.slice(i)] : [...points.slice(0, i), point])
     const el = truck.getElement()
-    if (el) el.querySelector('svg')!.style.transform = b.lng < a.lng ? 'scaleX(-1)' : ''
+    if (el) el.querySelector('svg')!.style.transform = (b.lng < a.lng) !== backward ? 'scaleX(-1)' : ''
   }
   let previous = -1
   function clear() {
@@ -41,13 +42,14 @@ export function workVehicle(map: L.Map, coords: L.LatLngTuple[]) {
   }
   return {
     clear,
-    move(progress: number, crew: number, animate: boolean, speed: number) {
+    move(progress: number, crew: number, animate: boolean, speed: number, reverse = false, transit = false) {
+      backward = reverse
       if (!map.hasLayer(truck)) {
         truck.addTo(map)
-        repaired.addTo(map)
+        if (!transit) repaired.addTo(map)
       }
       const label = truck.getElement()!.querySelector('span')!
-      label.textContent = 'C' + (crew + 1)
+      label.textContent = 'C' + (crew + 1) + (transit ? ' →' : '')
       const fraction = progress
       gsap.killTweensOf(state)
       if (

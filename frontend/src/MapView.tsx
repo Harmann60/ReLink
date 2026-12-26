@@ -150,6 +150,7 @@ function Link({
 }
 
 export function MapView({
+  inspect,
   n,
   cfg,
   snap,
@@ -161,6 +162,7 @@ export function MapView({
 }: {
   origin: number
   select: (site: number) => void
+  inspect?: boolean
   jobs: Job[]
   hour: number
   playing: boolean
@@ -257,7 +259,7 @@ export function MapView({
                   toggle(i)
                 }}
                 label={
-                  (cfg.mask & (1 << i) ? 'Remove closure on ' : 'Block ') +
+                  (inspect ? 'Inspect ' : cfg.mask & (1 << i) ? 'Remove closure on ' : 'Block ') +
                   r.name +
                   ', ' +
                   cfg.hours[i] +

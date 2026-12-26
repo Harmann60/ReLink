@@ -39,6 +39,7 @@ export function StreetMap(props: Props) {
   const roads = useRef<
     { line: L.Polyline; hit: L.Polyline; vehicle: ReturnType<typeof workVehicle> }[]
   >([])
+  const mapRef = useRef<L.Map | null>(null)
   const sites = useRef<L.CircleMarker[]>([])
   const trace = useRef<L.Polyline[]>([])
   useLayoutEffect(() => {
@@ -52,6 +53,7 @@ export function StreetMap(props: Props) {
       maxZoom: 16,
       zoomAnimation: !matchMedia('(prefers-reduced-motion: reduce)').matches,
     })
+    mapRef.current = map
     const bounds = L.latLngBounds(routes.flat())
     fit.current = () => map.fitBounds(bounds, { padding: [45, 41], animate: false })
     fit.current()
@@ -159,7 +161,7 @@ export function StreetMap(props: Props) {
   }, [n, snap, cfg, hot])
   useLayoutEffect(() => {
     roads.current.forEach(({ vehicle }, i) => {
-      const job = jobs.find((j) => j.road === i && j.start <= hour && j.end > hour)
+      const job = jobs.find((j) => !j.driving && j.road === i && j.start <= hour && j.end > hour)
       if (!job) vehicle.clear()
       else
         vehicle.move(
@@ -167,9 +169,20 @@ export function StreetMap(props: Props) {
           job.crew,
           props.playing,
           props.speed,
+          job.reverse,
         )
     })
   }, [jobs, hour, n, props.playing, props.speed])
+  useLayoutEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const trips = jobs.filter(j => j.driving && j.start <= hour && j.end > hour).map(j => {
+      const marker = workVehicle(map, routes[j.road])
+      marker.move((hour - j.start) / (j.end - j.start), j.crew, false, 1, j.reverse, true)
+      return marker
+    })
+    return () => trips.forEach(marker => marker.clear())
+  }, [jobs, hour, routes])
   useLayoutEffect(() => {
     const path = hospitalRoute(n, snap.mask, origin)
     const coords =

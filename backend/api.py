@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from .field import FieldRequest, study as field_study, validate as validate_field
 from .fixtures import valley, city, example, pune, kalpa
 from .network import MAX_CLOSED, distances, Scenario
 
@@ -179,5 +180,20 @@ def compare_search(request: SearchRequest):
         closed = [i for i, r in enumerate(graph.roads) if r.blocked]
     try:
         return compare(graph, closed, request.crews, request.hours)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.post("/api/field")
+def plan_field(request: FieldRequest):
+    """Dispatch with travel, equipment, precedence and shifts on a classroom drill."""
+    graph = scenarios.get(request.network)
+    if graph is None:
+        raise HTTPException(404, "Unknown network")
+    try:
+        validate_field(graph, request)
+        original = optimize_scenario(graph, OptimizeRequest(
+            network=request.network, closed=request.closed, hours=request.hours, crews=request.crews))
+        return field_study(graph, request, original["order"])
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
