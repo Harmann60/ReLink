@@ -156,3 +156,52 @@ dialog:has(.study) { width: min(94%, 730px); }
   .waits button svg { display: none; }
   .study-actions small { font-size: 10px; }
 }
+.lab .study-controls select:first-child { flex: 1; min-width: 120px; max-width: 320px; }
+.lab .use-fast { margin-top: 14px; }
+.lab .score-line { flex-wrap: wrap; }
+.lab .score-line span { font-size: 13px; }
+.lab .score-line b { text-wrap: balance; }
+.runtime { margin: 12px 0 8px; font-variant-numeric: tabular-nums; }
+.runtime button, .plot-key {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 10% 1fr 20% 22%;
+  text-align: right;
+  align-items: center;
+  padding: 7px 5px;
+  gap: 5px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.plot-key { background-color: #f3f6f8; color: #506271; font-size: 12px; }
+.plot-key span:first-child { grid-column: span 2; }
+.runtime button:hover { background: #eef6f5; }
+.runtime button b, .plot-key span:first-child { text-align: left; }
+.runtimes { display: grid; gap: 3px; }
+.runtimes i { height: 6px; min-width: 1px; background: #057366; }
+.runtimes i + i { background: #657d90; }
+.plot-key span + span { color: #036559; font-weight: 650; }
+.plot-key span:last-child { color: #506271; }
+@media (max-width: 480px) {
+  .study-nav { gap: 0; justify-content: space-between; }
+  .study-nav button { font-size: clamp(11px, 3.3vw, 14px); }
+  .runtime button, .plot-key { font-size: 11px; grid-template-columns: 9% 1fr 25% 27%; }
+  .plot-key { padding-inline: 0; }
+}
+.ladder {
+  background: #102f35;
+  border-radius: 9px;
+  padding: 14px 18px;
+  color: white;
+  margin: 14px 0;
+}
+.ladder .row { flex-wrap: wrap; gap: 5px 10px; font-size: 13px; }
+.ladder b { font-size: 15px; }
+.ladder > svg { display: block; width: 100%; margin: 14px 0 9px; }
+.ladder button { min-width: 32px; min-height: 32px; }
+.ladder button:hover:not(:disabled) { color: #70e5bc; }
+.ladder input { flex: 1; min-width: 50px; width: 0; accent-color: #70e5bc; cursor: pointer; }
+@media (max-width: 480px) {
+  .ladder { padding: 12px; }
+  .ladder .row { font-size: 12px; }
+}

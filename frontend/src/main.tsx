@@ -51,6 +51,7 @@ import { AccessTimeline, OrderEditor, RouteDetail } from './Recovery'
 import './style.css'
 import './recovery.css'
 import './studio.css'
+import './opening.css'
 import { useOptimizer, AccessMeter } from './Optimizer'
 
 const maps: Network[] = data.map(validateNetwork)
@@ -60,28 +61,7 @@ function Brand() {
   return (
     <div className="brand">
       <svg viewBox="0 0 40 40" width={38} height={38} aria-hidden="true">
-        <rect x="1" y="1" width="38" height="38" rx="11" fill="#087a6b" />
-        <path
-          d="M10 27 L18 13 29 13 M18 13 L26 27 H30"
-          stroke="white"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        {[
-          [10, 27],
-          [18, 13],
-          [29, 13],
-          [29, 27],
-        ].map(([cx, cy]) => (
-          <circle
-            key={cx + '-' + cy}
-            cx={cx}
-            cy={cy}
-            r="3.5"
-            fill={cy === 13 && cx === 29 ? '#98e6bc' : 'white'}
-          />
-        ))}
+        <path fill="#ffae41" d="M1 34 14 6h8L9 34zm12 0L26 6h8L21 34zm13 0 5-11 6 11z" />
       </svg>
       ReLink
     </div>
@@ -124,7 +104,7 @@ function Benefit({ plans, onCompare, study }: { plans: Plan[]; onCompare: () => 
 }
 
 function App() {
-  const [region, setRegion] = useState(3)
+  const [region, setRegion] = useState(4)
   const [street, setStreet] = useState(true)
   const geographic = ['pune', 'kalpa'].includes(maps[region].id)
   const View = geographic && street ? StreetMap : MapView
@@ -271,11 +251,11 @@ function App() {
         </div>
       </header>
 
-      <Masthead
-        start={(which) => {
-          if (which !== region) reset(which)
-          requestAnimationFrame(() => document.getElementById('simulator')?.scrollIntoView())
-        }}
+      <Masthead map={scrollToMap} region={region} isolated={number(plan.timeline[0].isolated)}
+        change={(which) => { if (region !== which) reset(which) }}
+        start={() => document.getElementById('simulator')?.scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        })}
       />
       <main className="wrap" id="simulator">
         <section className="row page-title">
@@ -689,6 +669,14 @@ function App() {
             />
           ) : modal === 'Experiments' ? (
             <Experiments n={n} cfg={cfg} order={order} strategy={strategy}
+              useOrder={(crews, ids) => {
+                open(null)
+                update({ ...cfg, crews })
+                setOrder([...ids])
+                changeStrategy(3)
+                select(0)
+                requestAnimationFrame(scrollToMap)
+              }}
               apply={(crews, policy, location = 0, hour = 0) => {
                 open(null)
                 update({ ...cfg, crews })

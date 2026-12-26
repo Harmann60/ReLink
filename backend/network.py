@@ -1,4 +1,5 @@
 """Compute hospital travel times for every allowed combination of closed links."""
+from typing import ClassVar
 from pydantic import BaseModel, Field, model_validator
 import networkx as nx
 
@@ -22,12 +23,14 @@ class Road(BaseModel):
     blocked: bool = False
 
 
-class Scenario(BaseModel):
+class SearchNetwork(BaseModel):
+    """On-demand routing only. No exponential closure table for these networks."""
+    max_closed: ClassVar[int] = 16
     id: str
     name: str
     event: str
     nodes: list[Community] = Field(min_length=2)
-    roads: list[Road] = Field(min_length=1, max_length=14)
+    roads: list[Road] = Field(min_length=1, max_length=36)
 
     @model_validator(mode='after')
     def check_graph(self):
@@ -39,12 +42,18 @@ class Scenario(BaseModel):
             if r.a == r.b or min(pair) < 0 or max(pair) >= len(self.nodes) or pair in seen:
                 raise ValueError(f'Invalid or duplicate endpoints for {r.name}')
             seen.add(pair)
-        if sum(r.blocked for r in self.roads) > MAX_CLOSED or -1 in distances(self, 0):
+        if sum(r.blocked for r in self.roads) > self.max_closed or -1 in distances(self, 0):
             raise ValueError('Check initial closures and baseline connectivity.')
         return self
 
 
-def distances(scenario: Scenario, closed: int):
+class Scenario(SearchNetwork):
+    """Only these small networks can be compiled for the browser."""
+    max_closed: ClassVar[int] = MAX_CLOSED
+    roads: list[Road] = Field(min_length=1, max_length=14)
+
+
+def distances(scenario: SearchNetwork, closed: int):
     """Bit i is 1 when road i is unavailable. A missing route gets -1."""
     graph = nx.Graph()
     graph.add_node(0)
@@ -56,6 +65,8 @@ def distances(scenario: Scenario, closed: int):
 
 
 def compile_scenario(scenario: Scenario):
+    if not isinstance(scenario, Scenario):
+        raise ValueError("Only classroom scenarios can be compiled.")
     # The small teaching networks can fit all allowed closure states offline.
     table = [distances(scenario, m) if m.bit_count() <= MAX_CLOSED else None
              for m in range(1 << len(scenario.roads))]

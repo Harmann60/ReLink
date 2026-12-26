@@ -77,7 +77,7 @@ export function impact(n: Network, mask: number) {
 }
 
 // Assign the next road to the first crew available. All clocks start at zero.
-export function schedule(order: number[], cfg: Config): Job[] {
+export function schedule(order: number[], cfg: Pick<Config, 'hours' | 'crews'>): Job[] {
   const ready = Array(cfg.crews).fill(0)
   return order.map((road) => {
     const start = Math.min(...ready),
