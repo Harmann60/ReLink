@@ -1,6 +1,8 @@
 """Local web server and reference calculation for dispatch orders."""
 from pathlib import Path
 import heapq
+import json
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException
@@ -60,6 +62,19 @@ def evaluate(s: Scenario, request: RequestPlan):
         timeline.append(dict(at=at, isolated=isolated, extra=extra, travel=travel))
         previous = at
     return dict(isolation=isolation, delay=delay, finish=previous, timeline=timeline, jobs=jobs)
+
+
+@lru_cache(maxsize=1)
+def geography_cases():
+    return json.loads((root / "frontend/src/routeAudit.json").read_text())
+
+
+@app.get("/api/geography/{network}")
+def geography(network: str):
+    """Frozen route checks. No user closures or live traffic are applied."""
+    if network not in ("pune", "kalpa"):
+        raise HTTPException(404, "No geographic audit for this network")
+    return geography_cases()[network]
 
 
 @app.get("/api/networks")
