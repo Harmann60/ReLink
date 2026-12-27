@@ -44,12 +44,14 @@ import {
   type Plan,
 } from './engine'
 import { MapView, number } from './MapView'
-import { Editor, Dialog, Compare, Method, download } from './Details'
+import { Editor, Dialog, Method, download } from './Details'
 import { Experiments } from './Experiments'
 import { StreetMap } from './StreetMap'
 import { Masthead } from './Masthead'
 import { AccessTimeline, OrderEditor, RouteDetail } from './Recovery'
+import '@bklit/ui/styles.css'
 import './style.css'
+import { Compare } from './Comparison'
 import './recovery.css'
 import './studio.css'
 import './opening.css'
@@ -706,7 +708,12 @@ function App() {
           ) : modal === 'How it works' ? (
             <Method />
           ) : (
-            <Compare plans={plans} n={n} />
+            <Compare plans={plans} n={n} currentTime={t} replay={(policy, hour) => {
+              open(null)
+              changeStrategy(policy)
+              jump(hour)
+              requestAnimationFrame(scrollToMap)
+            }} />
           )}
         </Dialog>
       )}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { X, Check, Minus, Plus } from 'lucide-react'
 import { closed, initial, type Config, type Network, type Plan } from './engine'
-import { code, number } from './MapView'
+import { code } from './MapView'
 
 export function Dialog({
   title,
@@ -187,109 +187,6 @@ export function Method() {
         results to compare schedules locally. There is no live traffic feed, actual terrain model,
         dispatch or fairness constraint.
       </p>
-    </div>
-  )
-}
-
-const colors = ['#05796e', '#dc7330', '#6778b1', '#a14694']
-export function Compare({ plans, n }: { plans: Plan[]; n: Network }) {
-  const maxTime = Math.max(...plans.map((p) => p.finish), 1)
-  const [field, choose] = useState<'detour' | 'isolated'>(
-    plans[0].timeline[0].isolated ? 'isolated' : 'detour',
-  )
-  const maxPeople = Math.max(...plans.flatMap((p) => p.timeline.map((t) => t[field])), 1)
-  const x = (v: number) => 69 + (v * 488) / maxTime
-  const y = (v: number) => 187 - (v * 162) / maxPeople
-  return (
-    <div className="dlg-content compare">
-      <p>
-        All strategies use the same closures, crew count and repair times. Lower values are better.
-      </p>
-      <div className="scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Strategy</th>
-              <th>
-                Isolation
-                <br />
-                (person-hours)
-              </th>
-              <th>Detour burden¹</th>
-              <th>All repairs</th>
-            </tr>
-          </thead>
-          <tbody>
-            {plans.map((p, i) => (
-              <tr key={i}>
-                <td>
-                  <i style={{ background: colors[i] }} />
-                  {p.strategy}
-                </td>
-                <td>{number(p.isolation)}</td>
-                <td>{number(p.delay)}</td>
-                <td>{p.finish} h</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <small>¹ Extra hospital travel minutes × residents × hours of exposure.</small>
-      <div className="tabs chart-toggle">
-        {(['isolated', 'detour'] as const).map((v) => (
-          <button key={v} aria-pressed={field === v} onClick={() => choose(v)}>
-            {v === 'isolated' ? 'People isolated' : 'People on detours'}
-          </button>
-        ))}
-      </div>
-      {plans.every((p) => p.timeline.every((s) => !s[field])) ? (
-        <p>
-          {field === 'isolated'
-            ? 'Everyone has a route throughout.'
-            : 'No residents use a detour during this simulation.'}
-        </p>
-      ) : (
-        <svg viewBox="0 0 580 225" aria-label="Residents affected at each hour">
-          {[0, 0.25, 0.5, 0.75, 1].map((r) => (
-            <g key={r}>
-              <text x="58" y={y(maxPeople * r) + 4} textAnchor="end">
-                {number(Math.round(maxPeople * r))}
-              </text>
-              <path d={'M69 ' + y(maxPeople * r) + ' H560'} stroke="#e2e8e9" />
-              <text x={x(maxTime * r)} y="213" textAnchor="middle">
-                {maxTime * r}h
-              </text>
-            </g>
-          ))}
-          {plans.map((p, i) => (
-            <path
-              key={i}
-              stroke={colors[i]}
-              fill="none"
-              strokeWidth={4 - i * 0.7}
-              strokeDasharray={['', '9 6', '3 7', '12 4 2 4'][i]}
-              d={
-                'M69 ' +
-                y(p.timeline[0][field]) +
-                ' ' +
-                p.timeline.map((t) => 'H' + x(t.at) + 'V' + y(t[field])).join(' ') +
-                ' H557'
-              }
-            />
-          ))}
-        </svg>
-      )}
-      <h3>Repair orders</h3>
-      {plans.map((p) => (
-        <div className="order" key={p.strategy}>
-          <b>{p.strategy}</b>
-          {p.jobs.map((j) => n.roads[j.road].name).join(' → ') || 'No repairs required'}
-        </div>
-      ))}
-      <small>
-        The order shows dispatch priority. With multiple crews, repairs can overlap. Identical chart
-        lines overlap too.
-      </small>
     </div>
   )
 }

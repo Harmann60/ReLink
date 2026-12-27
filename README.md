@@ -21,6 +21,12 @@ Choose **Kinnaur → Start simulation → Route audit**. At **Peo junction**, bl
 
 The [geographic audit](docs/M5-REPORT.md) checks 14 road origins and 42 closures against dated OpenStreetMap extracts. **Evidence** compares travel estimates with OSRM and drill weights with WorldPop 2020. **Audit CSV** saves the checks and the current estimated repair hours. The routes stop on roads near the hospitals. Vehicle entrances still need on-site verification. The audit runs separately from the repair optimizer.
 
+## Compare recovery hour by hour
+
+Open **Comparison** in Kinnaur and choose **Biggest gap · 4h**. At that hour 4,220 simulated residents remain isolated under ReLink and 8,500 under Shortest first. Select a strategy’s count to replay that moment on the map. In Pune, choose **People on detours** to see how two plans that tie on isolation can still produce different journeys.
+
+The [Bklit UI](https://github.com/bklit/bklit-ui) step chart changes only when repairs finish. Move the pointer to inspect each hour, click or tap to pin it, or use the keyboard slider. **Biggest gap** pins the earliest hour with the widest spread across the displayed plans, including any manual plan. It disappears when all curves agree. Replaying beyond a plan’s finish opens its final state. The solver and CSV use the original event timeline.
+
 ## Try the Pune flood drill
 
 1. Choose **Pune** on the opening screen, press **Start simulation** and select **Trace route → Shivajinagar**. Five closures leave 6,300 simulated residents without a hospital route.
@@ -173,6 +179,7 @@ Supply one repair duration and one prerequisite per road. Use `-1` for no prereq
 | Component | Implementation |
 | --- | --- |
 | Interface | [React and TypeScript](frontend/src/main.tsx), [GSAP, ScrollTrigger and Lenis](frontend/src/Masthead.tsx) |
+| Plan comparison | [Bklit UI chart and map replay](frontend/src/Comparison.tsx), [hourly values](frontend/src/recoverySeries.ts), [tests](frontend/tests/comparison.test.ts) |
 | Maps and playback | [Leaflet street map](frontend/src/StreetMap.tsx), [network diagram](frontend/src/MapView.tsx), [repair vehicles](frontend/src/Vehicle.ts) |
 | Browser solver | [Scheduling and scoring](frontend/src/engine.ts), [network validation](frontend/src/validateNetwork.ts), [server checks](frontend/src/Optimizer.tsx) |
 | Experiments | [Crew comparisons](frontend/src/study.ts), [interactive results](frontend/src/Experiments.tsx), [benchmark runner](scripts/benchmark.py) |
@@ -196,7 +203,7 @@ python -m scripts.field_study --check
 python -m scripts.geography --check
 ```
 
-The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 32 frontend tests, 41 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 37 frontend tests, 41 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
 After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Rebuild the offline copy after frontend or data changes.
 
