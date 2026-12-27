@@ -12,6 +12,24 @@ import hpBase from './kalpa.svg?raw'
 import { workVehicle } from './Vehicle'
 type Props = ComponentProps<typeof MapView>
 
+export function addBackdrop(map: L.Map, hp: boolean) {
+  map.attributionControl.setPrefix(false)
+  const extent = hp
+    ? L.latLngBounds([31.495, 78.192], [31.583, 78.332])
+    : L.latLngBounds([18.4796090558, 73.7841796875], [18.5629474429, 73.916015625])
+  const background = new DOMParser().parseFromString(
+    hp ? hpBase : base,
+    'image/svg+xml',
+  ).documentElement
+  L.svgOverlay(background as unknown as SVGSVGElement, extent, {
+    pane: 'tilePane',
+    attribution: hp
+      ? '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>'
+      : '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://openmaptiles.org">OpenMapTiles</a> · OSRM',
+  }).addTo(map)
+  map.setMaxBounds(extent)
+}
+
 // Give map features the same controls as the keyboard-accessible diagram.
 function activate(layer: L.Path, name: string, select: () => void) {
   layer.on('click', select)
@@ -62,21 +80,7 @@ export function StreetMap(props: Props) {
       fit.current()
     })
     observer.observe(el.current!)
-    map.attributionControl.setPrefix(false)
-    const extent = hp
-      ? L.latLngBounds([31.495, 78.192], [31.583, 78.332])
-      : L.latLngBounds([18.4796090558, 73.7841796875], [18.5629474429, 73.916015625])
-    const background = new DOMParser().parseFromString(
-      hp ? hpBase : base,
-      'image/svg+xml',
-    ).documentElement
-    L.svgOverlay(background as unknown as SVGSVGElement, extent, {
-      pane: 'tilePane',
-      attribution: hp
-        ? '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>'
-        : '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://openfreemap.org">OpenFreeMap</a> · <a href="https://openmaptiles.org">OpenMapTiles</a> · OSRM',
-    }).addTo(map)
-    map.setMaxBounds(extent)
+    addBackdrop(map, hp)
     const points: L.LatLngTuple[] = []
     roads.current = n.roads.map((r, i) => {
       const coords = routes[i]
@@ -125,7 +129,7 @@ export function StreetMap(props: Props) {
         offset: hp && i === 7 ? [5, 0] : [0, (hp ? [0, 4, 3].includes(i) : i === 5) ? 7 : -7],
         className: i ? 'district' : 'district hospital',
       })
-      if (!i) marker.bindPopup('<b>' + n.nodes[0].name + '</b><br>Simulated hospital access point')
+      if (!i) marker.bindPopup('<b>' + n.nodes[0].name + '</b><br>Drill approach · Hospital entrance unverified')
       const pick = () => {
         const { select, origin } = current.current
         if (i) select(i === origin ? 0 : i)

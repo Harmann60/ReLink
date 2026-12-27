@@ -53,13 +53,15 @@ import './style.css'
 import './recovery.css'
 import './studio.css'
 import './opening.css'
+import { RouteAudit } from './RouteAudit'
+import './audit.css'
 import { FieldPlanner } from './FieldPlanner'
 import { defaults, type Settings } from './field'
 import './field.css'
 import { useOptimizer, AccessMeter } from './Optimizer'
 
 const maps: Network[] = data.map(validateNetwork)
-type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | null
+type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Route audit' | null
 
 function Brand() {
   return (
@@ -270,11 +272,12 @@ function App() {
             <h2>
               {n.name} <span className="event-label">{n.event}</span>
             </h2>
-            <p>
-              {geographic
-                ? 'Real street routes · Simulated closures, populations and times'
-                : 'Fictional network · Classroom simulation'}
-            </p>
+            {geographic ? (
+              <div className="audit-link">
+                Simulated drill
+                <button onClick={() => open('Route audit')}><Route /> Route audit</button>
+              </div>
+            ) : <p>Fictional network · Classroom simulation</p>}
           </div>
           <div className="tools">
             <label className="outline pick scenario-picker">
@@ -655,7 +658,9 @@ function App() {
       )}
       {modal && (
         <Dialog title={modal} close={() => open(null)}>
-          {modal === 'Field planner' ? (
+          {modal === 'Route audit' ? (
+            <RouteAudit n={n} cfg={cfg} />
+          ) : modal === 'Field planner' ? (
             <FieldPlanner n={n} cfg={cfg} manual={order} settings={fieldSettings} save={setField} />
           ) : modal === 'Build my plan' ? (
             <OrderEditor

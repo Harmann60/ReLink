@@ -15,6 +15,12 @@ Two schedules can finish at the same time and have very different consequences. 
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The Pune and Kinnaur maps use real road geometry. The closures, populations, hospital access points, travel times and repair durations are simulated. Do not use these results for emergency dispatch.
 
+## Check a hospital route
+
+Choose **Kinnaur → Start simulation → Route audit**. At **Peo junction**, blocking the midpoint turns a 409 m trip into a 4.71 km bypass. Move the closure to **75%** and the search finds no route inside the mapped area. Switch to Pune to compare one-way streets and return trips.
+
+The [geographic audit](docs/M5-REPORT.md) checks 14 road origins and 42 closures against dated OpenStreetMap extracts. **Evidence** compares travel estimates with OSRM and drill weights with WorldPop 2020. **Audit CSV** saves the checks and the current estimated repair hours. The routes stop on roads near the hospitals. Vehicle entrances still need on-site verification. The audit runs separately from the repair optimizer.
+
 ## Try the Pune flood drill
 
 1. Choose **Pune** on the opening screen, press **Start simulation** and select **Trace route → Shivajinagar**. Five closures leave 6,300 simulated residents without a hospital route.
@@ -133,6 +139,7 @@ Open the URL printed by Vite. The development server forwards requests under `/a
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| GET | `/api/geography/{network}` | Get the offline route checks, source metadata and bypass geometry for `pune` or `kalpa` |
 | GET | `/api/networks` | List the available scenarios, nodes and roads |
 | POST | `/api/optimize` | Find the best priority order for a set of closed roads |
 | POST | `/api/field` | Plan travel, shared equipment, shifts and prerequisites with 32 paired duration trials |
@@ -170,6 +177,7 @@ Supply one repair duration and one prerequisite per road. Use `-1` for no prereq
 | Browser solver | [Scheduling and scoring](frontend/src/engine.ts), [network validation](frontend/src/validateNetwork.ts), [server checks](frontend/src/Optimizer.tsx) |
 | Experiments | [Crew comparisons](frontend/src/study.ts), [interactive results](frontend/src/Experiments.tsx), [benchmark runner](scripts/benchmark.py) |
 | Solver lab | [Search algorithms](backend/search.py), [scaling study](scripts/scaling.py), [lab and replay](frontend/src/SolverLab.tsx) |
+| Route audit | [Directed graph](backend/geography.py), [source data](data/geo/), [published cases](frontend/src/routeAudit.json), [interactive checks](frontend/src/RouteAudit.tsx) |
 | Field planner | [Dispatch rules](backend/field.py), [offline solver](frontend/src/field.ts), [map replay and scenarios](frontend/src/FieldPlanner.tsx) |
 | Python solver | [FastAPI endpoints](backend/api.py), [NetworkX routing](backend/network.py), [offline data compiler](backend/build_data.py) |
 | Deployment | [Vercel routing](vercel.json) for the Vite frontend and Python API |
@@ -185,9 +193,10 @@ python scripts/check_results.py
 python -m scripts.benchmark --check
 python -m scripts.scaling --check
 python -m scripts.field_study --check
+python -m scripts.geography --check
 ```
 
-The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 30 frontend tests, 32 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 32 frontend tests, 41 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
 After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Rebuild the offline copy after frontend or data changes.
 
@@ -205,10 +214,12 @@ The two opening scenes are AI-generated illustrations of the drills. The route d
 
 **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 
-Only marked endpoints connect roads. Nearby streets, geometric crossings and one-way restrictions do not change the model. The main simulator assumes immediate crew access. The field planner requires a route to the site and accounts for crew travel. The simulator does not account for live traffic, hospital capacity, changing hazards or equipment travel. Minimizing total isolation can leave a small community waiting longer, so check each community’s timeline as well.
+In the scheduling drills, only marked endpoints connect roads. Nearby streets, geometric crossings and one-way restrictions do not change the model. The main simulator assumes immediate crew access. The field planner requires a route to the site and accounts for crew travel. The simulator does not account for live traffic, hospital capacity, changing hazards or equipment travel. Minimizing total isolation can leave a small community waiting longer, so check each community’s timeline as well.
 
 <details>
 <summary><strong>Map sources, extraction bounds and attribution</strong></summary>
+
+The [separate route audit](docs/M5-REPORT.md) uses normalized, archived OSM road extracts retrieved on 26 December 2026. The derived route database is available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Population samples adapt the [WorldPop & CIESIN India 2020 grid](https://doi.org/10.5258/SOTON/WP00645) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The report documents extraction, credits and model limitations.
 
 The Pune Central map uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The route geometry in `frontend/src/corridors.json` comes from the [OSRM](https://project-osrm.org/) driving service, in road order as latitude/longitude pairs. The offline backdrop in `frontend/src/pune.svg` uses [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/) vector data (20261214_190122_pt, zoom 13, x 5775–5777, y 3666–3667). The source map data and derived route database remain available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The map needs no API key or network connection.
 
