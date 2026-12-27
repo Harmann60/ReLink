@@ -49,7 +49,7 @@ Use Inter Variable with tabular numerals so values stay aligned as the clock adv
 
 ## Layout
 
-Keep the scenario switcher along the bottom of the landscape. Place the queue beside the map on desktop and below it on narrow screens. Keep playback controls beside the timeline. Give the map the full viewport during presentation mode.
+Keep the scenario switcher along the bottom of the landscape. The first road challenge pairs a dark schematic with a light decision panel. Show the recommendation only after a choice. Stack the panels on phones and keep the scoring explanation beside the result. Place the queue beside the map on desktop and below it on narrow screens. Keep playback controls beside the timeline. Give the map the full viewport during presentation mode.
 
 ## Elevation & Depth
 

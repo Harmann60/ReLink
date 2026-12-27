@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useMemo } from 'react'
 import {
   BookOpen,
+  Flag,
   FlaskConical,
   Download,
   ChartNoAxesColumn,
@@ -62,13 +63,14 @@ import './audit.css'
 import { FieldPlanner } from './FieldPlanner'
 import { defaults, type Settings } from './field'
 import './field.css'
+import { Challenge } from './Challenge'
 import { useOptimizer, AccessMeter } from './Optimizer'
 
 const networks: Network[] = data.map(validateNetwork)
 const winter = snowDrill(networks.find(n => n.id === 'kalpa')!)
 const maps = [...networks, winter]
 const sceneId = (n: Network) => n.preset ?? n.id
-type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Route audit' | null
+type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Route audit' | 'First road challenge' | null
 
 function Brand() {
   return (
@@ -269,6 +271,7 @@ function App() {
       </header>
 
       <Masthead map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
+        challenge={plan.jobs.length > 1 ? () => open('First road challenge') : undefined}
         change={(id) => {
           const next = maps.findIndex(m => sceneId(m) === id)
           if (next >= 0 && next !== region) reset(next)
@@ -638,10 +641,15 @@ function App() {
               )}
             </div>
             {plan.jobs.length > 0 && (
-              <button className="outline plan-builder" onClick={() => open('Build my plan')}>
-                <ListOrdered />
-                {order ? 'Edit my plan' : 'Build my plan'}
-              </button>
+              <div className="plan-actions">
+                <button className="outline plan-builder" onClick={() => open('Build my plan')}>
+                  <ListOrdered />
+                  {order ? 'Edit my plan' : 'Build my plan'}
+                </button>
+                {plan.jobs.length > 1 && <button className="outline plan-builder" onClick={() => open('First road challenge')}>
+                  <Flag /> Challenge
+                </button>}
+              </div>
             )}
             <Benefit plans={plans} onCompare={() => open('Compare plans')}
               study={() => open('Experiments')} />
@@ -669,7 +677,9 @@ function App() {
       )}
       {modal && (
         <Dialog title={modal} close={() => open(null)}>
-          {modal === 'Route audit' ? (
+          {modal === 'First road challenge' ? (
+            <Challenge n={n} cfg={cfg} />
+          ) : modal === 'Route audit' ? (
             <RouteAudit n={n} cfg={cfg} />
           ) : modal === 'Field planner' ? (
             <FieldPlanner n={n} cfg={cfg} manual={order} settings={fieldSettings} save={setField} />
