@@ -15,6 +15,14 @@ Two schedules can finish at the same time and have very different consequences. 
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The Pune and Kinnaur maps use real road geometry. The closures, populations, hospital access points, travel times and repair durations are simulated. Do not use these results for emergency dispatch.
 
+## Respond to a closure during playback
+
+In Kinnaur snowfall, open **Live drill** and move the clock to hour 2. Close **Hospital link** while the first crew is clearing Peo town road. ReLink keeps the active crew on task and puts Hospital link next. Under **Access**, enable a second simulated hospital at Peo junction. Chini approach now takes priority.
+
+Compare a full manual order, rotate the Kinnaur terrain, generate a local network within either mapped region or change the available fuel and equipment. **Reports** holds unverified local submissions. **Print / PDF** exports the current map, costs and repair schedule through the browser.
+
+Open **Pune floods → Live drill → History** to explore three stages of the July 2024 floods. Observations come from dated reports. The road choices, durations and response are hypothetical. The [live drill guide](docs/M7-REPORT.md) covers the evidence, model limits and a two-minute demonstration.
+
 ## Try the first road challenge
 
 Open **Challenge** on the Kinnaur snowfall scene. Pick the road you would clear with one crew and select **Reveal result**. The simulator gives every first move its best possible follow-up order. Toggle **Your pick** and **ReLink** to compare hospital access at the same hour.
@@ -121,7 +129,7 @@ The [Milestone 3 report](docs/M3-REPORT.md) includes the runtime measurements, b
 
 ## How the optimizer works
 
-ReLink models communities and one hospital as nodes in a graph. Each road is a two-way edge with a travel time in minutes and a repair duration in hours.
+The main simulator models communities and one hospital as nodes in a graph. Each road is a two-way edge with a travel time in minutes and a repair duration in hours.
 
 1. **Calculate access.** NetworkX uses Dijkstra’s algorithm to compute the shortest hospital route for every supported combination of road closures. The browser loads these travel times for offline use.
 2. **Schedule repairs.** Each available crew takes the next road in the priority order. Repairs that finish together reopen in a single event. The simulator recalculates who has access after each event.
@@ -129,7 +137,7 @@ ReLink models communities and one hospital as nodes in a graph. Each road is a t
 
 The interactive map supports **14 roads, seven simultaneous closures and one to three crews**. With seven closures, the exact search considers up to 5,040 priority orders. **Shortest first** ranks roads by repair duration. **Largest first** ranks each road by how many people it would reconnect if repaired alone at the start.
 
-The browser solves locally. When FastAPI is available, it also requests an independent solution and checks the scores, crew assignments, job times and travel times at every event. **FastAPI verified** means those checks passed. **Local solver** means the browser is working offline or could not verify the server response.
+Live drill uses its own local multi-hospital solver and keeps the original simulator unchanged. The main simulator also solves locally. When FastAPI is available, it also requests an independent solution and checks the scores, crew assignments, job times and travel times at every event. **FastAPI verified** means those checks passed. **Local solver** means the browser is working offline or could not verify the server response.
 
 See the [optimization contract](docs/OPTIMIZATION-CONTRACT.md) for units, indexing and tie-breaking rules.
 
@@ -200,6 +208,7 @@ Supply one repair duration and one prerequisite per road. Use `-1` for no prereq
 | Interface | [React and TypeScript](frontend/src/main.tsx), [GSAP, ScrollTrigger and Lenis](frontend/src/Masthead.tsx) |
 | Plan comparison | [Bklit UI chart and map replay](frontend/src/Comparison.tsx), [hourly values](frontend/src/recoverySeries.ts), [tests](frontend/tests/comparison.test.ts) |
 | Maps and playback | [Leaflet street map](frontend/src/StreetMap.tsx), [network diagram](frontend/src/MapView.tsx), [repair vehicles](frontend/src/Vehicle.ts) |
+| Live drill | [Scheduling and rerouting](frontend/src/live/dispatch.ts), [map and terrain](frontend/src/live/LiveMap.tsx), [source notes and limits](docs/M7-REPORT.md) |
 | Browser solver | [Scheduling and scoring](frontend/src/engine.ts), [network validation](frontend/src/validateNetwork.ts), [server checks](frontend/src/Optimizer.tsx) |
 | Experiments | [Crew comparisons](frontend/src/study.ts), [interactive results](frontend/src/Experiments.tsx), [benchmark runner](scripts/benchmark.py) |
 | Solver lab | [Search algorithms](backend/search.py), [scaling study](scripts/scaling.py), [lab and replay](frontend/src/SolverLab.tsx) |
@@ -216,13 +225,15 @@ From the repository root, with the virtual environment active and frontend depen
 python -m unittest discover -s tests -v
 npm --prefix frontend test
 python scripts/check_results.py
+python scripts/check_challenge.py
+python scripts/check_live.py
 python -m scripts.benchmark --check
 python -m scripts.scaling --check
 python -m scripts.field_study --check
 python -m scripts.geography --check
 ```
 
-The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 37 frontend tests, 41 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 68 frontend tests, 41 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
 After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Rebuild the offline copy after frontend or data changes.
 
@@ -240,7 +251,7 @@ The three opening scenes are AI-generated illustrations of the drills. The route
 
 **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 
-In the scheduling drills, only marked endpoints connect roads. Nearby streets, geometric crossings and one-way restrictions do not change the model. The main simulator assumes immediate crew access. The field planner requires a route to the site and accounts for crew travel. The simulator does not account for live traffic, hospital capacity, changing hazards or equipment travel. Minimizing total isolation can leave a small community waiting longer, so check each community’s timeline as well.
+In the scheduling drills, only marked endpoints connect roads. Nearby streets, geometric crossings and one-way restrictions do not change the model. The main simulator assumes immediate crew access. The field planner requires a route to the site and accounts for crew travel. Live drill accepts user-entered changes and archived observations. Live traffic, hospital capacity and equipment travel remain outside its scope. Minimizing total isolation can leave a small community waiting longer, so check each community’s timeline as well.
 
 <details>
 <summary><strong>Map sources, extraction bounds and attribution</strong></summary>

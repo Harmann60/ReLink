@@ -63,6 +63,7 @@ import './audit.css'
 import { FieldPlanner } from './FieldPlanner'
 import { defaults, type Settings } from './field'
 import './field.css'
+import { LiveDrill } from './live/LiveDrill'
 import { Challenge } from './Challenge'
 import { useOptimizer, AccessMeter } from './Optimizer'
 
@@ -70,7 +71,7 @@ const networks: Network[] = data.map(validateNetwork)
 const winter = snowDrill(networks.find(n => n.id === 'kalpa')!)
 const maps = [...networks, winter]
 const sceneId = (n: Network) => n.preset ?? n.id
-type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Route audit' | 'First road challenge' | null
+type Modal = 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Route audit' | 'First road challenge' | null
 
 function Brand() {
   return (
@@ -250,6 +251,7 @@ function App() {
               <MapIcon />
               Simulator
             </button>
+            {geographic && <button onClick={() => open('Live drill')}>Live drill</button>}
             <button onClick={() => open('Compare plans')}>
               <ChartNoAxesColumn />
               Comparison
@@ -294,6 +296,7 @@ function App() {
             ) : <p>Fictional network · Classroom simulation</p>}
           </div>
           <div className="tools">
+            {geographic && <button className="live-entry" onClick={()=>open('Live drill')}><Play/>Live drill</button>}
             <label className="outline pick scenario-picker">
               <SceneIcon />
               <span>Change scenario</span>
@@ -677,7 +680,9 @@ function App() {
       )}
       {modal && (
         <Dialog title={modal} close={() => open(null)}>
-          {modal === 'First road challenge' ? (
+          {modal === 'Live drill' ? (
+            <LiveDrill n={n} cfg={cfg} original={plan} hour={t}/>
+          ) : modal === 'First road challenge' ? (
             <Challenge n={n} cfg={cfg} />
           ) : modal === 'Route audit' ? (
             <RouteAudit n={n} cfg={cfg} />
