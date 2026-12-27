@@ -58,7 +58,9 @@ export function Editor({
   return (
     <>
       <div className="dlg-content">
-        <p>Check roads to close them at hour zero. Set the repair duration for each closure.</p>
+        <p>{n.preset === 'snow'
+          ? 'Choose snowbound roads and estimate how many hours a crew needs to clear each one.'
+          : 'Check roads to close them at hour zero. Set the repair duration for each closure.'}</p>
         <div className="row caption">
           <span>
             {count} of {n.limit} closures selected
@@ -276,7 +278,7 @@ export function encodeCsv(rows: (string | number)[][]) {
 }
 
 export function download(n: Network, cfg: Config, plans: Plan[]) {
-  saveCsv(createCsv(n, cfg, plans), 'ReLink-' + n.name.replaceAll(' ', '-') + '.csv')
+  saveCsv(createCsv(n, cfg, plans), 'ReLink-' + n.name.replaceAll(' ', '-') + (n.preset ? '-' + n.preset : '') + '.csv')
 }
 
 export function saveCsv(csv: string, filename: string) {

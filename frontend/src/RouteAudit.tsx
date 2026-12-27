@@ -113,7 +113,7 @@ export function RouteAudit({ n, cfg }: { n: Network, cfg: Config }) {
     <div className="field-nav audit-nav">
       <button aria-pressed={!notes} onClick={() => setNotes(false)}>Bypass test</button>
       <button aria-pressed={notes} onClick={() => setNotes(true)}>Evidence</button>
-      <button onClick={() => saveCsv(auditCsv(report, cfg), 'ReLink-' + n.id + '-audit.csv')}><Download /> Audit CSV</button>
+      <button onClick={() => saveCsv(auditCsv(report, cfg, n), 'ReLink-' + n.id + '-audit.csv')}><Download /> Audit CSV</button>
     </div>
     <div className="dlg-content audit" key={String(notes)}>
       {notes ? <Evidence report={report} /> : <>

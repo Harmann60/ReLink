@@ -15,15 +15,23 @@ Two schedules can finish at the same time and have very different consequences. 
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The Pune and Kinnaur maps use real road geometry. The closures, populations, hospital access points, travel times and repair durations are simulated. Do not use these results for emergency dispatch.
 
+## Clear the snow in Kinnaur
+
+**Kinnaur · Snowfall** opens by default. Start the simulation with one snowplough and four blocked roads. Open **Comparison → Biggest gap · 3h**. Clearing Peo town road first reconnects 3,400 simulated residents by hour three. Clearing the shortest road first leaves all 6,770 waiting at that point. Select either count to replay that hour on the map.
+
+The [snow drill](frontend/src/winter.ts) uses the same seven corridors around Kalpa and Reckong Peo as the landslide drill. Its closure locations and clearing times are classroom assumptions. **Edit scenario** lets you change them. The simulator sends the selected closures and times to the optimizer on the `kalpa` network and can also solve the drill offline. It has no live weather or road status feed.
+
+Select **Pause snowfall** to freeze the flakes. The animation stays off when your device requests reduced motion.
+
 ## Check a hospital route
 
-Choose **Kinnaur → Start simulation → Route audit**. At **Peo junction**, blocking the midpoint turns a 409 m trip into a 4.71 km bypass. Move the closure to **75%** and the search finds no route inside the mapped area. Switch to Pune to compare one-way streets and return trips.
+In either Kinnaur drill, choose **Start simulation → Route audit**. At **Peo junction**, blocking the midpoint turns a 409 m trip into a 4.71 km bypass. Move the closure to **75%** and the search finds no route inside the mapped area. Switch to Pune to compare one-way streets and return trips.
 
 The [geographic audit](docs/M5-REPORT.md) checks 14 road origins and 42 closures against dated OpenStreetMap extracts. **Evidence** compares travel estimates with OSRM and drill weights with WorldPop 2020. **Audit CSV** saves the checks and the current estimated repair hours. The routes stop on roads near the hospitals. Vehicle entrances still need on-site verification. The audit runs separately from the repair optimizer.
 
 ## Compare recovery hour by hour
 
-Open **Comparison** in Kinnaur and choose **Biggest gap · 4h**. At that hour 4,220 simulated residents remain isolated under ReLink and 8,500 under Shortest first. Select a strategy’s count to replay that moment on the map. In Pune, choose **People on detours** to see how two plans that tie on isolation can still produce different journeys.
+Select **Kinnaur · Landslides**, open **Comparison** and choose **Biggest gap · 4h**. At that hour 4,220 simulated residents remain isolated under ReLink and 8,500 under Shortest first. Select a strategy’s count to replay that moment on the map. In Pune, choose **People on detours** to see how two plans that tie on isolation can still produce different journeys.
 
 The [Bklit UI](https://github.com/bklit/bklit-ui) step chart changes only when repairs finish. Move the pointer to inspect each hour, click or tap to pin it, or use the keyboard slider. **Biggest gap** pins the earliest hour with the widest spread across the displayed plans, including any manual plan. It disappears when all curves agree. Replaying beyond a plan’s finish opens its final state. The solver and CSV use the original event timeline.
 
@@ -38,7 +46,7 @@ Switch between the full-screen street map and the network diagram to see how roa
 
 ## Can the crew reach the road?
 
-Select **Kinnaur → Start simulation → Field planner**. Try two crews with two equipment sets and eight-hour shifts. The field plan finishes in seven hours. Switch to **Shortest first** and the final job has to wait until tomorrow. Both schedules use the same simulated travel and repair times.
+Select **Kinnaur · Landslides → Start simulation → Field planner**. Try two crews with two equipment sets and eight-hour shifts. The field plan finishes in seven hours. Switch to **Shortest first** and the final job has to wait until tomorrow. Both schedules use the same simulated travel and repair times.
 
 Choose where crews start, restrict equipment, add repair prerequisites and replay each journey. **Stress test** compares fixed priorities under 32 paired changes to repair times. With seed 42 and ±25% variation, open trial 9 to see why shortest first can win. **Field CSV** exports the inputs, assignments and trial scores.
 
@@ -48,19 +56,20 @@ Field settings are separate from the main simulation. They reset when you reset 
 
 Open **Experiments → Crew impact** to compare one, two and three crews with your current road closures and repair estimates. Try a different strategy or a priority order from **Build my plan**. Select a community’s wait time to jump to the first moment its hospital route reopens. **Study CSV** saves the inputs, repair orders and waits for every crew count.
 
-In the default Pune drill, the second crew restores access for Bund Garden Rd at hour 2 instead of hour 4. For 1,200 simulated residents, that saves **2,400 person-hours**. A third crew finishes the repairs three hours sooner, but everyone already has access by hour 2 with two crews. Try the same comparison in Kinnaur, where a third crew saves another **7,270 person-hours**.
+In the default Pune drill, the second crew restores access for Bund Garden Rd at hour 2 instead of hour 4. For 1,200 simulated residents, that saves **2,400 person-hours**. A third crew finishes the repairs three hours sooner, but everyone already has access by hour 2 with two crews. Try the same comparison in the Kinnaur landslide drill, where a third crew saves another **7,270 person-hours**.
 
 ## Compare the results
 
-The three strategy columns show **person-hours of isolation**. One resident cut off for one hour adds one person-hour. Lower totals are better. These results use one crew and the default closures and durations in each [scenario](backend/fixtures.py).
+The three strategy columns show **person-hours of isolation**. One resident cut off for one hour adds one person-hour. Lower totals are better. These results use one crew and the default closures and durations from the [scenario fixtures](backend/fixtures.py) and the [snow preset](frontend/src/winter.ts).
 
 | Scenario | ReLink | Shortest first | Largest first | Time to finish |
 | --- | ---: | ---: | ---: | ---: |
 | Pune Central · Flood drill | 15,000 | 15,000 | 23,400 | 14 h |
+| Kinnaur · Snow clearance drill | 43,780 | 59,450 | 45,140 | 12 h |
 | Kinnaur · Landslide drill | 61,100 | 77,140 | 67,530 | 13 h |
 | Two roads · Teaching example | 15,000 | 19,000 | 15,000 | 6 h |
 
-**Kinnaur** illustrates how a repair can unlock access for several communities. ReLink reduces isolation by 20.8% relative to shortest first in this scenario. **Pune Central** illustrates a tie on isolation. In that case, the solver next compares the extra travel time residents face on detours.
+The **Kinnaur landslide drill** illustrates how a repair can unlock access for several communities. ReLink reduces isolation by 20.8% relative to shortest first in this scenario. **Pune Central** illustrates a tie on isolation. In that case, the solver next compares the extra travel time residents face on detours.
 
 <details>
 <summary><strong>Check the two-road example by hand</strong></summary>
@@ -96,7 +105,7 @@ The command reads the [study manifest](data/benchmark.json), writes the results 
 
 Open **Experiments → Solver lab**. Try the 10-closure network with two crews, play the repair order and switch to 16 closures. The lab compares a fast two-repair lookahead method with an exact search that reuses work across schedules. It shows the gap only when the optimum is known.
 
-The exact search reproduced the exhaustive solver’s order and scores in all 42 reference cases. Lookahead matched all three scores in 40. In Kinnaur with three crews, the faster schedule added 1,100 person-hours of isolation. Select **Current drill → Use lookahead as my plan** to replay it on the map. This replaces any existing manual queue.
+The exact search reproduced the exhaustive solver’s order and scores in all 42 reference cases. Lookahead matched all three scores in 40. In the Kinnaur landslide drill with three crews, the faster schedule added 1,100 person-hours of isolation. Select **Current drill → Use lookahead as my plan** to replay it on the map. This replaces any existing manual queue.
 
 The [Milestone 3 report](docs/M3-REPORT.md) includes the runtime measurements, both misses, resource limits and reproduction steps. The offline lab includes recorded results and playable synthetic networks with up to 34 roads and 16 closures. **Run on server** requests a fresh comparison when FastAPI is available.
 
@@ -217,7 +226,7 @@ cp frontend/dist/index.html ReLink.html
 
 ## Map data and limitations
 
-The two opening scenes are AI-generated illustrations of the drills. The route data comes from the sources below.
+The three opening scenes are AI-generated illustrations of the drills. The route data comes from the sources below.
 
 **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 
@@ -230,7 +239,7 @@ The [separate route audit](docs/M5-REPORT.md) uses normalized, archived OSM road
 
 The Pune Central map uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The route geometry in `frontend/src/corridors.json` comes from the [OSRM](https://project-osrm.org/) driving service, in road order as latitude/longitude pairs. The offline backdrop in `frontend/src/pune.svg` uses [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/) vector data (20261214_190122_pt, zoom 13, x 5775–5777, y 3666–3667). The source map data and derived route database remain available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The map needs no API key or network connection.
 
-The Kinnaur drill uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. On 20 December 2026 we extracted road geometry around Kalpa and Reckong Peo (west, south, east, north = 78.245, 31.513, 78.294, 31.553) and a wider map backdrop (78.192, 31.495, 78.332, 31.583). `frontend/src/kalpa.json` contains paths from a simplified undirected motor-road graph, selected by distance and split at study sites and junctions. `frontend/src/kalpa.svg` supplies the offline backdrop. OSM node IDs in model order are 762006062, 762006123, 2139585590, 781199697, 762006024, 299637131, 2139585589 and 762006148. The hospital is an assumed approach point, not a validated entrance. The seven links form a tree, so closing any one cuts off communities instead of creating a detour.
+Both Kinnaur drills use [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. On 20 December 2026 we extracted road geometry around Kalpa and Reckong Peo (west, south, east, north = 78.245, 31.513, 78.294, 31.553) and a wider map backdrop (78.192, 31.495, 78.332, 31.583). `frontend/src/kalpa.json` contains paths from a simplified undirected motor-road graph, selected by distance and split at study sites and junctions. `frontend/src/kalpa.svg` supplies the offline backdrop. OSM node IDs in model order are 762006062, 762006123, 2139585590, 781199697, 762006024, 299637131, 2139585589 and 762006148. The hospital is an assumed approach point, not a validated entrance. The seven links form a tree, so closing any one cuts off communities instead of creating a detour.
 
 </details>
 

@@ -8,6 +8,7 @@ export interface Road {
   blocked: boolean
 }
 export interface Network {
+  preset?: 'snow'
   name: string
   id: string
   event: string

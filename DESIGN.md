@@ -37,7 +37,7 @@ rounded:
 
 ## Overview
 
-Start with a decision about which road to repair. Use full-bleed, illustrative aerial scenes of a mountain bend and a city bridge. Keep the truck on the right and place the question over the darker landscape. In the simulator, give the map and the repair queue priority.
+Start with a decision about which road to repair. Open on a full-bleed winter view of Kinnaur. Frame the orange snowplough on the right, with the title over the valley to the left. Keep the landslide and Pune flood scenes alongside the winter drill. In the simulator, give the map and the repair queue priority.
 
 ## Colors
 
@@ -45,7 +45,7 @@ Overlay white navigation and a white headline on the scene. Repeat the truck’s
 
 ## Typography
 
-Use Inter Variable with tabular numerals so values stay aligned as the clock advances. Set the last word of the question in italic serif. Scale the opening question with the viewport and keep community names legible at mobile widths.
+Use Inter Variable with tabular numerals so values stay aligned as the clock advances. Set Kinnaur in italic serif in the winter title and the final word in italic serif in the other scenes. Scale the opening question with the viewport and keep community names legible at mobile widths.
 
 ## Layout
 
@@ -61,7 +61,7 @@ Use modest corner radii on controls. Keep labels short and let the map markers c
 
 ## Motion
 
-Respect reduced motion. Tie vehicle movement to repair progress. Never show an active repair as a usable route before its completion event.
+Respect reduced motion. Give snowfall a pause control and stop it offscreen. Tie vehicle movement to repair progress. Never show an active repair as a usable route before its completion event.
 
 ## Voice & Content Strategy
 

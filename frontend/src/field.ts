@@ -191,7 +191,9 @@ export function fieldRows(n: Network, cfg: Config, settings: Settings, study: Fi
     'Finish minute', 'Travel minutes', 'Best including ties', 'Blocked jobs', 'Nominal assignments']
   const rows: (string | number)[][] = [headers]
   study.plans.forEach((p, i) => {
-    const prefix = [n.id, 'Simulated closures, travel, populations and repair estimates', settings.crews,
+    const assumptions = n.preset ? n.event + ' · Simulated closures, travel, populations and clearing estimates'
+      : 'Simulated closures, travel, populations and repair estimates'
+    const prefix = [n.id, assumptions, settings.crews,
       settings.kits, settings.shift, settings.depot, JSON.stringify(settings.requires), settings.seed,
       settings.spread, names[i], JSON.stringify(p.priority)]
     rows.push([...prefix, 'Nominal', JSON.stringify(cfg.hours.map(h => h * 60)), p.isolation ?? '',
