@@ -100,7 +100,7 @@ export function StreetMap(props: Props) {
       const path = activate(hit, r.name, () => current.current.toggle(i))
       path.addEventListener('focus', () => current.current.setHot(i))
       path.addEventListener('blur', () => current.current.setHot(-1))
-      return { line, hit, vehicle: workVehicle(map, coords) }
+      return { line, hit, vehicle: workVehicle(map, coords, n.preset === 'snow') }
     })
     trace.current = [
       L.polyline([], { color: '#fff', weight: 10, interactive: false }).addTo(map),
@@ -181,12 +181,12 @@ export function StreetMap(props: Props) {
     const map = mapRef.current
     if (!map) return
     const trips = jobs.filter(j => j.driving && j.start <= hour && j.end > hour).map(j => {
-      const marker = workVehicle(map, routes[j.road])
+      const marker = workVehicle(map, routes[j.road], n.preset === 'snow')
       marker.move((hour - j.start) / (j.end - j.start), j.crew, false, 1, j.reverse, true)
       return marker
     })
     return () => trips.forEach(marker => marker.clear())
-  }, [jobs, hour, routes])
+  }, [jobs, hour, routes, n.preset])
   useLayoutEffect(() => {
     const path = hospitalRoute(n, snap.mask, origin)
     const coords =

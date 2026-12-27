@@ -23,7 +23,7 @@ export type Study = ReturnType<typeof crewStudy>
 
 export function studyRows(n: Network, cfg: Config, study: Study) {
   const ids = closed(n, cfg.mask)
-  const source = benchmark.cases.find((c) => c.id === n.id)?.source
+  const source = n.preset ? n.event : benchmark.cases.find((c) => c.id === n.id)?.source
   return [
     ['Scenario', 'Source', 'Assumptions', 'Closed road indices', 'Repair hours by road index',
       'Crews', 'Strategy', 'Order (zero-based)', 'Isolation (person-hours)',

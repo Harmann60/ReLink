@@ -18,6 +18,7 @@ import {
   Play,
   Map as MapIcon,
   Mountain,
+  Snowflake,
   Building2,
   Construction,
   TrendingDown,
@@ -32,6 +33,7 @@ import {
   X,
 } from 'lucide-react'
 import data from './networks.json'
+import { snowDrill } from './winter'
 import { validateNetwork } from './validateNetwork'
 import {
   manualPlan,
@@ -62,7 +64,10 @@ import { defaults, type Settings } from './field'
 import './field.css'
 import { useOptimizer, AccessMeter } from './Optimizer'
 
-const maps: Network[] = data.map(validateNetwork)
+const networks: Network[] = data.map(validateNetwork)
+const winter = snowDrill(networks.find(n => n.id === 'kalpa')!)
+const maps = [...networks, winter]
+const sceneId = (n: Network) => n.preset ?? n.id
 type Modal = 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Route audit' | null
 
 function Brand() {
@@ -112,11 +117,12 @@ function Benefit({ plans, onCompare, study }: { plans: Plan[]; onCompare: () => 
 }
 
 function App() {
-  const [region, setRegion] = useState(4)
+  const [region, setRegion] = useState(maps.indexOf(winter))
   const [street, setStreet] = useState(true)
   const geographic = ['pune', 'kalpa'].includes(maps[region].id)
   const View = geographic && street ? StreetMap : MapView
   const n = maps[region]
+  const winterDrill = n.preset === 'snow'
   const [cfg, setCfg] = useState(() => initial(n))
   const [field, setField] = useState<Settings | null>(null)
   const fieldSettings = useMemo(() => field ?? defaults(n, cfg), [n, cfg, field])
@@ -175,7 +181,7 @@ function App() {
   const snap = stateAt(plan, t)
   const count = closed(n, snap.mask).length
   const crew = cfg.crews
-  const SceneIcon = [Mountain, Building2, GitFork, MapIcon, Mountain][region]
+  const SceneIcon = { city: Building2, example: GitFork, pune: MapIcon, snow: Snowflake }[sceneId(n)] ?? Mountain
   const done = t === plan.finish
   function jump(hour: number) {
     play(false)
@@ -262,8 +268,11 @@ function App() {
         </div>
       </header>
 
-      <Masthead map={scrollToMap} region={region} isolated={number(plan.timeline[0].isolated)}
-        change={(which) => { if (region !== which) reset(which) }}
+      <Masthead map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
+        change={(id) => {
+          const next = maps.findIndex(m => sceneId(m) === id)
+          if (next >= 0 && next !== region) reset(next)
+        }}
         start={() => document.getElementById('simulator')?.scrollIntoView({
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
         })}
@@ -348,7 +357,7 @@ function App() {
               <Clock3 />
             </span>
             <div>
-              Repairs remaining
+              {winterDrill ? 'Clearing time left' : 'Repairs remaining'}
               <b>
                 {Number((plan.finish - t).toFixed(2))} <small>h</small>
               </b>
@@ -453,7 +462,7 @@ function App() {
               </span>
               <span>
                 <i className="sample fixed" />
-                Repaired
+                {winterDrill ? 'Cleared' : 'Repaired'}
               </span>
               <span>
                 <i className="sample isolated" />
@@ -536,7 +545,7 @@ function App() {
 
           <aside className="card plan">
             <div className="row">
-              <h2>Restoration plan</h2>
+              <h2>{winterDrill ? 'Snow clearance' : 'Restoration plan'}</h2>
               <label className="pick crew">
                 <select
                   aria-label="Crews"
