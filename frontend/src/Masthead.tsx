@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Check, Pause, Play } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Check, Flag, Pause, Play } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -21,6 +21,7 @@ interface Props {
   scene: string
   isolated: string
   change: (id: Drill['id']) => void
+  challenge?: () => void
   start: () => void
   map: () => void
 }
@@ -35,7 +36,7 @@ function introduction(drill: Drill | undefined, isolated: string) {
   return 'Close roads, dispatch crews and see how quickly each community regains hospital access.'
 }
 
-export function Masthead({ scene, isolated, change, start, map }: Props) {
+export function Masthead({ scene, isolated, change, challenge, start, map }: Props) {
   const snow = scene === 'snow'
   const [paused, pause] = useState(false)
   const hero = useRef<HTMLElement>(null)
@@ -80,7 +81,10 @@ export function Masthead({ scene, isolated, change, start, map }: Props) {
             <span className="question"><span>{snow ? <>in <em>Kinnaur.</em></> : <>opens <em>first?</em></>}</span></span>
           </h1>
           <p aria-live="polite">{introduction(selected, isolated)}</p>
-          <button className="begin" onClick={start}>Start simulation <ArrowUpRight /></button>
+          <div className="opening-actions">
+            <button className="begin" onClick={start}>Start simulation <ArrowUpRight /></button>
+            {challenge && <button className="challenge-start" onClick={challenge}><Flag /> Challenge</button>}
+          </div>
         </div>
         <div className="scene-strip">
           <div className="scene-options" role="group" aria-label="Choose a drill">

@@ -15,6 +15,16 @@ Two schedules can finish at the same time and have very different consequences. 
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The Pune and Kinnaur maps use real road geometry. The closures, populations, hospital access points, travel times and repair durations are simulated. Do not use these results for emergency dispatch.
 
+## Try the first road challenge
+
+Open **Challenge** on the Kinnaur snowfall scene. Pick the road you would clear with one crew and select **Reveal result**. The simulator gives every first move its best possible follow-up order. Toggle **Your pick** and **ReLink** to compare hospital access at the same hour.
+
+Try **Chungling road**. It takes two hours to clear, but Chini approach is still blocked. At hour three, all 6,770 simulated residents are still waiting. Starting with **Peo town road** leaves 3,370 waiting. Across both 12-hour schedules, the difference is **8,980 person-hours**.
+
+Move the Peo estimate from **9 h** to **10 h**. The best first road changes to Chini approach. Open **How the score works** to inspect the arithmetic, or download **Challenge CSV** for all 24 estimates. The challenge leaves your simulator settings unchanged. It is available whenever at least two roads are closed.
+
+Read the [experiment and demo guide](docs/M6-REPORT.md) or reproduce the comparison with `python scripts/check_challenge.py` after local setup.
+
 ## Clear the snow in Kinnaur
 
 **Kinnaur · Snowfall** opens by default. Start the simulation with one snowplough and four blocked roads. Open **Comparison → Biggest gap · 3h**. Clearing Peo town road first reconnects 3,400 simulated residents by hour three. Clearing the shortest road first leaves all 6,770 waiting at that point. Select either count to replay that hour on the map.
