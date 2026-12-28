@@ -21,8 +21,8 @@ const shapes = { kalpa: project(kalpa), pune: project(pune) }
 
 // Label the hospital and a few outer communities. Dots mark the other origins.
 const labels: Record<string, Record<number, [number, number, 'start' | 'end' | 'middle']>> = {
-  kalpa: { 0: [0, 31, 'middle'], 4: [-3, -12, 'end'], 5: [0, -13, 'middle'], 3: [12, 5, 'start'] },
-  pune: { 0: [0, -20, 'middle'], 3: [0, 23, 'start'], 1: [0, -18, 'middle'], 6: [0, 24, 'middle'] },
+  kalpa: { 0: [-17, 3, 'end'], 4: [-3, -12, 'end'], 5: [0, -13, 'middle'], 3: [12, 5, 'start'] },
+  pune: { 0: [-6, -24, 'middle'], 3: [0, 23, 'start'], 1: [0, -18, 'middle'], 6: [-11, 16, 'end'] },
 }
 
 export const CorridorPreview = memo(function CorridorPreview({ n, mask }: { n: Network, mask: number }) {

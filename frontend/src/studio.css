@@ -164,7 +164,7 @@ body:has(.expanded) {
     gap: 3px;
   }
   .map-top .views button {
-    font-size: 10px;
+    font-size: 11px;
     padding-inline: 5px;
   }
   .map-top {
@@ -172,8 +172,10 @@ body:has(.expanded) {
   }
 }
 @media (max-width: 355px) {
+  .map-top { flex-wrap: wrap; }
+  .map-top .map-tools { flex: 1; justify-content: end; }
   .map-top .trace select {
-    width: 80px;
+    width: 88px;
   }
   .map-top .map-tools button {
     width: 26px;

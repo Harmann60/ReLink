@@ -141,6 +141,7 @@ export function Reports({ n, area, canClose, accept, selected }: {
     </div>
     <p role="status">{message}</p>
     <hr/><h3>Pending review · {queue.length}</h3>
+    {queue.length === 0 && <p>No reports awaiting review.</p>}
     {queue.map((report,i)=><div className="live-review" key={report.road+report.time}>
       <strong>{n.roads[report.road].name} · {report.cause}</strong>
       <p>{new Date(report.time).toLocaleString()} · Device time</p>

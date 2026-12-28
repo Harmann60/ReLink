@@ -116,7 +116,7 @@ dialog:has(.field) { width: min(94%, 1050px); }
   .field-nav button { font-size: 13px; }
 }
 @media (max-width: 740px) {
-  .tools .open-field { order: 4; flex: 1 0 100%; height: 38px; }
+
   .field-footer { flex-wrap: wrap; }
   .field-footer small { flex: 1 0 100%; }
   .field-controls { gap: 10px; }
@@ -147,4 +147,25 @@ dialog:has(.field) { width: min(94%, 1050px); }
   .priority-results table { min-width: 325px; }
   .priority-results td { padding: 9px 4px; }
   .priority-results td:first-child { width: 23%; }
+}
+
+@media (max-width: 740px) {
+  .page-title .tools {
+    display: grid;
+    grid-template-columns: 26% 1fr 1fr 44px;
+    gap: 7px;
+  }
+  .page-title .tools > * { min-height: 44px; }
+  .tools .scenario-picker { grid-column: 1 / 4; }
+  .tools .live-entry + .scenario-picker { grid-column-start: 2; }
+  .tools .live-entry { padding: 0; gap: 4px; }
+  .page-title .tools button.outline { width: 44px; }
+  .tools .open-field { grid-column: 1 / 3; }
+  .tools .primary { grid-column: 3 / 5; }
+  .tools .primary, .tools .open-field { font-size: 13px; }
+}
+@media (max-width: 380px) {
+  .tools .live-entry svg { display: none; }
+  .page-title h2 { flex-direction: column; align-items: start; gap: 4px; }
+  .page-title .event-label { border: 0; padding: 0; }
 }

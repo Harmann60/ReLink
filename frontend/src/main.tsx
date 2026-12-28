@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import {
+  Menu,
   BookOpen,
   Flag,
   FlaskConical,
@@ -137,6 +138,25 @@ function App() {
   const [notice, tell] = useState('')
   const [order, setOrder] = useState<number[] | null>(null)
   const [site, select] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!menuOpen) return
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Element && !event.target.closest('header .nav')) setMenuOpen(false)
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButton.current?.focus()
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [menuOpen])
   const [focus, setFocus] = useState(false)
   const { plans: standard, status } = useOptimizer(n, cfg)
   const [expanded, expand] = useState(false)
@@ -243,9 +263,17 @@ function App() {
   return (
     <div className={focus ? 'focus-mode' : 'dashboard'}>
       <header>
-        <div className="wrap nav">
+        <div className="wrap nav" onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+        }}>
           <Brand />
-          <nav>
+          <button className="menu-button" aria-controls="main-menu" aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'} ref={menuButton}
+            onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+          <nav id="main-menu" aria-label="Main" className={menuOpen ? 'is-open' : ''}
+            onClick={() => setMenuOpen(false)}>
             <button className="active" onClick={scrollToMap}>
               <MapIcon />
               Simulator
@@ -264,7 +292,7 @@ function App() {
               How it works
             </button>
           </nav>
-          <button className="outline" onClick={() => download(n, cfg, plans)}>
+          <button className="outline" onClick={() => { setMenuOpen(false); download(n, cfg, plans) }}>
             <Download />
             Export CSV
           </button>

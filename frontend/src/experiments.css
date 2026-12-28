@@ -123,13 +123,7 @@ dialog:has(.study) { width: min(94%, 730px); }
 .study summary { color: var(--accent); font-weight: 620; cursor: pointer; }
 .study details p { margin: 8px 0; }
 .study code { overflow-wrap: anywhere; }
-@media (min-width: 741px) and (max-width: 980px) {
-  .nav nav { gap: 16px; margin-left: 10px; }
-  .nav nav button { font-size: 13px; }
-  .nav nav button svg { display: none; }
-}
 @media (max-width: 560px) {
-  .nav nav button svg { display: none; }
   .study-nav { padding: 0 15px; }
   .study .crew-line { padding: 0 6px; font-size: 12px; grid-template-columns: 15% 43% 21% 21%; }
   .crew-line span:first-child { gap: 5px; }
@@ -151,7 +145,6 @@ dialog:has(.study) { width: min(94%, 730px); }
   .study .bench-table td:not(:first-child) { font-size: 11px; letter-spacing: -0.03em; padding-inline: 1px; }
 }
 @media (max-width: 370px) {
-  .nav nav button { font-size: 11px; }
   .study table td, .study table th { font-size: 11px; padding-inline: 2px; }
   .waits button svg { display: none; }
   .study-actions small { font-size: 10px; }

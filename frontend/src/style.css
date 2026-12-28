@@ -572,7 +572,11 @@ button.outline:hover:not(:disabled),
   font-size: 12px;
   font-weight: 670;
 }
-.working .rank,
+.working .rank {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
 .complete .rank {
   background: #08796c;
   color: white;

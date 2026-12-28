@@ -48,10 +48,11 @@ function introduction(drill: Drill | undefined, isolated: string, mask: number) 
 
 export function Masthead({ n, mask, scene, isolated, change, challenge, start, map }: Props) {
   const snow = scene === 'snow'
-  const photo = photos[scene === 'snow' || scene === 'pune' ? scene : 'kalpa']
+  const selected = drills.find((d) => d.id === scene)
+  const backdrop = selected?.id ?? (scene === 'city' ? 'pune' : 'kalpa')
+  const photo = photos[backdrop]
   const [paused, pause] = useState(false)
   const hero = useRef<HTMLElement>(null)
-  const selected = drills.find((d) => d.id === scene)
   useLayoutEffect(() => {
     const media = gsap.matchMedia()
     media.add('(prefers-reduced-motion: no-preference)', () => {
@@ -81,7 +82,7 @@ export function Masthead({ n, mask, scene, isolated, change, challenge, start, m
       <div className="landscape" aria-hidden="true">
         {drills.map((drill) => <img key={drill.id} src={drill.image} alt=""
           fetchPriority={drill.id === 'snow' ? 'high' : 'auto'}
-          className={drill.id === (selected?.id ?? 'kalpa') ? 'show' : ''} />)}
+          className={drill.id === backdrop ? 'show' : ''} />)}
       </div>
       {snow && <Snowfall paused={paused} />}
       <div className="opening-width">
@@ -117,7 +118,7 @@ export function Masthead({ n, mask, scene, isolated, change, challenge, start, m
             <a className="photo-credit" target="_blank" rel="noreferrer"
               href={'https://commons.wikimedia.org/wiki/File:' + photo.file}
               title={photo.title + ' · ' + photo.license}>
-              <span>Photo by {photo.author} <ArrowUpRight size={13} /></span>
+              <span><span className="byline">Photo by</span> {photo.author} <ArrowUpRight size={13} /></span>
               <small>{photo.license}</small>
             </a>
             {snow && <button className="snow-control" onClick={() => pause(!paused)}
