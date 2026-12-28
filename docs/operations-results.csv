@@ -1,0 +1,361 @@
+region,case,crew_count,closures,orders,exhausted,search_ms,policy,feasible,isolation_ph,max_min,urgent_min,end_min,drive_min,priority
+Kalpa,default,1,4,24,true,16.48,Least isolation,true,52855.167,900,900,900,20,6 0 3 4
+Kalpa,default,1,4,24,true,16.48,Emergency first,true,76271.667,925,320,925,45,4 0 6 3
+Kalpa,default,1,4,24,true,16.48,Shortest worst wait,true,54634.500,899,641,899,19,4 6 0 3
+Kalpa,default,1,4,24,true,16.48,Largest first,true,52855.167,900,900,900,20,6 0 3 4
+Kalpa,default,1,4,24,true,16.48,Shortest repair,true,76271.667,925,320,925,45,4 0 6 3
+Kalpa,default,1,4,24,true,16.48,Critical link,true,77965.667,912,699,912,32,0 3 4 6
+Kalpa,default,1,4,24,true,16.48,Balanced,true,76271.667,925,320,925,45,4 0 6 3
+Kalpa,default,1,4,24,true,16.48,Custom,true,76271.667,925,320,925,45,4 0 6 3
+Kalpa,default,1,4,24,true,16.48,Manual,true,77965.667,912,699,912,32,0 3 4 6
+Kalpa,default,1,4,24,true,16.48,Nearest crew,true,64267.667,926,926,926,46,0 6 3 4
+Kalpa,default,1,4,24,true,16.48,Gain per hour,true,52855.167,900,900,900,20,6 0 3 4
+Kalpa,default,1,4,24,true,16.48,Random,true,54634.500,899,641,899,19,4 6 0 3
+Kalpa,pair,2,4,24,true,13.20,Least isolation,true,32669.000,440,344,440,24,6 0 3 4
+Kalpa,pair,2,4,24,true,13.20,Emergency first,true,33245.000,464,320,464,24,4 0 6 3
+Kalpa,pair,2,4,24,true,13.20,Shortest worst wait,true,32669.000,440,344,440,24,0 3 4 6
+Kalpa,pair,2,4,24,true,13.20,Largest first,true,32669.000,440,344,440,24,6 0 3 4
+Kalpa,pair,2,4,24,true,13.20,Shortest repair,true,33245.000,464,320,464,24,4 0 6 3
+Kalpa,pair,2,4,24,true,13.20,Critical link,true,32669.000,440,344,440,24,0 3 4 6
+Kalpa,pair,2,4,24,true,13.20,Balanced,true,32669.000,440,344,440,24,6 0 3 4
+Kalpa,pair,2,4,24,true,13.20,Custom,true,32669.000,440,344,440,24,6 0 3 4
+Kalpa,pair,2,4,24,true,13.20,Manual,true,32669.000,440,344,440,24,0 3 4 6
+Kalpa,pair,2,4,24,true,13.20,Nearest crew,true,32669.000,440,344,440,24,0 6 3 4
+Kalpa,pair,2,4,24,true,13.20,Gain per hour,true,32669.000,440,344,440,24,6 0 3 4
+Kalpa,pair,2,4,24,true,13.20,Random,true,33245.000,464,320,464,24,4 6 0 3
+Kalpa,all,1,7,5040,true,281.74,Least isolation,true,97858.333,1373,1222,1373,43,1 3 4 6 5 0 2
+Kalpa,all,1,7,5040,true,281.74,Emergency first,true,130038.000,1403,320,1403,73,0 4 1 6 3 5 2
+Kalpa,all,1,7,5040,true,281.74,Shortest worst wait,true,100237.167,1362,984,1362,32,1 4 3 6 5 2 0
+Kalpa,all,1,7,5040,true,281.74,Largest first,true,144374.667,1379,912,1379,49,2 1 0 3 4 5 6
+Kalpa,all,1,7,5040,true,281.74,Shortest repair,true,132537.833,1396,791,1396,66,1 2 4 5 0 6 3
+Kalpa,all,1,7,5040,true,281.74,Critical link,true,152898.667,1405,938,1405,75,0 1 2 3 4 5 6
+Kalpa,all,1,7,5040,true,281.74,Balanced,true,131228.833,1388,320,1388,58,0 4 1 6 5 2 3
+Kalpa,all,1,7,5040,true,281.74,Custom,true,130038.000,1403,320,1403,73,0 4 1 6 3 5 2
+Kalpa,all,1,7,5040,true,281.74,Manual,true,152898.667,1405,938,1405,75,0 1 2 3 4 5 6
+Kalpa,all,1,7,5040,true,281.74,Nearest crew,true,152898.667,1405,938,1405,75,0 1 2 3 4 5 6
+Kalpa,all,1,7,5040,true,281.74,Gain per hour,true,99977.833,1363,1363,1363,33,1 6 5 2 0 3 4
+Kalpa,all,1,7,5040,true,281.74,Random,true,146068.333,1378,461,1378,48,4 3 6 5 2 0 1
+Kalpa,urgent,1,4,24,true,1.37,Least isolation,false,52855.167,900,900,900,20,6 0 3 4
+Kalpa,urgent,1,4,24,true,1.37,Emergency first,false,76271.667,925,320,925,45,4 0 6 3
+Kalpa,urgent,1,4,24,true,1.37,Shortest worst wait,false,54634.500,899,641,899,19,4 6 0 3
+Kalpa,urgent,1,4,24,true,1.37,Largest first,false,52855.167,900,900,900,20,6 0 3 4
+Kalpa,urgent,1,4,24,true,1.37,Shortest repair,false,76271.667,925,320,925,45,4 0 6 3
+Kalpa,urgent,1,4,24,true,1.37,Critical link,false,77965.667,912,699,912,32,0 3 4 6
+Kalpa,urgent,1,4,24,true,1.37,Balanced,false,76271.667,925,320,925,45,4 0 6 3
+Kalpa,urgent,1,4,24,true,1.37,Custom,false,76271.667,925,320,925,45,4 0 6 3
+Kalpa,urgent,1,4,24,true,1.37,Manual,false,77965.667,912,699,912,32,0 3 4 6
+Kalpa,urgent,1,4,24,true,1.37,Nearest crew,false,64267.667,926,926,926,46,0 6 3 4
+Kalpa,urgent,1,4,24,true,1.37,Gain per hour,false,52855.167,900,900,900,20,6 0 3 4
+Kalpa,urgent,1,4,24,true,1.37,Random,false,54634.500,899,641,899,19,4 6 0 3
+Kalpa,no_machine,0,4,24,true,3.03,Least isolation,false,,,,,0,6 0 3 4
+Kalpa,no_machine,0,4,24,true,3.03,Emergency first,false,,,,,0,0 3 4 6
+Kalpa,no_machine,0,4,24,true,3.03,Shortest worst wait,false,,,,,0,0 3 4 6
+Kalpa,no_machine,0,4,24,true,3.03,Largest first,false,,,,,0,6 0 3 4
+Kalpa,no_machine,0,4,24,true,3.03,Shortest repair,false,,,,,0,4 0 6 3
+Kalpa,no_machine,0,4,24,true,3.03,Critical link,false,,,,,0,0 3 4 6
+Kalpa,no_machine,0,4,24,true,3.03,Balanced,false,,,,,0,6 0 3 4
+Kalpa,no_machine,0,4,24,true,3.03,Custom,false,,,,,0,6 0 3 4
+Kalpa,no_machine,0,4,24,true,3.03,Manual,false,,,,,0,0 3 4 6
+Kalpa,no_machine,0,4,24,true,3.03,Nearest crew,false,,,,,0,0 3 4 6
+Kalpa,no_machine,0,4,24,true,3.03,Gain per hour,false,,,,,0,6 0 3 4
+Kalpa,no_machine,0,4,24,true,3.03,Random,false,,,,,0,4 6 0 3
+Nako,default,1,5,120,true,10.38,Least isolation,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,default,1,5,120,true,10.38,Emergency first,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,default,1,5,120,true,10.38,Shortest worst wait,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,default,1,5,120,true,10.38,Largest first,true,1724.167,465,295,465,10,0 1 2 3 4
+Nako,default,1,5,120,true,10.38,Shortest repair,true,1724.167,465,295,465,10,0 4 1 2 3
+Nako,default,1,5,120,true,10.38,Critical link,true,1724.167,465,295,465,10,0 1 2 3 4
+Nako,default,1,5,120,true,10.38,Balanced,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,default,1,5,120,true,10.38,Custom,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,default,1,5,120,true,10.38,Manual,true,1724.167,465,295,465,10,0 1 2 3 4
+Nako,default,1,5,120,true,10.38,Nearest crew,true,1724.167,465,295,465,10,0 1 2 3 4
+Nako,default,1,5,120,true,10.38,Gain per hour,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,default,1,5,120,true,10.38,Random,true,1397.833,376,206,605,30,2 3 4 0 1
+Nako,pair,2,5,120,true,4.00,Least isolation,true,1397.833,376,206,376,6,0 3 4 2 1
+Nako,pair,2,5,120,true,4.00,Emergency first,true,1397.833,376,206,376,6,0 1 2 3 4
+Nako,pair,2,5,120,true,4.00,Shortest worst wait,true,1397.833,376,206,376,6,0 1 2 3 4
+Nako,pair,2,5,120,true,4.00,Largest first,true,1397.833,376,206,376,6,0 1 2 3 4
+Nako,pair,2,5,120,true,4.00,Shortest repair,true,1397.833,376,206,376,6,0 4 1 2 3
+Nako,pair,2,5,120,true,4.00,Critical link,true,1397.833,376,206,376,6,0 1 2 3 4
+Nako,pair,2,5,120,true,4.00,Balanced,true,1397.833,376,206,376,6,0 3 4 2 1
+Nako,pair,2,5,120,true,4.00,Custom,true,1397.833,376,206,376,6,0 3 4 2 1
+Nako,pair,2,5,120,true,4.00,Manual,true,1397.833,376,206,376,6,0 1 2 3 4
+Nako,pair,2,5,120,true,4.00,Nearest crew,true,1397.833,376,206,376,6,0 1 2 3 4
+Nako,pair,2,5,120,true,4.00,Gain per hour,true,1397.833,376,206,376,6,0 3 4 2 1
+Nako,pair,2,5,120,true,4.00,Random,true,1397.833,376,206,376,6,2 3 4 0 1
+Nako,all,1,8,59,false,5.57,Least isolation,true,3584.667,783,613,952,32,0 5 1 6 3 4 2 7
+Nako,all,1,8,59,false,5.57,Emergency first,true,4609.000,803,345,950,30,2 5 1 6 3 4 0 7
+Nako,all,1,8,59,false,5.57,Shortest worst wait,true,3584.667,783,613,952,32,0 5 1 6 3 4 2 7
+Nako,all,1,8,59,false,5.57,Largest first,true,3991.000,803,633,972,52,0 1 2 3 4 5 6 7
+Nako,all,1,8,59,false,5.57,Shortest repair,true,3991.000,803,633,972,52,0 4 1 5 2 6 3 7
+Nako,all,1,8,59,false,5.57,Critical link,true,3991.000,803,633,972,52,0 1 2 3 4 5 6 7
+Nako,all,1,8,59,false,5.57,Balanced,true,4609.000,803,345,950,30,2 5 1 6 3 4 0 7
+Nako,all,1,8,59,false,5.57,Custom,true,3584.667,783,613,952,32,0 5 1 6 3 4 2 7
+Nako,all,1,8,59,false,5.57,Manual,true,3991.000,803,633,972,52,0 1 2 3 4 5 6 7
+Nako,all,1,8,59,false,5.57,Nearest crew,true,3991.000,803,633,972,52,0 1 2 3 4 5 6 7
+Nako,all,1,8,59,false,5.57,Gain per hour,true,3584.667,783,613,952,32,0 5 1 6 3 4 2 7
+Nako,all,1,8,59,false,5.57,Random,true,4751.167,966,700,966,46,5 7 6 4 1 3 0 2
+Nako,urgent,1,5,120,true,9.99,Least isolation,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,urgent,1,5,120,true,9.99,Emergency first,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,urgent,1,5,120,true,9.99,Shortest worst wait,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,urgent,1,5,120,true,9.99,Largest first,false,1724.167,465,295,465,10,0 1 2 3 4
+Nako,urgent,1,5,120,true,9.99,Shortest repair,false,1724.167,465,295,465,10,0 4 1 2 3
+Nako,urgent,1,5,120,true,9.99,Critical link,false,1724.167,465,295,465,10,0 1 2 3 4
+Nako,urgent,1,5,120,true,9.99,Balanced,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,urgent,1,5,120,true,9.99,Custom,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,urgent,1,5,120,true,9.99,Manual,false,1724.167,465,295,465,10,0 1 2 3 4
+Nako,urgent,1,5,120,true,9.99,Nearest crew,false,1724.167,465,295,465,10,0 1 2 3 4
+Nako,urgent,1,5,120,true,9.99,Gain per hour,true,1397.833,376,206,605,30,0 3 4 2 1
+Nako,urgent,1,5,120,true,9.99,Random,true,1397.833,376,206,605,30,2 3 4 0 1
+Nako,no_machine,0,5,120,true,4.56,Least isolation,false,,,,,0,0 3 4 2 1
+Nako,no_machine,0,5,120,true,4.56,Emergency first,false,,,,,0,0 1 2 3 4
+Nako,no_machine,0,5,120,true,4.56,Shortest worst wait,false,,,,,0,0 1 2 3 4
+Nako,no_machine,0,5,120,true,4.56,Largest first,false,,,,,0,0 1 2 3 4
+Nako,no_machine,0,5,120,true,4.56,Shortest repair,false,,,,,0,0 4 1 2 3
+Nako,no_machine,0,5,120,true,4.56,Critical link,false,,,,,0,0 1 2 3 4
+Nako,no_machine,0,5,120,true,4.56,Balanced,false,,,,,0,0 3 4 2 1
+Nako,no_machine,0,5,120,true,4.56,Custom,false,,,,,0,0 3 4 2 1
+Nako,no_machine,0,5,120,true,4.56,Manual,false,,,,,0,0 1 2 3 4
+Nako,no_machine,0,5,120,true,4.56,Nearest crew,false,,,,,0,0 1 2 3 4
+Nako,no_machine,0,5,120,true,4.56,Gain per hour,false,,,,,0,0 3 4 2 1
+Nako,no_machine,0,5,120,true,4.56,Random,false,,,,,0,2 3 4 0 1
+Chitkul,default,1,5,120,true,8.66,Least isolation,true,2136.833,468,383,468,13,0 3 4 2 1
+Chitkul,default,1,5,120,true,8.66,Emergency first,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,default,1,5,120,true,8.66,Shortest worst wait,true,2136.833,468,383,468,13,0 3 4 2 1
+Chitkul,default,1,5,120,true,8.66,Largest first,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,default,1,5,120,true,8.66,Shortest repair,true,2415.500,476,234,476,21,0 4 1 2 3
+Chitkul,default,1,5,120,true,8.66,Critical link,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,default,1,5,120,true,8.66,Balanced,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,default,1,5,120,true,8.66,Custom,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,default,1,5,120,true,8.66,Manual,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,default,1,5,120,true,8.66,Nearest crew,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,default,1,5,120,true,8.66,Gain per hour,true,2136.833,468,383,468,13,0 3 4 2 1
+Chitkul,default,1,5,120,true,8.66,Random,true,2516.833,480,173,480,25,2 3 4 0 1
+Chitkul,pair,2,5,120,true,7.65,Least isolation,true,1579.500,260,174,260,9,0 1 3 2 4
+Chitkul,pair,2,5,120,true,7.65,Emergency first,true,1580.833,261,173,261,9,0 1 2 3 4
+Chitkul,pair,2,5,120,true,7.65,Shortest worst wait,true,1579.500,260,174,260,9,0 1 3 2 4
+Chitkul,pair,2,5,120,true,7.65,Largest first,true,1580.833,261,173,261,9,0 1 2 3 4
+Chitkul,pair,2,5,120,true,7.65,Shortest repair,true,1607.500,260,174,260,9,0 4 1 2 3
+Chitkul,pair,2,5,120,true,7.65,Critical link,true,1580.833,261,173,261,9,0 1 2 3 4
+Chitkul,pair,2,5,120,true,7.65,Balanced,true,1579.500,260,174,260,9,0 1 3 2 4
+Chitkul,pair,2,5,120,true,7.65,Custom,true,1579.500,260,174,260,9,0 1 3 2 4
+Chitkul,pair,2,5,120,true,7.65,Manual,true,1580.833,261,173,261,9,0 1 2 3 4
+Chitkul,pair,2,5,120,true,7.65,Nearest crew,true,1580.833,261,173,261,9,0 1 2 3 4
+Chitkul,pair,2,5,120,true,7.65,Gain per hour,true,1594.167,320,235,320,11,0 3 4 2 1
+Chitkul,pair,2,5,120,true,7.65,Random,true,1634.833,298,173,298,23,2 3 4 0 1
+Chitkul,all,1,7,5040,true,221.54,Least isolation,true,3931.000,790,705,790,15,0 1 3 4 5 6 2
+Chitkul,all,1,7,5040,true,221.54,Emergency first,true,4043.000,790,255,790,15,0 1 2 3 4 5 6
+Chitkul,all,1,7,5040,true,221.54,Shortest worst wait,true,4049.000,784,699,784,9,0 1 2 3 4 6 5
+Chitkul,all,1,7,5040,true,221.54,Largest first,true,4043.000,790,255,790,15,0 1 2 3 4 5 6
+Chitkul,all,1,7,5040,true,221.54,Shortest repair,true,4071.000,790,255,790,15,0 4 1 5 2 6 3
+Chitkul,all,1,7,5040,true,221.54,Critical link,true,4043.000,790,255,790,15,0 1 2 3 4 5 6
+Chitkul,all,1,7,5040,true,221.54,Balanced,true,4043.000,790,255,790,15,0 5 2 1 3 6 4
+Chitkul,all,1,7,5040,true,221.54,Custom,true,4043.000,790,255,790,15,0 5 2 1 3 6 4
+Chitkul,all,1,7,5040,true,221.54,Manual,true,4043.000,790,255,790,15,0 1 2 3 4 5 6
+Chitkul,all,1,7,5040,true,221.54,Nearest crew,true,4043.000,790,255,790,15,0 1 2 3 4 5 6
+Chitkul,all,1,7,5040,true,221.54,Gain per hour,true,4043.000,790,255,790,15,0 5 2 1 3 6 4
+Chitkul,all,1,7,5040,true,221.54,Random,true,4077.000,784,699,784,9,4 3 6 5 2 0 1
+Chitkul,urgent,1,5,120,true,1.41,Least isolation,true,2415.500,476,234,476,21,0 4 1 2 3
+Chitkul,urgent,1,5,120,true,1.41,Emergency first,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,urgent,1,5,120,true,1.41,Shortest worst wait,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,urgent,1,5,120,true,1.41,Largest first,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,urgent,1,5,120,true,1.41,Shortest repair,true,2415.500,476,234,476,21,0 4 1 2 3
+Chitkul,urgent,1,5,120,true,1.41,Critical link,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,urgent,1,5,120,true,1.41,Balanced,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,urgent,1,5,120,true,1.41,Custom,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,urgent,1,5,120,true,1.41,Manual,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,urgent,1,5,120,true,1.41,Nearest crew,true,2432.833,474,173,474,19,0 1 2 3 4
+Chitkul,urgent,1,5,120,true,1.41,Gain per hour,false,2136.833,468,383,468,13,0 3 4 2 1
+Chitkul,urgent,1,5,120,true,1.41,Random,true,2516.833,480,173,480,25,2 3 4 0 1
+Chitkul,no_machine,0,5,120,true,3.15,Least isolation,false,,,,,0,0 3 4 2 1
+Chitkul,no_machine,0,5,120,true,3.15,Emergency first,false,,,,,0,0 1 2 3 4
+Chitkul,no_machine,0,5,120,true,3.15,Shortest worst wait,false,,,,,0,0 1 2 3 4
+Chitkul,no_machine,0,5,120,true,3.15,Largest first,false,,,,,0,0 1 2 3 4
+Chitkul,no_machine,0,5,120,true,3.15,Shortest repair,false,,,,,0,0 4 1 2 3
+Chitkul,no_machine,0,5,120,true,3.15,Critical link,false,,,,,0,0 1 2 3 4
+Chitkul,no_machine,0,5,120,true,3.15,Balanced,false,,,,,0,0 3 4 2 1
+Chitkul,no_machine,0,5,120,true,3.15,Custom,false,,,,,0,0 3 4 2 1
+Chitkul,no_machine,0,5,120,true,3.15,Manual,false,,,,,0,0 1 2 3 4
+Chitkul,no_machine,0,5,120,true,3.15,Nearest crew,false,,,,,0,0 1 2 3 4
+Chitkul,no_machine,0,5,120,true,3.15,Gain per hour,false,,,,,0,0 3 4 2 1
+Chitkul,no_machine,0,5,120,true,3.15,Random,false,,,,,0,2 3 4 0 1
+Sangla,default,1,5,120,true,12.50,Least isolation,true,1639.833,437,437,629,54,0 3 1 2 4
+Sangla,default,1,5,120,true,12.50,Emergency first,true,2120.833,435,176,616,41,0 2 3 1 4
+Sangla,default,1,5,120,true,12.50,Shortest worst wait,true,1826.500,433,330,614,39,0 3 2 1 4
+Sangla,default,1,5,120,true,12.50,Largest first,true,1931.833,437,281,629,54,0 1 2 3 4
+Sangla,default,1,5,120,true,12.50,Shortest repair,true,2597.833,611,335,611,36,0 4 1 2 3
+Sangla,default,1,5,120,true,12.50,Critical link,true,1931.833,437,281,629,54,0 1 2 3 4
+Sangla,default,1,5,120,true,12.50,Balanced,true,2120.833,435,176,616,41,0 2 3 1 4
+Sangla,default,1,5,120,true,12.50,Custom,true,2120.833,435,176,616,41,0 2 3 1 4
+Sangla,default,1,5,120,true,12.50,Manual,true,1931.833,437,281,629,54,0 1 2 3 4
+Sangla,default,1,5,120,true,12.50,Nearest crew,true,1931.833,437,281,629,54,0 1 2 3 4
+Sangla,default,1,5,120,true,12.50,Gain per hour,true,1648.833,437,437,629,54,0 1 3 2 4
+Sangla,default,1,5,120,true,12.50,Random,true,2468.833,609,176,609,34,2 3 4 0 1
+Sangla,pair,2,5,120,true,8.23,Least isolation,true,1226.500,282,282,282,45,0 3 1 2 4
+Sangla,pair,2,5,120,true,8.23,Emergency first,true,1418.833,279,176,279,43,0 2 3 1 4
+Sangla,pair,2,5,120,true,8.23,Shortest worst wait,true,1418.833,279,176,279,43,0 2 3 1 4
+Sangla,pair,2,5,120,true,8.23,Largest first,true,1475.500,308,177,308,47,0 1 2 3 4
+Sangla,pair,2,5,120,true,8.23,Shortest repair,true,1525.167,309,244,309,43,0 4 1 2 3
+Sangla,pair,2,5,120,true,8.23,Critical link,true,1475.500,308,177,308,47,0 1 2 3 4
+Sangla,pair,2,5,120,true,8.23,Balanced,true,1418.833,279,176,279,43,0 2 3 1 4
+Sangla,pair,2,5,120,true,8.23,Custom,true,1418.833,279,176,279,43,0 2 3 1 4
+Sangla,pair,2,5,120,true,8.23,Manual,true,1475.500,308,177,308,47,0 1 2 3 4
+Sangla,pair,2,5,120,true,8.23,Nearest crew,true,1475.500,308,177,308,47,0 1 2 3 4
+Sangla,pair,2,5,120,true,8.23,Gain per hour,true,1226.833,281,281,281,45,0 1 3 2 4
+Sangla,pair,2,5,120,true,8.23,Random,true,1470.833,305,176,305,43,2 3 4 0 1
+Sangla,all,1,13,389,false,62.30,Least isolation,true,5476.000,1269,1269,1550,55,0 4 8 6 1 5 7 2 12 10 3 9 11
+Sangla,all,1,13,389,false,62.30,Emergency first,true,6533.333,1258,425,1527,32,0 4 8 6 1 5 9 2 12 10 3 7 11
+Sangla,all,1,13,389,false,62.30,Shortest worst wait,true,5736.333,1256,755,1525,30,3 4 8 12 1 5 9 2 6 10 0 7 11
+Sangla,all,1,13,389,false,62.30,Largest first,true,7895.333,1475,929,1539,44,0 1 2 3 4 5 6 7 8 9 10 11 12
+Sangla,all,1,13,389,false,62.30,Shortest repair,true,6746.667,1260,601,1529,34,0 4 8 12 1 5 9 2 6 10 3 7 11
+Sangla,all,1,13,389,false,62.30,Critical link,true,7895.333,1475,929,1539,44,0 1 2 3 4 5 6 7 8 9 10 11 12
+Sangla,all,1,13,389,false,62.30,Balanced,true,6533.333,1258,425,1527,32,0 4 8 6 1 5 9 2 12 10 3 7 11
+Sangla,all,1,13,389,false,62.30,Custom,true,6533.333,1258,425,1527,32,0 4 8 6 1 5 9 2 12 10 3 7 11
+Sangla,all,1,13,389,false,62.30,Manual,true,7895.333,1475,929,1539,44,0 1 2 3 4 5 6 7 8 9 10 11 12
+Sangla,all,1,13,389,false,62.30,Nearest crew,true,7895.333,1475,929,1539,44,0 1 2 3 4 5 6 7 8 9 10 11 12
+Sangla,all,1,13,389,false,62.30,Gain per hour,true,5919.000,1314,759,1531,36,0 1 2 3 12 4 5 6 11 7 8 9 10
+Sangla,all,1,13,389,false,62.30,Random,true,10164.333,1540,1277,1540,45,11 5 9 10 4 7 8 0 12 2 6 1 3
+Sangla,urgent,1,5,120,true,37.78,Least isolation,true,2120.833,435,176,616,41,0 2 3 1 4
+Sangla,urgent,1,5,120,true,37.78,Emergency first,true,2120.833,435,176,616,41,0 2 3 1 4
+Sangla,urgent,1,5,120,true,37.78,Shortest worst wait,true,2120.833,435,176,616,41,0 2 3 1 4
+Sangla,urgent,1,5,120,true,37.78,Largest first,false,1931.833,437,281,629,54,0 1 2 3 4
+Sangla,urgent,1,5,120,true,37.78,Shortest repair,false,2597.833,611,335,611,36,0 4 1 2 3
+Sangla,urgent,1,5,120,true,37.78,Critical link,false,1931.833,437,281,629,54,0 1 2 3 4
+Sangla,urgent,1,5,120,true,37.78,Balanced,true,2120.833,435,176,616,41,0 2 3 1 4
+Sangla,urgent,1,5,120,true,37.78,Custom,true,2120.833,435,176,616,41,0 2 3 1 4
+Sangla,urgent,1,5,120,true,37.78,Manual,false,1931.833,437,281,629,54,0 1 2 3 4
+Sangla,urgent,1,5,120,true,37.78,Nearest crew,false,1931.833,437,281,629,54,0 1 2 3 4
+Sangla,urgent,1,5,120,true,37.78,Gain per hour,false,1648.833,437,437,629,54,0 1 3 2 4
+Sangla,urgent,1,5,120,true,37.78,Random,true,2468.833,609,176,609,34,2 3 4 0 1
+Sangla,no_machine,0,5,120,true,4.46,Least isolation,false,,,,,0,0 1 3 2 4
+Sangla,no_machine,0,5,120,true,4.46,Emergency first,false,,,,,0,0 1 2 3 4
+Sangla,no_machine,0,5,120,true,4.46,Shortest worst wait,false,,,,,0,0 1 2 3 4
+Sangla,no_machine,0,5,120,true,4.46,Largest first,false,,,,,0,0 1 2 3 4
+Sangla,no_machine,0,5,120,true,4.46,Shortest repair,false,,,,,0,0 4 1 2 3
+Sangla,no_machine,0,5,120,true,4.46,Critical link,false,,,,,0,0 1 2 3 4
+Sangla,no_machine,0,5,120,true,4.46,Balanced,false,,,,,0,0 1 3 2 4
+Sangla,no_machine,0,5,120,true,4.46,Custom,false,,,,,0,0 1 3 2 4
+Sangla,no_machine,0,5,120,true,4.46,Manual,false,,,,,0,0 1 2 3 4
+Sangla,no_machine,0,5,120,true,4.46,Nearest crew,false,,,,,0,0 1 2 3 4
+Sangla,no_machine,0,5,120,true,4.46,Gain per hour,false,,,,,0,0 1 3 2 4
+Sangla,no_machine,0,5,120,true,4.46,Random,false,,,,,0,2 3 4 0 1
+Pooh,default,1,5,120,true,11.53,Least isolation,true,1349.500,369,369,634,59,0 1 2 4 3
+Pooh,default,1,5,120,true,11.53,Emergency first,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,default,1,5,120,true,11.53,Shortest worst wait,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,default,1,5,120,true,11.53,Largest first,true,1406.167,454,454,629,54,0 1 2 3 4
+Pooh,default,1,5,120,true,11.53,Shortest repair,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,default,1,5,120,true,11.53,Critical link,true,1406.167,454,454,629,54,0 1 2 3 4
+Pooh,default,1,5,120,true,11.53,Balanced,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,default,1,5,120,true,11.53,Custom,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,default,1,5,120,true,11.53,Manual,true,1406.167,454,454,629,54,0 1 2 3 4
+Pooh,default,1,5,120,true,11.53,Nearest crew,true,1406.167,454,454,629,54,0 1 2 3 4
+Pooh,default,1,5,120,true,11.53,Gain per hour,true,1349.500,369,369,634,59,0 1 2 4 3
+Pooh,default,1,5,120,true,11.53,Random,true,1655.833,390,110,616,41,2 3 4 0 1
+Pooh,pair,2,5,120,true,5.25,Least isolation,true,870.833,210,110,255,10,0 1 2 4 3
+Pooh,pair,2,5,120,true,5.25,Emergency first,true,870.833,210,110,255,10,0 1 2 3 4
+Pooh,pair,2,5,120,true,5.25,Shortest worst wait,true,870.833,210,110,255,10,0 1 2 3 4
+Pooh,pair,2,5,120,true,5.25,Largest first,true,870.833,210,110,255,10,0 1 2 3 4
+Pooh,pair,2,5,120,true,5.25,Shortest repair,true,870.833,210,110,255,10,0 4 1 2 3
+Pooh,pair,2,5,120,true,5.25,Critical link,true,870.833,210,110,255,10,0 1 2 3 4
+Pooh,pair,2,5,120,true,5.25,Balanced,true,870.833,210,110,255,10,0 1 2 4 3
+Pooh,pair,2,5,120,true,5.25,Custom,true,870.833,210,110,255,10,0 1 2 4 3
+Pooh,pair,2,5,120,true,5.25,Manual,true,870.833,210,110,255,10,0 1 2 3 4
+Pooh,pair,2,5,120,true,5.25,Nearest crew,true,870.833,210,110,255,10,0 1 2 3 4
+Pooh,pair,2,5,120,true,5.25,Gain per hour,true,870.833,210,110,255,10,0 1 2 4 3
+Pooh,pair,2,5,120,true,5.25,Random,true,870.833,210,110,255,10,2 3 4 0 1
+Pooh,all,1,8,110,false,14.50,Least isolation,true,3392.667,813,199,979,59,0 5 4 3 1 6 2 7
+Pooh,all,1,8,110,false,14.50,Emergency first,true,3618.333,833,110,999,79,4 5 0 3 1 6 2 7
+Pooh,all,1,8,110,false,14.50,Shortest worst wait,true,3905.000,802,657,947,27,2 5 4 3 1 6 0 7
+Pooh,all,1,8,110,false,14.50,Largest first,true,4536.667,843,223,1009,89,0 1 2 3 4 5 6 7
+Pooh,all,1,8,110,false,14.50,Shortest repair,true,4170.333,878,110,1023,103,0 4 1 5 2 6 3 7
+Pooh,all,1,8,110,false,14.50,Critical link,true,4536.667,843,223,1009,89,0 1 2 3 4 5 6 7
+Pooh,all,1,8,110,false,14.50,Balanced,true,3687.333,812,110,988,68,4 5 0 7 1 6 2 3
+Pooh,all,1,8,110,false,14.50,Custom,true,3687.333,812,110,988,68,4 5 0 7 1 6 2 3
+Pooh,all,1,8,110,false,14.50,Manual,true,4536.667,843,223,1009,89,0 1 2 3 4 5 6 7
+Pooh,all,1,8,110,false,14.50,Nearest crew,true,4536.667,843,223,1009,89,0 1 2 3 4 5 6 7
+Pooh,all,1,8,110,false,14.50,Gain per hour,true,3392.667,813,199,979,59,0 5 4 3 1 6 2 7
+Pooh,all,1,8,110,false,14.50,Random,true,5398.667,966,640,966,46,5 7 6 4 1 3 0 2
+Pooh,urgent,1,5,120,true,4.26,Least isolation,true,1442.167,373,223,669,94,0 1 4 2 3
+Pooh,urgent,1,5,120,true,4.26,Emergency first,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,urgent,1,5,120,true,4.26,Shortest worst wait,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,urgent,1,5,120,true,4.26,Largest first,false,1406.167,454,454,629,54,0 1 2 3 4
+Pooh,urgent,1,5,120,true,4.26,Shortest repair,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,urgent,1,5,120,true,4.26,Critical link,false,1406.167,454,454,629,54,0 1 2 3 4
+Pooh,urgent,1,5,120,true,4.26,Balanced,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,urgent,1,5,120,true,4.26,Custom,true,1469.333,343,110,639,64,0 4 1 2 3
+Pooh,urgent,1,5,120,true,4.26,Manual,false,1406.167,454,454,629,54,0 1 2 3 4
+Pooh,urgent,1,5,120,true,4.26,Nearest crew,false,1406.167,454,454,629,54,0 1 2 3 4
+Pooh,urgent,1,5,120,true,4.26,Gain per hour,false,1349.500,369,369,634,59,0 1 2 4 3
+Pooh,urgent,1,5,120,true,4.26,Random,true,1655.833,390,110,616,41,2 3 4 0 1
+Pooh,no_machine,0,5,120,true,4.98,Least isolation,false,,,,,0,0 1 2 4 3
+Pooh,no_machine,0,5,120,true,4.98,Emergency first,false,,,,,0,0 1 2 3 4
+Pooh,no_machine,0,5,120,true,4.98,Shortest worst wait,false,,,,,0,0 1 2 3 4
+Pooh,no_machine,0,5,120,true,4.98,Largest first,false,,,,,0,0 1 2 3 4
+Pooh,no_machine,0,5,120,true,4.98,Shortest repair,false,,,,,0,0 4 1 2 3
+Pooh,no_machine,0,5,120,true,4.98,Critical link,false,,,,,0,0 1 2 3 4
+Pooh,no_machine,0,5,120,true,4.98,Balanced,false,,,,,0,0 1 2 4 3
+Pooh,no_machine,0,5,120,true,4.98,Custom,false,,,,,0,0 1 2 4 3
+Pooh,no_machine,0,5,120,true,4.98,Manual,false,,,,,0,0 1 2 3 4
+Pooh,no_machine,0,5,120,true,4.98,Nearest crew,false,,,,,0,0 1 2 3 4
+Pooh,no_machine,0,5,120,true,4.98,Gain per hour,false,,,,,0,0 1 2 4 3
+Pooh,no_machine,0,5,120,true,4.98,Random,false,,,,,0,2 3 4 0 1
+Pune,default,1,5,120,true,2.52,Least isolation,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,default,1,5,120,true,2.52,Emergency first,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,default,1,5,120,true,2.52,Shortest worst wait,true,26315.000,279,279,1035,25,8 2 0 9 4
+Pune,default,1,5,120,true,2.52,Largest first,true,37970.000,836,250,1031,21,0 2 4 8 9
+Pune,default,1,5,120,true,2.52,Shortest repair,true,18080.000,292,144,1060,50,2 8 4 9 0
+Pune,default,1,5,120,true,2.52,Critical link,true,37970.000,836,250,1031,21,0 2 4 8 9
+Pune,default,1,5,120,true,2.52,Balanced,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,default,1,5,120,true,2.52,Custom,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,default,1,5,120,true,2.52,Manual,true,37970.000,836,250,1031,21,0 2 4 8 9
+Pune,default,1,5,120,true,2.52,Nearest crew,true,28970.000,386,250,1027,17,0 8 9 4 2
+Pune,default,1,5,120,true,2.52,Gain per hour,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,default,1,5,120,true,2.52,Random,true,23860.000,343,200,1050,40,4 8 9 0 2
+Pune,pair,2,5,120,true,2.29,Least isolation,true,14840.000,144,144,635,25,2 8 9 0 4
+Pune,pair,2,5,120,true,2.29,Emergency first,true,14840.000,144,144,635,25,2 8 9 0 4
+Pune,pair,2,5,120,true,2.29,Shortest worst wait,true,14840.000,144,144,635,25,2 8 9 0 4
+Pune,pair,2,5,120,true,2.29,Largest first,true,19960.000,386,144,650,26,0 2 4 8 9
+Pune,pair,2,5,120,true,2.29,Shortest repair,true,14840.000,144,144,705,37,2 8 4 9 0
+Pune,pair,2,5,120,true,2.29,Critical link,true,19960.000,386,144,650,26,0 2 4 8 9
+Pune,pair,2,5,120,true,2.29,Balanced,true,14840.000,144,144,635,25,2 8 9 0 4
+Pune,pair,2,5,120,true,2.29,Custom,true,14840.000,144,144,635,25,2 8 9 0 4
+Pune,pair,2,5,120,true,2.29,Manual,true,19960.000,386,144,650,26,0 2 4 8 9
+Pune,pair,2,5,120,true,2.29,Nearest crew,true,23850.000,250,250,459,9,0 8 9 4 2
+Pune,pair,2,5,120,true,2.29,Gain per hour,true,14840.000,144,144,650,25,2 8 0 4 9
+Pune,pair,2,5,120,true,2.29,Random,true,19600.000,200,200,459,19,4 8 9 0 2
+Pune,all,1,10,355,false,26.72,Least isolation,true,144503.333,1062,643,1937,37,7 9 3 2 1 6 8 0 4 5
+Pune,all,1,10,355,false,26.72,Emergency first,true,183639.167,1267,380,1965,65,1 0 7 2 3 6 8 9 4 5
+Pune,all,1,10,355,false,26.72,Shortest worst wait,true,180591.667,1035,905,1905,5,8 1 2 3 4 5 6 7 9 0
+Pune,all,1,10,355,false,26.72,Largest first,true,193109.167,1678,915,1928,28,9 0 7 8 1 2 3 4 5 6
+Pune,all,1,10,355,false,26.72,Shortest repair,true,179284.167,1049,919,1919,19,7 1 2 3 6 8 4 5 9 0
+Pune,all,1,10,355,false,26.72,Critical link,true,218367.500,1593,380,1908,8,0 1 2 3 4 5 6 7 8 9
+Pune,all,1,10,355,false,26.72,Balanced,true,151175.833,1056,450,1931,31,1 9 3 2 7 6 8 0 4 5
+Pune,all,1,10,355,false,26.72,Custom,true,151175.833,1056,450,1931,31,1 9 3 2 7 6 8 0 4 5
+Pune,all,1,10,355,false,26.72,Manual,true,218367.500,1593,380,1908,8,0 1 2 3 4 5 6 7 8 9
+Pune,all,1,10,355,false,26.72,Nearest crew,true,205290.833,1678,915,1928,28,0 7 8 9 1 2 3 4 5 6
+Pune,all,1,10,355,false,26.72,Gain per hour,true,152230.833,1241,837,1946,46,7 9 3 4 1 6 8 0 2 5
+Pune,all,1,10,355,false,26.72,Random,true,191895.000,1419,1419,1934,34,5 3 7 6 8 9 1 4 0 2
+Pune,urgent,1,5,120,true,3.05,Least isolation,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,urgent,1,5,120,true,3.05,Emergency first,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,urgent,1,5,120,true,3.05,Shortest worst wait,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,urgent,1,5,120,true,3.05,Largest first,false,37970.000,836,250,1031,21,0 2 4 8 9
+Pune,urgent,1,5,120,true,3.05,Shortest repair,true,18080.000,292,144,1060,50,2 8 4 9 0
+Pune,urgent,1,5,120,true,3.05,Critical link,false,37970.000,836,250,1031,21,0 2 4 8 9
+Pune,urgent,1,5,120,true,3.05,Balanced,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,urgent,1,5,120,true,3.05,Custom,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,urgent,1,5,120,true,3.05,Manual,false,37970.000,836,250,1031,21,0 2 4 8 9
+Pune,urgent,1,5,120,true,3.05,Nearest crew,false,28970.000,386,250,1027,17,0 8 9 4 2
+Pune,urgent,1,5,120,true,3.05,Gain per hour,true,18080.000,292,144,1047,37,2 8 0 4 9
+Pune,urgent,1,5,120,true,3.05,Random,true,23860.000,343,200,1050,40,4 8 9 0 2
+Pune,no_machine,0,5,120,true,0.60,Least isolation,false,,,,,0,2 8 0 4 9
+Pune,no_machine,0,5,120,true,0.60,Emergency first,false,,,,,0,0 2 4 8 9
+Pune,no_machine,0,5,120,true,0.60,Shortest worst wait,false,,,,,0,0 2 4 8 9
+Pune,no_machine,0,5,120,true,0.60,Largest first,false,,,,,0,0 2 4 8 9
+Pune,no_machine,0,5,120,true,0.60,Shortest repair,false,,,,,0,2 8 4 9 0
+Pune,no_machine,0,5,120,true,0.60,Critical link,false,,,,,0,0 2 4 8 9
+Pune,no_machine,0,5,120,true,0.60,Balanced,false,,,,,0,2 8 0 4 9
+Pune,no_machine,0,5,120,true,0.60,Custom,false,,,,,0,2 8 0 4 9
+Pune,no_machine,0,5,120,true,0.60,Manual,false,,,,,0,0 2 4 8 9
+Pune,no_machine,0,5,120,true,0.60,Nearest crew,false,,,,,0,0 2 4 8 9
+Pune,no_machine,0,5,120,true,0.60,Gain per hour,false,,,,,0,2 8 0 4 9
+Pune,no_machine,0,5,120,true,0.60,Random,false,,,,,0,4 8 9 0 2

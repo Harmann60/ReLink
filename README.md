@@ -149,7 +149,7 @@ The main simulator models communities and one hospital as nodes in a graph. Each
 
 The interactive map supports **14 roads, seven simultaneous closures and one to three crews**. With seven closures, the exact search considers up to 5,040 priority orders. **Shortest first** ranks roads by repair duration. **Largest first** ranks each road by how many people it would reconnect if repaired alone at the start.
 
-Live drill uses its own local multi-hospital solver and keeps the original simulator unchanged. The main simulator also solves locally. When FastAPI is available, it also requests an independent solution and checks the scores, crew assignments, job times and travel times at every event. **FastAPI verified** means those checks passed. **Local solver** means the browser is working offline or could not verify the server response.
+Live drill uses its own local multi-hospital solver and keeps the original simulator unchanged. The main simulator also solves locally. When FastAPI is available, it also requests an independent solution and checks the scores, crew assignments, job times and travel times at every event. **FastAPI agrees** means those checks passed. **Local solver** means the browser is working offline or could not verify the server response.
 
 See the [optimization contract](docs/OPTIMIZATION-CONTRACT.md) for units, indexing and tie-breaking rules.
 

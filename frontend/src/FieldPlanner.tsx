@@ -44,7 +44,7 @@ function useFieldVerification(body: ReturnType<typeof fieldRequest>, study: Fiel
           signal: controller.signal, headers: { 'Content-Type': 'application/json' } })
         if (!res.ok) throw Error()
         const match = canonical(await res.json()) === canonical(study)
-        if (active) set({ study, status: match ? 'FastAPI verified' : 'Results differ · using local plan' })
+        if (active) set({ study, status: match ? 'FastAPI agrees' : 'Results differ · using local plan' })
       } catch {
         if (active) set({ study, status: 'Local plan · server unavailable' })
       } finally {

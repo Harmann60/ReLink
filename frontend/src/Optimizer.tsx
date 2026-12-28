@@ -57,7 +57,7 @@ export function useOptimizer(n: Network, cfg: Config) {
           ) throw Error()
         })
         if (active)
-          save({ input: local, plans: [plan, ...local.slice(1)], status: 'FastAPI verified' })
+          save({ input: local, plans: [plan, ...local.slice(1)], status: 'FastAPI agrees' })
       } catch {
         if (active) save({ input: local, plans: local, status: 'Local solver' })
       } finally {
