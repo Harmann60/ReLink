@@ -74,3 +74,7 @@ Keep the selected community, hospital route and simulation hour consistent acros
 ## Do's and Don'ts
 
 Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining. Keep the scenario assumptions, map attribution and access status visible where they matter.
+
+## Illustrated guide
+
+Use the same photographs, Mukta headings, Inter text and road colours as the simulator. Keep the Kinnaur summit clear above the wordmark. Open the Pune and field planning chapters with the river and road photographs. Use current simulator screenshots for worked examples. Keep the printed guide readable without colour, hover or an internet connection. Label estimates and link to the evidence for each model.

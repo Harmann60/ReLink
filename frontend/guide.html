@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102338">
+  <title>ReLink · Guide to the road recovery simulator</title>
+  <meta name="description" content="Run the Kinnaur and Pune drills, compare hospital access, test the assumptions and reproduce a recovery plan.">
+  <link rel="stylesheet" href="./guide/guide.css">
+</head>
+<body>
+<a class="skip" href="#start">Skip to the guide</a>
+<header id="top" class="cover">
+  <img class="mountain" src="./src/photo-snow.webp" alt="The last pink light on the snow-covered peaks of Kinnaur Kailash">
+  <div class="cover-inner">
+    <div class="cover-title">
+      <h1><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ff884f" d="M1 34 14 6h8L9 34zm12 0L26 6h8L21 34zm13 0 5-11 6 11z"/></svg>ReLink</h1>
+      <p>A guide to the road recovery simulator</p>
+    </div>
+    <a class="location" href="#sources">Kinnaur Kailash <span>Himachal Pradesh, India</span></a>
+  </div>
+</header>
+<div class="toolbar">
+  <div class="width">
+    <a class="home" href="#top">ReLink</a>
+    <a class="contents-link" href="#contents">Contents</a>
+    <a class="repository" href="https://github.com/Harmann60/ReLink">GitHub ↗</a>
+    <button type="button" id="print">Print / PDF</button>
+    <a class="open" href="https://relink-red.vercel.app/">Open simulator ↗</a>
+  </div>
+</div>
+<div class="width layout">
+  <nav id="contents" aria-label="Contents">
+    <div class="print-only"><h2>Inside the guide</h2>
+      <p>Choose a chapter or <a href="https://relink-red.vercel.app/">open the simulator</a>. For a first demonstration, start with the Kinnaur snow drill. For a code review, start with the decision rule.</p>
+    </div>
+    <a href="#start">Start here</a>
+    <a href="#snow">Kinnaur snowfall</a>
+    <a href="#scores">Reading the results</a>
+    <a href="#choice">Your first road</a>
+    <a href="#pune">Pune floods</a>
+    <a href="#incident">Live drill</a>
+    <a href="#controls">Resources and reports</a>
+    <a href="#field">Crews and shifts</a>
+    <a href="#streets">Street test and route audit</a>
+    <a href="#model">How ReLink decides</a>
+    <a href="#setup">Run the code</a>
+    <a href="#api">API examples</a>
+    <a href="#help">Exports and troubleshooting</a>
+    <a href="#sources">Evidence and credits</a>
+  </nav>
+  <main>
+    <section id="start">
+      <h2>Which road should reopen first?</h2>
+      <p class="intro">Snow has blocked four roads in Kinnaur. One crew can start now. The shortest job takes two hours, but finishing it still leaves another blockage between the village and the hospital.</p>
+      <p>ReLink lets you try a repair order, watch communities regain hospital access and compare the result with other choices. A longer job can reconnect more people sooner. You can also see who waits longer under the winning plan.</p>
+      <aside><strong>Classroom simulation.</strong> The maps use real road geometry. The incidents, population counts, hospital access points and repair times are assumptions. Never use ReLink for emergency dispatch.</aside>
+      <h3>Choose a starting point</h3>
+      <ul>
+        <li><strong>First visit.</strong> <a href="https://relink-red.vercel.app/">Open ReLink</a> and follow the <a href="#snow">snow drill</a>. You can also open the downloaded <a href="https://github.com/Harmann60/ReLink/blob/main/ReLink.html">ReLink.html</a> in a browser without a server.</li>
+        <li><strong>Presenting the project.</strong> Ask the audience to <a href="#choice">pick a road</a>. Then add a <a href="#incident">new closure</a> and reveal a <a href="#streets">bypass</a> on the detailed street map.</li>
+        <li><strong>Reviewing the research.</strong> Check the <a href="#scores">arithmetic</a>, the <a href="#model">decision rule</a> and the <a href="#sources">underlying studies</a>.</li>
+        <li><strong>Contributing code.</strong> Follow the <a href="#setup">setup instructions</a> and reproduce a result through the <a href="#api">API</a>.</li>
+      </ul>
+      <h3>Choose the right map</h3>
+      <p>The opening offers two Kinnaur drills and <strong>Pune Central</strong> floods. <strong>Change scenario</strong> also offers three fictional networks for teaching. The one called <strong>Pune</strong> is fictional. Use <strong>Pune Central</strong> for the mapped city.</p>
+      <p><strong>On a phone</strong>, open the menu beside Export CSV for Comparison, Experiments and How it works. The full map remains available through Go to map.</p>
+      <p class="source">A PBL II project by Harman Jassal, Jalaj Maheshwari and Shubham Chitrakar<br>Group 13 · Symbiosis Institute of Technology, Pune</p>
+    </section>
+
+    <section id="snow">
+      <h2>Your first snow clearance</h2>
+      <p class="intro">Start in Kinnaur with one crew. Of the 9,350 people represented in this exercise, 6,770 have no route to the hospital.</p>
+      <ol>
+        <li>Choose <strong>Snowfall</strong> and press <strong>Start simulation</strong>. This opens the map. The clock stays at zero until you press Play.</li>
+        <li>Leave <strong>ReLink</strong> and <strong>1 crew</strong> selected. Find <strong>Peo town road</strong> at the top of the repair list. On a phone, scroll below the map.</li>
+        <li>In <strong>Trace route</strong>, select <strong>Reckong Peo</strong>. Press <strong>Next repair</strong> once. At hour 3, a nine-minute route opens for 3,400 residents. The count still isolated drops to 3,370.</li>
+      </ol>
+      <figure><img src="./guide/simulator.jpg" alt="Snow drill at hour zero. The four-road queue starts with Peo town road, followed by Chini approach, Kalpa bends and Chungling road.">
+      <figcaption>The starting map. Dashed red roads are blocked. The truck shows progress. A road opens only when its job finishes.</figcaption></figure>
+      <h3>Follow one village</h3>
+      <p>Drag the clock to hour 6 and select Chini. Then find Chungling in <strong>Hospital access by community</strong>. It waits until hour 12. Select any interval to return to that moment on the map.</p>
+      <p>To change the starting conditions, choose <strong>Edit scenario</strong>, select blocked roads, adjust the hours and press <strong>Apply changes</strong>.</p>
+      <p>Use <strong>Diagram</strong> to see which roads connect. In the main drill, two roads that cross on the map connect only at a marked junction.</p>
+    </section>
+
+    <section id="scores">
+      <h2>Who waits, and for how long?</h2>
+      <p class="intro">A person cut off for one hour contributes one person-hour of isolation. For each interval, multiply the number still cut off by the hours until the next repair finishes.</p>
+      <table>
+        <caption>One crew · Kinnaur snowfall · ReLink order</caption>
+        <thead><tr><th>Road being cleared</th><th>Hours</th><th>Cut off</th><th>Person-hours</th></tr></thead>
+        <tbody>
+          <tr><td>Peo town road</td><td>0–3</td><td>6,770</td><td>20,310</td></tr>
+          <tr><td>Chini approach</td><td>3–6</td><td>3,370</td><td>10,110</td></tr>
+          <tr><td>Kalpa bends</td><td>6–10</td><td>2,960</td><td>11,840</td></tr>
+          <tr><td>Chungling road</td><td>10–12</td><td>760</td><td>1,520</td></tr>
+        </tbody>
+        <tfoot><tr><th colspan="3">Total isolation</th><td>43,780</td></tr></tfoot>
+      </table>
+      <h3>Read the comparison chart</h3>
+      <p>Open <strong>Comparison</strong> in the top navigation, or in the menu on a phone. Choose <strong>People isolated</strong> and <strong>Largest gap · 3h</strong>. Each drop represents a repair that restored access. Select a strategy’s count to replay that hour.</p>
+      <figure><img src="./guide/compare.jpg" alt="At hour three the orange ReLink curve falls to 3,370, while the dashed shortest-first curve remains at 6,770. The curves reach zero at hour twelve.">
+      <figcaption>Orange shows ReLink, green dashes show Shortest first and blue dots show Largest first. The area under each line is total isolation. Two plans can finish together and have different scores.</figcaption></figure>
+      <p><strong>Shortest first</strong> totals 59,450 person-hours. ReLink reduces that by 15,670 in this simulation. Check individual wait times before calling a schedule fair. The total gives more weight to a larger community.</p>
+    </section>
+
+    <section id="choice">
+      <h2>Try your own first road</h2>
+      <p class="intro">Chini approach and Peo town road each take three hours to clear. Which would you choose?</p>
+      <p>Return to the snowfall opening and select <strong>Pick the first road</strong>, or press <strong>Challenge</strong> beside the plan. Choose <strong>Chini approach</strong>, then <strong>Compare my choice</strong>. ReLink finds the best follow-up schedule for each possible first job.</p>
+      <figure><img src="./guide/choice.jpg" alt="At hour three, clearing Chini first leaves 6,360 residents isolated. Clearing Peo town road first leaves 3,370.">
+      <figcaption>Starting with Chini reconnects 410 residents. Peo reconnects 3,400 in the same time. Chini first adds 8,970 person-hours across the full schedule.</figcaption></figure>
+      <h3>When does the answer change?</h3>
+      <p>Under <strong>Change estimate</strong>, vary Peo town road from 9 to 10 hours. The best first road switches to Chini approach. The recommendation depends on a repair estimate that a real team would have to verify.</p>
+      <h3>Choose the entire order</h3>
+      <p>Close the challenge. Open <strong>Build my plan</strong>, move jobs with the arrows and select <strong>Use my plan</strong>. Compare it against ReLink with the same crew count. The challenge leaves the main settings alone. A manual plan changes the main queue.</p>
+    </section>
+
+    <section id="pune">
+      <div class="panorama river">
+        <img src="./src/photo-pune.webp" alt="Evening on the Mula and Mutha riverbanks near Bund Garden, Pune">
+        <h2>A longer way through Pune</h2>
+      </div>
+      <p class="intro">A route can reopen well before it becomes fast again. Follow Shivajinagar through the Pune Central flood drill.</p>
+      <p>Choose <strong>Floods</strong> on the opening screen. Press <strong>Start simulation</strong> and select <strong>Trace route → Shivajinagar</strong>. Leave the default five closures and one crew. Press <strong>Next repair</strong> once.</p>
+      <div class="split">
+        <figure><img src="./guide/pune.jpg" alt="The blue route from Shivajinagar goes around blocked streets to the hospital in 24 minutes at hour two.">
+        <figcaption>At hour 2 the blue line marks a usable detour.</figcaption></figure>
+        <div><h3>Three moments</h3>
+          <p><strong>Hour 0.</strong> Shivajinagar has no route. Across the drill, 6,300 people are cut off.</p>
+          <p><strong>Hour 2.</strong> Deccan link reopens. It reconnects 5,100 residents. The trip from Shivajinagar takes 24 minutes.</p>
+          <p><strong>Hour 14.</strong> The trip now takes six minutes, the time with every road open.</p>
+        </div>
+      </div>
+      <h3>Why two plans can tie</h3>
+      <p>ReLink and Shortest first both accumulate 15,000 person-hours of isolation here. Select <strong>People on detours</strong> in Comparison. The chart counts people taking longer routes. To break the tie, the solver also considers how many extra minutes those routes take and how long they persist.</p>
+    </section>
+
+    <section id="incident">
+      <h2>Close a road during a repair</h2>
+      <p class="intro">The live drill lets you introduce a new incident while work is under way. You control the events. The map does not monitor traffic or issue alerts.</p>
+      <ol>
+        <li>Choose <strong>Snowfall</strong> with the default one crew and reset to hour zero. Open <strong>Live drill</strong>. Move the drill clock to hour 2.</li>
+        <li>Under <strong>Dispatch</strong> choose <strong>Hospital link</strong> and press <strong>Close road</strong>. Isolation rises to 8,500. The current crew finishes Peo town road before tackling Hospital link.</li>
+        <li>Under <strong>Access</strong>, enable a second hospital at <strong>Peo junction</strong>. Return to Dispatch. Chini approach moves up. Press <strong>Next completion</strong>, then open <strong>Access</strong> and <strong>Heatmap</strong>.</li>
+      </ol>
+      <figure><img src="./guide/access.jpg" alt="At hour three a second hospital at Peo junction provides a seven-minute route for Reckong Peo. 3,370 simulated residents remain cut off.">
+      <figcaption>At hour 3 the backup site leaves 3,370 people cut off. Without it, 8,500 would still be waiting after the new closure. Sites open instantly with unlimited capacity in this exercise.</figcaption></figure>
+      <p>Expand the explanation under <strong>Dispatch</strong> to see the alternatives for the next job. <strong>Build my order</strong> changes the waiting jobs. Jobs already under way stay committed.</p>
+    </section>
+
+    <section id="controls">
+      <h2>Change the conditions</h2>
+      <p class="intro">Open Live drill inside either mapped region. It starts from the current simulation hour. Changes stay inside the drill. Print your results before closing it.</p>
+      <h3>Budget, fuel and equipment</h3>
+      <p>Under <strong>Settings</strong>, lower the fuel allowance or budget. Set the hourly rates and available equipment, then select <strong>Apply resources</strong>. Work reserves fuel and money when it starts. Read the list of jobs that no longer fit. A shorter queue can mean that work was left undone.</p>
+      <h3>Weather delays</h3>
+      <p>In <strong>Weather scenario</strong>, use the archived observation or enter a reading and an assumed slowdown. Apply it and check the next job’s duration. New jobs round up to whole hours. The reading is an input to a hypothetical delay. ReLink does not predict hazards or fetch live weather.</p>
+      <h3>Select a smaller area</h3>
+      <p>Under <strong>Access → Generate a local network</strong>, choose a centre and radius, then <strong>Generate area</strong>. This starts a new local exercise within the bundled corridors. Select <strong>Full region</strong> to restore the network. The heatmap shows travel times at labelled sites. Kinnaur’s <strong>3D terrain</strong> shows relief, while the model keeps its original travel times.</p>
+      <h3>Review a local blockage report</h3>
+      <p>In <strong>Reports</strong>, choose a road and obstruction. <strong>Save report</strong> queues the report locally. A reviewer can dismiss it or select <strong>Verify &amp; close</strong> to change the simulation. Download the JSON to transfer it. There is no central inbox, identity check or public notification.</p>
+      <h3>Replay the Pune floods</h3>
+      <p>In Pune, <strong>History</strong> includes three stages based on dated reports from 24–25 July 2024. Each starts an independent exercise at hour zero. The observations provide context. The selected closures, repair estimates and response are hypothetical.</p>
+    </section>
+
+    <section id="field">
+      <div class="panorama road">
+        <img src="./src/photo-road.webp" alt="A narrow road cut into a rock face in Kinnaur">
+        <h2>Can the crew reach the road?</h2>
+      </div>
+      <p class="intro">The main simulator lets crews begin anywhere. Field planner adds travel from a depot, access to the worksite, equipment, prerequisites and working hours.</p>
+      <p>Choose <strong>Landslides → Start simulation → Field planner</strong>. Use Hospital approach as the starting point, two crews, two equipment sets, eight-hour shifts and no prerequisites. In <strong>Dispatch</strong>, compare the following schedules.</p>
+      <table>
+        <caption>Kinnaur landslides · Same inputs, different priorities</caption>
+        <thead><tr><th>Strategy</th><th>Finish</th><th>Isolation in person-hours</th></tr></thead>
+        <tbody><tr><td>Field plan</td><td>7 h</td><td>41,755</td></tr>
+        <tr><td>Shortest first</td><td>27 h</td><td>84,824.5</td></tr></tbody>
+      </table>
+      <p>Under Shortest first, Kalpa bends needs three hours with only 109 minutes left in the shift. The crew must wait until the next day. In <strong>Prerequisites</strong>, make one repair depend on another. A cycle can leave jobs stalled.</p>
+      <h3>Test the repair estimates</h3>
+      <p>Open <strong>Stress test</strong> with seed 42 and ±25% variation. In trial 9, Shortest first wins. Each of the 32 trials gives all policies the same changed durations. These trials test sensitivity to assumptions. They cannot tell you how often a real crew would be delayed.</p>
+      <p>A stalled plan can indicate an inaccessible site, a circular prerequisite or a journey and repair that exceed the shift length. Check the stated reason before comparing finish times.</p>
+    </section>
+
+    <section id="streets">
+      <h2>What if there’s a bypass?</h2>
+      <p class="intro">The main Kinnaur model contains seven corridors. On the larger street map, Reckong Peo already has a bypass. That changes which repair should come first.</p>
+      <p>Reset <strong>Snowfall</strong> to one crew. Open <strong>Street test</strong> with 50% blockage position. At hour 5, switch between <strong>Drill order</strong> and <strong>Street order</strong>. Both schedules are now being scored on the same directed streets.</p>
+      <figure class="compact"><img src="./guide/streets.jpg" alt="The street comparison shows a bypass near Kalpa and a 50 percent reduction in isolation for the street order.">
+      <figcaption>At hour 5, the original order leaves 3,370 people cut off. Chini approach followed by Chungling road gives everyone a route. Both schedules finish at hour 12.</figcaption></figure>
+      <p>Total isolation falls from 32,060 to 16,030 person-hours, while detour burden increases. Comparing this result directly with the main drill’s 43,780 would mix different maps. Move the blockage to 25% or 75% to test sensitivity.</p>
+      <h3>Inspect one trip</h3>
+      <p>Open <strong>Route audit</strong> at Peo junction. A midpoint closure changes the 409 m trip to a 4.71 km bypass. At 75%, the search finds no route inside the extract. This single-trip check runs separately from the repair plan.</p>
+    </section>
+
+    <section id="model">
+      <h2>How ReLink decides</h2>
+      <p class="intro">A graph is a set of places connected by roads. Each road has two clocks. Driving takes minutes. Repairing a blockage takes hours.</p>
+      <h3>From a closure to a schedule</h3>
+      <ol>
+        <li><strong>Find routes.</strong> The main drill has one hospital. Python uses NetworkX and Dijkstra’s algorithm to find the quickest routes for each supported set of closed roads. The browser includes these results for offline use.</li>
+        <li><strong>Try an order.</strong> The next available crew takes the next road. Equal availability goes to the lower crew number. A job stays closed until completion. All jobs finishing at one time reopen together.</li>
+        <li><strong>Score every interval.</strong> First minimise person-hours of isolation. If tied, minimise extra travel minutes per resident multiplied by the affected population and hours of exposure. If still tied, finish all repairs sooner. The shortest-first order wins a complete tie if it is among the best.</li>
+      </ol>
+      <p>The main model allows up to 14 roads, seven closures and one to three crews. Seven closures give 5,040 possible orders. <strong>Shortest first</strong> ranks by repair time. <strong>Largest first</strong> ranks roads by the people each would reconnect if that road alone reopened at the start.</p>
+      <h3>Check it on paper</h3>
+      <p>In <strong>Change scenario → Two roads</strong>, X serves 3,000 residents and needs four hours. Y serves 500 and needs two hours. With one crew, the second group waits for both jobs.</p>
+      <table>
+        <thead><tr><th>Order</th><th>Calculation</th><th>Person-hours</th></tr></thead>
+        <tbody><tr><td>X then Y</td><td>3,000 × 4 + 500 × 6</td><td>15,000</td></tr>
+        <tr><td>Y then X</td><td>500 × 2 + 3,000 × 6</td><td>19,000</td></tr>
+        <tr><td>Two crews</td><td>3,000 × 4 + 500 × 2</td><td>13,000</td></tr></tbody>
+      </table>
+      <p>Both orders finish in six hours with one crew. With two crews, each starts at hour zero, so the two priorities tie.</p>
+    </section>
+
+    <section id="setup">
+      <h2>Run the project locally</h2>
+      <p class="intro">For a presentation, open <strong>ReLink.html</strong> directly. For development, use Python 3.11 or newer, Node.js 22 or 24 and two terminals. These commands use a Linux or macOS shell.</p>
+      <h3>Start the Python service</h3>
+      <pre><code>git clone https://github.com/Harmann60/ReLink.git
+cd ReLink
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn backend.api:app --reload</code></pre>
+      <p>Visit <a href="http://127.0.0.1:8000/">127.0.0.1:8000</a> for the built app or <a href="http://127.0.0.1:8000/docs">/docs</a> for the request schemas. The server uses the local production build if present, otherwise it opens the checked-in simulator.</p>
+      <h3>Start the interface</h3>
+      <p>Open the second terminal in the repository root. Vite prints the address and forwards requests under <code>/api</code> to port 8000.</p>
+      <pre><code>npm --prefix frontend ci
+npm --prefix frontend run dev</code></pre>
+      <h3>Follow one edit through the code</h3>
+      <p><a href="https://github.com/Harmann60/ReLink/blob/main/frontend/src/main.tsx">React</a> passes the closure set, crew count and durations to the <a href="https://github.com/Harmann60/ReLink/blob/main/frontend/src/engine.ts">TypeScript solver</a>. The browser scores the orders and draws the map, timeline and chart. When online, <a href="https://github.com/Harmann60/ReLink/blob/main/frontend/src/Optimizer.tsx">the verifier</a> also checks the independent <a href="https://github.com/Harmann60/ReLink/blob/main/backend/api.py">FastAPI calculation</a>.</p>
+      <p>Edit network definitions in <code>backend/fixtures.py</code> and run <code>python -m backend.build_data</code> in the activated environment. The snow preset lives in <code>frontend/src/winter.ts</code>. Review the generated data before publishing.</p>
+      <p>Vercel routes the frontend and API separately through <a href="https://github.com/Harmann60/ReLink/blob/main/vercel.json">vercel.json</a>. Check the simulator, <code>/guide.html</code> and <code>/api/networks</code> on a preview before merging.</p>
+    </section>
+
+    <section id="api">
+      <h2>Reproduce an answer</h2>
+      <p>With FastAPI running, try the two-road example. Road numbers in requests start at zero. The first displayed road, R01, is index 0.</p>
+      <pre><code>curl http://127.0.0.1:8000/api/optimize \
+  -H 'Content-Type: application/json' \
+  -d '{"network":"example","closed":[0,1],"crews":1}'</code></pre>
+      <p>Expect <code>order</code> [0, 1], <code>isolation</code> 15000 and <code>finish</code> 6. Now force the reverse order and check that isolation rises to 19000.</p>
+      <pre><code>curl http://127.0.0.1:8000/api/evaluate \
+  -H 'Content-Type: application/json' \
+  -d '{"network":"example","order":[1,0],"crews":1}'</code></pre>
+      <h3>Recreate the snow preset</h3>
+      <p>Snow and landslides share the <code>kalpa</code> graph. Supply the winter closures and one duration for every road, including those that are open.</p>
+      <pre><code>curl http://127.0.0.1:8000/api/optimize \
+  -H 'Content-Type: application/json' \
+  -d '{"network":"kalpa","closed":[0,3,4,6],
+       "hours":[3,1,2,4,2,2,3],"crews":1}'</code></pre>
+      <p>The expected order is [6, 0, 3, 4] with 43,780 person-hours of isolation. In each timeline entry, <code>at</code> is the hour and <code>travel</code> lists minutes to the hospital for each node. A value of −1 means there is no route.</p>
+      <h3>Other endpoints</h3>
+      <dl>
+        <dt>GET /api/networks</dt><dd>Inspect the five underlying networks. Use <code>pune</code> for Pune Central and <code>city</code> for fictional Pune.</dd>
+        <dt>GET /api/geography/{network}</dt><dd>Read saved route checks for <code>pune</code> or <code>kalpa</code>.</dd>
+        <dt>POST /api/field</dt><dd>Test dispatch constraints and duration variation.</dd>
+        <dt>POST /api/search</dt><dd>Compare bounded exact search and lookahead. Check <code>exact.status</code> before interpreting a gap.</dd>
+      </dl>
+    </section>
+
+    <section id="help">
+      <h2>Keep and check your work</h2>
+      <p class="intro">Export before switching scenarios or resetting. For a reproducible comparison, record the map, closure positions, estimated hours, crew count and strategy.</p>
+      <h3>Which file do I need?</h3>
+      <dl>
+        <dt>Export CSV</dt><dd>Main schedules and access timelines, including the manual plan when set.</dd>
+        <dt>Challenge CSV</dt><dd>First choices across 24 repair estimates.</dd>
+        <dt>Study CSV and Benchmark CSV</dt><dd>Current crew comparison and fixed reference plans, respectively.</dd>
+        <dt>Field CSV</dt><dd>Field assignments, constraints and trial outcomes.</dd>
+        <dt>Audit CSV and street CSV</dt><dd>Route checks and street-level schedule comparisons. Street CSV uses seconds for travel times.</dd>
+        <dt>Live drill → Print / PDF</dt><dd>Save the current map, decisions, cost and repair plan through the browser print dialog.</dd>
+      </dl>
+      <h3>Troubleshooting</h3>
+      <p><strong>Local solver stays on screen.</strong> Offline use is expected. On a server, check that <code>/api/networks</code> returns JSON. A timeout or a result that fails the browser checks also falls back to local calculation. <strong>FastAPI verified</strong> confirms agreement between calculations, not real-world accuracy.</p>
+      <p><strong>Street test is missing.</strong> Choose Snowfall, Landslides or Floods on the opening screen. The three fictional networks use the diagram. For the first road challenge, block at least two roads.</p>
+      <p><strong>My score differs from the example.</strong> Check the scenario, plan, crews and duration edits. Press <strong>Reset scenario</strong> to restore the defaults. Scores from Field planner, Street test and Live drill use different assumptions.</p>
+      <p><strong>The API returns 422.</strong> Check for repeated road indices, a missing duration, a crew count outside 1–3 or a repair duration outside 1–24 whole hours. Use the local <a href="http://127.0.0.1:8000/docs">API schemas</a> to check a request.</p>
+    </section>
+
+    <section id="sources">
+      <h2>Evidence and credits</h2>
+      <p class="intro">A good test can overturn the first recommendation. Use the same inputs on both sides and state which model produced the numbers.</p>
+      <h3>What the experiments show</h3>
+      <p>In <strong>Experiments → Crew impact</strong>, the second Pune crew restores access to Bund Garden Rd two hours earlier. A third finishes the work earlier again without restoring anyone’s access sooner.</p>
+      <p><strong>Benchmarks</strong> compares 14 networks at three crew counts. ReLink reduced isolation relative to Shortest first in 24 of the 42 cases and tied in 18. All repairs finished later in three. These are controlled examples. They cannot establish field performance.</p>
+      <p>In <strong>Solver lab</strong>, compare a quick two-repair lookahead with exact search. Lookahead matched all three scores in 40 of the 42 reference cases. A run that stops at a limit does not prove an optimum.</p>
+      <h3>Reproduce the checks</h3>
+      <pre><code>python -m unittest discover -s tests
+npm --prefix frontend test
+python scripts/check_results.py
+npm --prefix frontend run build</code></pre>
+      <p>Run these from the repository root with the Python environment active. The <a href="https://github.com/Harmann60/ReLink#testing-and-rebuilding">testing guide</a> lists all study checks. The <a href="https://github.com/Harmann60/ReLink/blob/main/docs/OPTIMIZATION-CONTRACT.md">model contract</a> defines units, limits and ties.</p>
+      <h3>Sources</h3>
+      <p class="source">Maps © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> under ODbL. Pune uses OSRM, OpenFreeMap and OpenMapTiles. Kinnaur uses an extracted road graph. Read the <a href="https://github.com/Harmann60/ReLink/blob/main/docs/M5-REPORT.md">route audit</a>, <a href="https://github.com/Harmann60/ReLink/blob/main/docs/M7-REPORT.md">weather and incident sources</a> and <a href="https://github.com/Harmann60/ReLink/blob/main/docs/M8-REPORT.md">street study</a>. Hospital entrances still need field verification.</p>
+      <p class="source">Photographs from Wikimedia Commons, resized and converted to WebP. <a href="https://commons.wikimedia.org/wiki/File:Kinnaur_Kailash.jpg">Kinnaur Kailash</a> by Motohiro Sunouchi (snotch), public domain. <a href="https://commons.wikimedia.org/wiki/File:Kinnaur_way.JPG">Kinnaur way</a> by Anusharma, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. <a href="https://commons.wikimedia.org/wiki/File:Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg">Bund Garden riverbanks</a> by RTmhasvai, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The original licences apply.</p>
+    </section>
+  </main>
+</div>
+<script type="module">
+  const links = [...document.querySelectorAll('nav > a')]
+  const chapters = links.map(a => document.getElementById(a.hash.slice(1)))
+  for (const [index, section] of chapters.entries()) {
+    section.dataset.page = index + 3
+    links[index].dataset.page = index + 3
+  }
+  const update = () => {
+    const active = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 5
+      ? chapters.length - 1
+      : Math.max(0, chapters.findLastIndex(c => c.getBoundingClientRect().top <= 150))
+    for (const [index, link] of links.entries()) {
+      if (index === active) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+  }
+  addEventListener('scroll', update, {passive: true})
+  addEventListener('resize', update)
+  update()
+  document.querySelector('#print').onclick = () => window.print()
+  // Keep permanent links in downloaded and printed copies.
+  const online = document.querySelector('#start a[href="https://relink-red.vercel.app/"]')
+  const hosted = online.href
+  if (location.protocol !== 'file:') {
+    online.href = document.querySelector('.open').href = location.origin + '/'
+    addEventListener('beforeprint', () => { online.href = hosted })
+    addEventListener('afterprint', () => { online.href = location.origin + '/' })
+  }
+</script>
+</body>
+</html>

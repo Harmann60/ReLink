@@ -41,7 +41,7 @@ const libs = [
   '@fontsource-variable/inter',
   '@fontsource/mukta',
 ]
-const text = libs
+const notices = names => names
   .map((name) => {
     const dir = 'node_modules/' + name
     const file = readdirSync(dir).find(entry => /^license(\.md)?$/i.test(entry))
@@ -52,6 +52,13 @@ const text = libs
 appendFileSync(
   'dist/index.html',
   '\n<!-- Third-party notices\nGSAP © GreenSock · https://gsap.com/standard-license/\n' +
-    text.replaceAll('-->', '-- >') +
+    notices(libs).replaceAll('-->', '-- >') +
+    '\n-->\n',
+)
+
+appendFileSync(
+  'dist/guide.html',
+  '\n<!-- Font licences\n' +
+    notices(['@fontsource-variable/inter', '@fontsource/mukta']).replaceAll('-->', '-- >') +
     '\n-->\n',
 )

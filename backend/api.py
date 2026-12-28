@@ -6,7 +6,7 @@ from functools import lru_cache
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .field import FieldRequest, study as field_study, validate as validate_field
@@ -100,6 +100,15 @@ def simulator():
     if not path.is_file():
         raise HTTPException(503, "Run npm run build in frontend first.")
     return FileResponse(path)
+
+
+@app.get("/guide.html", include_in_schema=False)
+def illustrated_guide():
+    path = root / "frontend/dist/guide.html"
+    if path.is_file():
+        return FileResponse(path)
+    # A Python-only checkout ships the simulator but has no local guide build.
+    return RedirectResponse("https://relink-red.vercel.app/guide.html")
 
 
 class OptimizeRequest(BaseModel):
