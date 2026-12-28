@@ -1,6 +1,6 @@
-.opening-actions, .plan-actions { display: flex; align-items: baseline; gap: 25px; }
+.plan-actions { display: flex; align-items: baseline; gap: 25px; }
 .challenge-start { min-height: 44px; color: white; text-shadow: 0 1px 5px #041329; }
-.challenge-start svg { color: var(--safety); }
+.challenge-start svg { color: var(--signal); }
 .plan-actions { gap: 8px; flex-wrap: wrap; align-items: stretch; margin-bottom: 12px; }
 .plan-actions .plan-builder { padding: 0 8px; flex: 1 0 auto; margin: 0; }
 dialog:has(.dispatch) { width: min(1120px, 94vw); }
@@ -104,7 +104,6 @@ dialog:has(.dispatch) { width: min(1120px, 94vw); }
   .dispatch-key { font-size: 12px; gap: 10px; }
 }
 @media (max-width: 740px) {
-  .opening-actions { gap: 20px; }
   .challenge-start { font-size: 13px; }
   .dispatch { display: block; }
   dialog:has(.dispatch) { max-height: 96dvh; width: min(550px, 96vw); }
@@ -127,7 +126,6 @@ dialog:has(.dispatch) { width: min(1120px, 94vw); }
   .dispatch-clock { font-size: 12px; }
 }
 @media (max-width: 375px) {
-  .opening-actions { gap: 13px; }
   .challenge-start svg { display: none; }
   .dispatch-key { gap: 7px; }
   .dispatch-scores { font-size: 13px; }

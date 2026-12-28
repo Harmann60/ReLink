@@ -1,9 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Check, Flag, Pause, Play } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Flag, Pause, Play } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
+import type { Network } from './engine'
+import { CorridorPreview } from './CorridorPreview'
 import { Snowfall } from './Snowfall'
 import winter from './kinnaur-snow.webp'
 import mountain from './kinnaur-road.webp'
@@ -18,6 +20,8 @@ const drills = [
 type Drill = (typeof drills)[number]
 
 interface Props {
+  n: Network
+  mask: number
   scene: string
   isolated: string
   change: (id: Drill['id']) => void
@@ -36,7 +40,7 @@ function introduction(drill: Drill | undefined, isolated: string) {
   return 'Close roads, dispatch crews and see how quickly each community regains hospital access.'
 }
 
-export function Masthead({ scene, isolated, change, challenge, start, map }: Props) {
+export function Masthead({ n, mask, scene, isolated, change, challenge, start, map }: Props) {
   const snow = scene === 'snow'
   const [paused, pause] = useState(false)
   const hero = useRef<HTMLElement>(null)
@@ -51,11 +55,11 @@ export function Masthead({ scene, isolated, change, challenge, start, map }: Pro
       lenis.on('scroll', ScrollTrigger.update)
       const tick = (s: number) => lenis.raf(s * 1000)
       gsap.ticker.add(tick)
-      gsap.from('.question > span', {
-        yPercent: 100, duration: 0.84, stagger: 0.09, ease: 'power4.out',
+      gsap.from('.lead h1, .lead p, .opening-actions', {
+        y: 18, opacity: 0, duration: 0.68, stagger: 0.065, ease: 'power3.out',
       })
       gsap.to('.landscape', {
-        yPercent: 15, ease: 'none',
+        yPercent: 8, ease: 'none',
         scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: true },
       })
       return () => {
@@ -66,7 +70,7 @@ export function Masthead({ scene, isolated, change, challenge, start, map }: Pro
     return () => media.revert()
   }, [])
   return (
-    <section ref={hero} className={snow ? 'landing winter' : 'landing'} aria-labelledby="opening">
+    <section ref={hero} className="landing" data-scene={scene} aria-labelledby="opening">
       <div className="landscape" aria-hidden="true">
         {drills.map((drill) => <img key={drill.id} src={drill.image} alt=""
           fetchPriority={drill.id === 'snow' ? 'high' : 'auto'}
@@ -74,38 +78,40 @@ export function Masthead({ scene, isolated, change, challenge, start, map }: Pro
       </div>
       {snow && <Snowfall paused={paused} />}
       <div className="opening-width">
-        <div className="lead">
-          <div className="eyeline"><i aria-hidden="true" />{snow ? 'Snow clearance drill' : 'Road recovery simulator'}</div>
-          <h1 id="opening">
-            <span className="question"><span>{snow ? 'Snowbound' : 'Which road'}</span></span>{' '}
-            <span className="question"><span>{snow ? <>in <em>Kinnaur.</em></> : <>opens <em>first?</em></>}</span></span>
-          </h1>
-          <p aria-live="polite">{introduction(selected, isolated)}</p>
-          <div className="opening-actions">
-            <button className="begin" onClick={start}>Start simulation <ArrowUpRight /></button>
-            {challenge && <button className="challenge-start" onClick={challenge}><Flag /> Challenge</button>}
+        <div className="opening-content">
+          <div className="lead">
+            <h1 id="opening">{selected?.name ?? n.name}</h1>
+            <p aria-live="polite">{introduction(selected, isolated)}</p>
+            <div className="opening-actions">
+              <button className="begin" onClick={start}>Start simulation <ArrowDown /></button>
+              {challenge && <button className="challenge-start" onClick={challenge}><Flag /> Challenge</button>}
+            </div>
+          </div>
+          <div className="overview">
+            <button className="map-jump" onClick={map}>
+              {selected && <CorridorPreview n={n} mask={mask} />}
+              <span>Go to map <ArrowUpRight /></span>
+            </button>
+            {selected && <a className="map-credit" href="https://www.openstreetmap.org/copyright"
+              target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>}
           </div>
         </div>
         <div className="scene-strip">
           <div className="scene-options" role="group" aria-label="Choose a drill">
-            {drills.map((drill) => (
+            {drills.map(drill =>
               <button key={drill.id} onClick={() => change(drill.id)} aria-label={drill.label}
                 aria-pressed={selected === drill}>
                 <img src={drill.image} alt="" />
-                <span>{drill.name}<small>{drill.event}</small></span>
-                {selected === drill && <Check aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-          <div className="scene-actions">
-            {snow && (
-              <button className="snow-control" onClick={() => pause(!paused)}
-                aria-label={paused ? 'Resume snowfall' : 'Pause snowfall'}
-                title={paused ? 'Resume snowfall' : 'Pause snowfall'}>
-                {paused ? <Play /> : <Pause />}
+                <span>{drill.event}<small>{drill.name}</small></span>
               </button>
             )}
-            <button className="map-jump" onClick={map}>Go to map <ArrowDown /></button>
+          </div>
+          <div className="scene-actions">
+            {snow && <button className="snow-control" onClick={() => pause(!paused)}
+              aria-label={paused ? 'Resume snowfall' : 'Pause snowfall'}
+              title={paused ? 'Resume snowfall' : 'Pause snowfall'}>
+              {paused ? <Play /> : <Pause />}
+            </button>}
           </div>
         </div>
       </div>

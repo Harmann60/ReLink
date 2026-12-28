@@ -7,7 +7,6 @@ import {
   Download,
   ChartNoAxesColumn,
   ChevronDown,
-  Clock3,
   UsersRound,
   Route,
   Check,
@@ -21,7 +20,6 @@ import {
   Mountain,
   Snowflake,
   Building2,
-  Construction,
   TrendingDown,
   GitFork,
   StepForward,
@@ -273,7 +271,7 @@ function App() {
         </div>
       </header>
 
-      <Masthead map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
+      <Masthead n={n} mask={cfg.mask} map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
         challenge={plan.jobs.length > 1 ? () => open('First road challenge') : undefined}
         change={(id) => {
           const next = maps.findIndex(m => sceneId(m) === id)
@@ -331,11 +329,8 @@ function App() {
             </button>
           </div>
         </section>
-        <section className="card stats" aria-label="Scenario metrics">
+        <section className="stats" aria-label="Scenario metrics">
           <div>
-            <span className="icon red">
-              <Construction />
-            </span>
             <div>
               Blocked roads
               <b>
@@ -344,25 +339,16 @@ function App() {
             </div>
           </div>
           <div>
-            <span className="icon gold">
-              <UsersRound />
-            </span>
             <div>
               People isolated<b>{number(snap.isolated)}</b>
             </div>
           </div>
           <div>
-            <span className="icon blue">
-              <Route />
-            </span>
             <div>
               People on detours<b>{number(snap.detour)}</b>
             </div>
           </div>
           <div>
-            <span className="icon teal">
-              <Clock3 />
-            </span>
             <div>
               {winterDrill ? 'Clearing time left' : 'Repairs remaining'}
               <b>

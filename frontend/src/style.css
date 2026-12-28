@@ -109,7 +109,6 @@ h1, h2, h3, h4, .brand {
 h1 {
   font-size: clamp(24px, 2.3vw, 33px);
   letter-spacing: -0.048em;
-
 }
 h2 {
   font-size: 21px;
@@ -178,7 +177,7 @@ nav .active {
 .speed {
   border: 1px solid #d3dde1;
   background: #fff;
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 0 15px;
   height: 41px;
   font-size: 13.5px;
@@ -238,13 +237,13 @@ button.outline:hover:not(:disabled),
   margin-top: 6px;
 }
 .card {
-  border-radius: 15px;
+  border-radius: 8px;
   background: #fff;
   border: 1px solid var(--line);
-  box-shadow: 0 2px 4px #122e3805;
   overflow: hidden;
 }
 .stats {
+  border-block: 1px solid var(--line);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 20px 0;
@@ -272,34 +271,6 @@ button.outline:hover:not(:disabled),
 .stats small {
   font-size: 16px;
   font-weight: 520;
-}
-.icon {
-  display: grid;
-  place-items: center;
-  height: 46px;
-  width: 46px;
-  flex-shrink: 0;
-  border-radius: 13px;
-}
-.icon svg {
-  width: 23px;
-  stroke-width: 1.85;
-}
-.red {
-  background: #feedea;
-  color: #c4493a;
-}
-.gold {
-  background: #fff4e1;
-  color: #b67413;
-}
-.blue {
-  background: #edf3ff;
-  color: #416abb;
-}
-.teal {
-  background: #e2f5ef;
-  color: var(--accent);
 }
 .workspace {
   display: grid;
@@ -646,9 +617,9 @@ button.outline:hover:not(:disabled),
   color: #047567;
 }
 .benefit {
-  border: 1px solid #e3d8d1;
+  border: none;
   background: var(--wash);
-  border-radius: 12px;
+  border-radius: 6px;
   padding: 17px 16px;
   color: var(--accent);
 }
@@ -680,7 +651,7 @@ footer button {
 dialog {
   padding: 0;
   border: none;
-  border-radius: 17px;
+  border-radius: 10px;
   width: min(94%, 650px);
   color: var(--ink);
   box-shadow: 0px 20px 70px #10243033;
@@ -780,7 +751,7 @@ body:has(dialog[open]) {
   padding: 14px 18px;
   font-size: 14px;
   line-height: 1.8;
-  border-radius: 9px;
+  border-radius: 6px;
   color: var(--accent);
 }
 .scroll {
@@ -925,13 +896,6 @@ td i {
     padding: 0 14px;
     font-size: 12px;
   }
-  .icon {
-    width: 35px;
-    height: 35px;
-  }
-  .icon svg {
-    width: 19px;
-  }
   .stats b {
     font-size: 22px;
   }
@@ -999,11 +963,6 @@ td i {
   .stats b {
     font-size: 20px;
     margin-top: 3px;
-  }
-  .icon {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
   }
   .jobs {
     display: flex;
@@ -1165,10 +1124,6 @@ td i {
   .tools .pick select {
     font-size: 11px;
   }
-  .icon {
-    width: 29px;
-    height: 29px;
-  }
 }
 .mapbox {
   overflow: hidden;
@@ -1196,10 +1151,6 @@ td i {
   .stats b {
     font-size: 23px;
     margin-top: 3px;
-  }
-  .icon {
-    width: 41px;
-    height: 41px;
   }
   .map-top {
     padding: 13px 18px;
@@ -1309,49 +1260,9 @@ td i {
     padding-inline: 14px;
   }
 }
-.mast {
-  background: linear-gradient(109deg, #092a30, #0a4946);
-  color: white;
-  overflow: hidden;
-}
-.mast .wrap {
-  position: relative;
-}
-.mast svg {
-  position: absolute;
-  right: -5%;
-  height: 100%;
-  width: 60%;
-  mask-image: linear-gradient(90deg, transparent, #000 42%);
-}
-.intro {
-  position: relative;
-  padding: 26px 0 30px;
-}
-.intro small {
-  font-weight: 650;
-  font-size: 10.5px;
-  color: #96eac8;
-  letter-spacing: 0.18em;
-}
-.mast h1 {
-  font-size: clamp(35px, 3.6vw, 58px);
-  line-height: 1.15;
-  margin: 8px 0;
-  letter-spacing: -0.055em;
-}
-.mast em {
-  color: #98efc8;
-  font-style: normal;
-  font-weight: 480;
-}
-.mast p {
-  color: #d3e9e4;
-  font-size: 14px;
-}
 .page-title h2 {
-  font-size: 21px;
-  letter-spacing: -0.04em;
+  font-size: 26px;
+  letter-spacing: -0.035em;
 }
 .page-title p {
   font-size: 13px;
@@ -1374,7 +1285,7 @@ td i {
   display: flex;
   gap: 3px;
   background: #eff4f5;
-  border-radius: 9px;
+  border-radius: 6px;
   padding: 3px;
 }
 .views button {
@@ -1427,21 +1338,6 @@ td i {
   box-shadow: 0 1px 5px #162e3930;
 }
 @media (max-width: 760px) {
-  .mast svg {
-    width: 32%;
-    opacity: 0.22;
-    right: -13%;
-  }
-  .intro {
-    padding: 16px 0 21px;
-  }
-  .mast p {
-    font-size: 12px;
-    max-width: 80%;
-  }
-  .mast h1 {
-    font-size: clamp(25px, 7.6vw, 36px);
-  }
   .views button {
     font-size: 11px;
     padding: 5px 7px;

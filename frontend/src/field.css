@@ -1,12 +1,12 @@
 .tools .open-field {
-  border: 1px solid #e3d8d1;
-  background: var(--wash);
-  color: var(--accent);
-  border-radius: 9px;
+  border: 1px solid #d3dde1;
+  background: white;
+  color: var(--ink);
+  border-radius: 6px;
   padding: 0 12px;
   height: 42px;
 }
-.tools .open-field:hover:not(:disabled) { background: #e3d8d1; }
+.tools .open-field:hover:not(:disabled) { background: #f5f8fa; }
 dialog:has(.field) { width: min(94%, 1050px); }
 .dlg:has(.field) .title { border: none; padding-bottom: 6px; }
 .field-nav, .field-select, .field-controls, .stress-controls, .field-player,
