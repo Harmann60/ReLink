@@ -276,7 +276,7 @@ npm --prefix frontend run dev</code></pre>
         <dt>Live drill → Print / PDF</dt><dd>Save the current map, decisions, cost and repair plan through the browser print dialog.</dd>
       </dl>
       <h3>Troubleshooting</h3>
-      <p><strong>Local solver stays on screen.</strong> Offline use is expected. On a server, check that <code>/api/networks</code> returns JSON. A timeout or a result that fails the browser checks also falls back to local calculation. <strong>FastAPI agrees</strong> confirms agreement between calculations, not real-world accuracy.</p>
+      <p><strong>Computed on this device stays on screen.</strong> Offline use is expected. On a server, check that <code>/api/networks</code> returns JSON. A timeout or a result that fails the browser checks also falls back to local calculation. <strong>Browser and server calculations match</strong> confirms agreement between calculations, not real-world accuracy.</p>
       <p><strong>Street test is missing.</strong> Choose Snowfall, Landslides or Floods on the opening screen. The three fictional networks use the diagram. For the first road challenge, block at least two roads.</p>
       <p><strong>My score differs from the example.</strong> Check the scenario, plan, crews and duration edits. Press <strong>Reset scenario</strong> to restore the defaults. Scores from Field planner, Street test and Live drill use different assumptions.</p>
       <p><strong>The API returns 422.</strong> Check for repeated road indices, a missing duration, a crew count outside 1–3 or a repair duration outside 1–24 whole hours. Use the local <a href="http://127.0.0.1:8000/docs">API schemas</a> to check a request.</p>

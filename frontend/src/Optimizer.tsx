@@ -57,9 +57,9 @@ export function useOptimizer(n: Network, cfg: Config) {
           ) throw Error()
         })
         if (active)
-          save({ input: local, plans: [plan, ...local.slice(1)], status: 'FastAPI agrees' })
+          save({ input: local, plans: [plan, ...local.slice(1)], status: 'Browser and server calculations match' })
       } catch {
-        if (active) save({ input: local, plans: local, status: 'Local solver' })
+        if (active) save({ input: local, plans: local, status: 'Computed on this device' })
       } finally {
         clearTimeout(timeout)
       }
@@ -73,7 +73,7 @@ export function useOptimizer(n: Network, cfg: Config) {
   }, [local, offline, n, cfg])
   return result?.input === local
     ? result
-    : { plans: local, status: offline ? 'Local solver' : 'Checking server…' }
+    : { plans: local, status: offline ? 'Computed on this device' : 'Checking server…' }
 }
 
 export function AccessMeter({
@@ -112,7 +112,7 @@ export function AccessMeter({
       </div>
       <div
         className="engine-status"
-        title="The browser solves locally and checks the FastAPI result when available"
+        title="The browser solves locally and checks the server result when available"
       >
         {status}
       </div>

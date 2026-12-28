@@ -35,13 +35,14 @@ export function validate(s:Setup) {
   integer(s.seed,0,10000000,'Seed')
   integer(s.trials,1,500,'Trials')
   integer(s.failure,0,100,'Failure')
+  integer(s.secondary,0,100,'Additional closure')
   integer(s.storm,0,100,'Storm')
   s.weights.forEach(v=>integer(v,0,100,'Weight'))
   must(s.weights.some(Boolean),'Give at least one objective a positive weight.')
   for(const v of [s.deadline,s.budget,s.finishBy,s.maxWait]) integer(v,0,10000000,'Limit')
   must(same([...s.manual].sort((a,b)=>a-b),base.manual),'Manual order must contain every road once.')
   s.roads.forEach((r,i)=>{
-    integer(r.state,0,3,'Status')
+    integer(r.state,0,4,'Status')
     integer(r.mode,1,14400,'Repair time')
     integer(r.low,1,r.mode,'Optimistic time')
     integer(r.high,r.mode,14400,'Pessimistic time')
@@ -51,6 +52,7 @@ export function validate(s:Setup) {
     integer(r.after,-1,m-1,'Prerequisite')
     must(r.after!==i,'A road cannot depend on itself.')
   })
+  must(!s.crews[0].share,'Crew 1 owns the shared machine.')
   for(const c of s.crews) {
     integer(c.home,0,n-1,'Crew base')
     integer(c.machine,1,equipment.length-1,'Equipment type')
@@ -85,6 +87,7 @@ export function replay({history,input}:Session) {
     const {input:before,order,at}=change
     must(before.region===input.region,'Start a new scenario to switch areas.')
     validate(before)
+    if(index) must(before.lock===-1 || engine(g,before,past).pool.includes(before.lock),'Invalid first road in history.')
     const {pool,simulate}=engine(g,before,past)
     must(Array.isArray(order) && order.length===pool.length && new Set(order).size===pool.length &&
       pool.every(id=>order.includes(id)),'Invalid saved priorities.')
@@ -94,9 +97,9 @@ export function replay({history,input}:Session) {
     const after=history[index+1]?.input??input
     must(same(before.people,after.people),'Population is fixed after the clock starts.')
     before.crews.forEach((c,k)=>{
-      if(past!.jobs.some(j=>j.crew===k)) {
+      if(past!.jobs.some(j=>j.crew===k || (k===0 && before.crews[j.crew].share))) {
         const d=after.crews[k]
-        must(c.home===d.home && c.machine===d.machine && c.fuel===d.fuel &&
+        must(c.share===d.share && c.home===d.home && c.machine===d.machine && c.fuel===d.fuel &&
           c.shift===d.shift && c.rest===d.rest,'Committed equipment, base, fuel and shift are fixed.')
       }
     })
@@ -149,6 +152,11 @@ export function loadFile(raw:string,current:Session) {
       must(obj.version==='relink-ops/1' && typeof obj.saved==='string' && isFinite(Date.parse(obj.saved)),
         'Use a version 1 ReLink exercise.')
       session=obj.session
+      // Version 1 files predate shared equipment and secondary closures.
+      for(const item of [session.input,...session.history.map((h:Change)=>h.input)]) {
+        if(!('secondary' in (item as Partial<Setup>))) item.secondary=0
+        for(const c of item.crews) if(!Object.hasOwn(c,'share')) c.share=false
+      }
       must(session && Object.keys(session).length===2,'Use a complete exercise.')
     }
   } else {
