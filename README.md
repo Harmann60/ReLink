@@ -1,4 +1,4 @@
-[![ReLink · A guide to the road recovery simulator. Kinnaur Kailash in Himachal Pradesh, India.](docs/images/relink.jpg)](https://relink-red.vercel.app/guide.html)
+[![ReLink · Kalpa, Himachal Pradesh. A road recovery exercise.](docs/images/relink.jpg)](docs/images/walkthrough.mp4)
 
 [**Open ReLink**](https://relink-red.vercel.app/) · [Illustrated guide](https://relink-red.vercel.app/guide.html) · [Download the offline simulator](https://raw.githubusercontent.com/Harmann60/ReLink/main/ReLink.html) · [Photo credits](#map-data-and-limitations)
 
@@ -11,10 +11,22 @@ Snow has blocked four roads near Kalpa. One crew is available. A two-hour job lo
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The mapped drills use real road geometry. The disruptions, hospital access points, population weights and durations are simulated. Do not use these results for emergency dispatch.
 
+## Try the Kinnaur exercise
+
+[Watch the 43-second captioned demo](docs/images/walkthrough.mp4) · [Operations handbook](docs/OPERATIONS.md) · [Evidence and map sources](docs/SOURCES.md) · [Field review kit](docs/validation/README.md)
+
+Open **Kalpa → Operations** from the top menu. Nako and Chitkul have their own photographs and road exercises. Choose Sangla, Pooh or Pune in the exercise menu. These are separate local models. All photos are credited [below](#map-data-and-limitations).
+
+![Operations in the Kalpa exercise showing the route, first assignment and comparison with a different opening.](docs/images/operations.jpg)
+
+**A decision to try.** One crew starts near Kalpa. Compare **Least isolation** with **Emergency first** for Chungling. In the default exercise the second policy cuts the wait there from 900 to 320 minutes, while total isolation rises from 52,855 to 76,272 person-hours. Ask which outcome should take priority. Pause the clock, choose **Replan**, then close another road or delay a machine. Check the effect on the schedule before saving the report.
+
+The Operations model adds crew travel, starting points, shifts, resources, inspections and changing conditions. The introductory simulator below isolates the effect of repair order. Its totals differ by design. The [raw comparison](docs/operations-results.csv) includes failures and ties. Neither model has been validated for real dispatch.
+
 ## First run
 
 1. Open [the simulator](https://relink-red.vercel.app/) or save [ReLink.html](ReLink.html) with **Download raw file** and open it in your browser. The offline simulator needs no server or API key.
-2. Choose **Snowfall → Start simulation**. Leave **ReLink** and **1 crew** selected. Choose **Reckong Peo** in **Trace route**.
+2. Choose **Kinnaur snowfall → Start simulation**. Leave **ReLink** and **1 crew** selected. Choose **Reckong Peo** in **Trace route**.
 3. Press **Next repair**. At hour 3 the isolated count falls from **6,770 to 3,370**. Peo town road has reopened and the selected community now has a nine-minute route.
 4. Open **Comparison → Largest gap · 3h**. Both schedules finish after 12 hours, but Shortest first still leaves all 6,770 people cut off at hour 3. Check the community timeline to see who waits longest.
 5. Use **Export CSV** before resetting. For a printable plan, open **Live drill → Print / PDF**.
@@ -247,6 +259,26 @@ curl -X POST http://127.0.0.1:8000/api/field \
 
 Supply one repair duration and one prerequisite per road. Use `-1` for no prerequisite. Shift options are 8, 12 or 0 for continuous work. Spread options are 0, 10, 25 or 50 percent. The optional `manual` array must be a permutation of the closures. A stalled plan returns its partial assignments and the reason for each blocked job.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Local OSM extracts"] --> B["Python graph builder"]
+    B --> C["Frozen networks"]
+    C --> D["Operations map and editor"]
+    D --> E["Validate inputs and replay checkpoints"]
+    E --> F["Worker searches reachable repair orders"]
+    F --> G["Compare waits and risk"]
+    G --> H["Human review and local export"]
+    H -->|Revise| D
+    I["Introductory simulator"] --> J["Browser solver"]
+    I --> K["Optional FastAPI scorer"]
+    J --> L["Compare scores"]
+    K --> L
+```
+
+[Operations](frontend/src/ops) runs independently in a browser worker with a bounded local fallback. [Build corridors](scripts/build_corridors.py) records the local networks. [Dispatch](frontend/src/ops/dispatch.ts) handles access and event timing. [Search](frontend/src/ops/solve.ts) evaluates priorities and seeded risk. [Session](frontend/src/ops/session.ts) validates imports and reconstructs previous decisions. The [replay command](frontend/scripts/operations.ts) checks an exported order without rendering the page.
+
 ## Code guide
 
 | Component | Implementation |
@@ -275,6 +307,7 @@ npm --prefix frontend test
 python scripts/check_results.py
 python scripts/check_challenge.py
 python scripts/check_live.py
+python scripts/check_operations.py
 python -m scripts.benchmark --check
 python -m scripts.scaling --check
 python -m scripts.field_study --check
@@ -283,7 +316,7 @@ python -m scripts.street_study --check
 python -m scripts.check_streets
 ```
 
-The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 73 frontend tests, 44 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 88 frontend tests, 44 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
 To build the simulator and the self-contained guide without changing any scenario data, run the commands below. Open `frontend/dist/guide.html` directly or visit [the local guide](http://127.0.0.1:8000/guide.html) with FastAPI running. Without a local guide build, the Python service redirects that path to the hosted guide.
 
@@ -302,17 +335,20 @@ python -m scripts.scaling --publish
 
 ## Map data and limitations
 
-The opening uses three photographs from Wikimedia Commons. They show the places where the drills are set. The events, closures and snowfall animation are simulated.
+The app and guide use real photographs from Wikimedia Commons. They show the places where the drills are set. The events, closures and snowfall animation are simulated.
 
 | Scene | Photograph and photographer | Image licence |
 | --- | --- | --- |
-| Snowfall | [Kinnaur Kailash](https://commons.wikimedia.org/wiki/File:Kinnaur_Kailash.jpg), Motohiro Sunouchi (snotch), 1999 | Public domain |
+| Kalpa | [Kalpa (8512894537)](https://commons.wikimedia.org/wiki/File:Kalpa_%288512894537%29.jpg), Carlos Adampol Galindo, 2012 | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| Nako | [Nako Lake and Nako Village, Himachal Pradesh](https://commons.wikimedia.org/wiki/File:Nako_Lake_and_Nako_Village%2C_Himachal_Pradesh.jpg), Snotch, 1999 | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| Chitkul | [Chitkul Kinnaur](https://commons.wikimedia.org/wiki/File:Chitkul_Kinnaur.jpg), Shivendujha, 2017 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Guide | [Kinnaur Kailash](https://commons.wikimedia.org/wiki/File:Kinnaur_Kailash.jpg), Motohiro Sunouchi (snotch), 1999 | Public domain |
 | Landslides | [Kinnaur way](https://commons.wikimedia.org/wiki/File:Kinnaur_way.JPG), Anusharma, 2010 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | Floods | [Evening on confluence of Mula-Mutha river banks, Bund Garden, Pune](https://commons.wikimedia.org/wiki/File:Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg), RTmhasvai, 2023 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
-The photographs were resized, converted to WebP and framed responsively. The README headers are JPEG captures of the guide with text over the photographs. Each copy retains the licence shown above. The offline file includes the photographs and fonts. The route preview uses the same road traces as the drill. Pune uses OSRM and Kinnaur uses an extracted OpenStreetMap graph.
+The photographs were resized, converted to WebP and framed responsively. The README headers and captioned walkthrough show these photographs in the simulator and guide. Photo adaptations retain the respective licences above. Each copy retains the licence shown above. The offline file includes the photographs and fonts. The route preview uses the same road traces as the drill. Pune uses OSRM and Kinnaur uses an extracted OpenStreetMap graph.
 
-**Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
+In the original simulator, **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 
 In the scheduling drills, only marked endpoints connect roads. Nearby streets, geometric crossings and one-way restrictions do not change the model. The main simulator assumes immediate crew access. The field planner requires a route to the site and accounts for crew travel. Live drill accepts user-entered changes and archived observations. Live traffic, hospital capacity and equipment travel remain outside its scope. Minimizing total isolation can leave a small community waiting longer, so check each community’s timeline as well.
 
@@ -340,6 +376,12 @@ python -m backend.osm_pilot data/example.osm --study data/study.json
 The first command lists edges. The second replays a repair sequence. A closure removes an entire way ID, which may span multiple segments. Verify study bounds, endpoints and access restrictions before interpreting the output.
 
 </details>
+
+## Review and deployment
+
+For an offline demonstration open the bundled HTML in a modern browser. For a Vercel preview use the repository root and the checked-in [service configuration](vercel.json). The Vite service builds the UI and guide. FastAPI serves the original scoring endpoints under `/api`. The new Operations workspace needs no secrets, hosted database or additional API. Check the preview, verify `/api/networks`, load the guide and test an offline export before authorising any production release.
+
+Contributions should include a minimal reproducible case, a test for the new behaviour and source, date and licence for changed data. Run the checks above and attach screenshots at desktop and phone widths. Never commit identifiable field records or credentials. The next priority is an independently reviewed historical case with verified approach restrictions and crew logs. The [readiness checklist](docs/validation/README.md) tracks evidence still required.
 
 ## Team and license
 
