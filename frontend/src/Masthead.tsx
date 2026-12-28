@@ -1,5 +1,6 @@
+import { villages as credits } from './villages'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight, Flag, Pause, Play } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Flag, Pause, Play, MapPin } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -7,11 +8,15 @@ import 'lenis/dist/lenis.css'
 import type { Network } from './engine'
 import { CorridorPreview } from './CorridorPreview'
 import { Snowfall } from './Snowfall'
+import kalpa from './kalpa-view.webp'
+import nako from './nako-view.webp'
+import chitkul from './chitkul-view.webp'
 import winter from './photo-snow.webp'
 import mountain from './photo-road.webp'
 import bridge from './photo-pune.webp'
 
 gsap.registerPlugin(ScrollTrigger)
+const villages = credits.map((v,i)=>({...v,image:[kalpa,nako,chitkul][i]}))
 const photos = {
   snow: { author: 'Motohiro Sunouchi', title: 'Kinnaur Kailash', file: 'Kinnaur_Kailash.jpg', license: 'Public domain' },
   kalpa: { author: 'Anusharma', title: 'Kinnaur way', file: 'Kinnaur_way.JPG', license: 'CC BY-SA 3.0' },
@@ -27,6 +32,9 @@ const drills = [
 type Drill = (typeof drills)[number]
 
 interface Props {
+  place: string
+  choose: (place:string)=>void
+  operations: ()=>void
   n: Network
   mask: number
   scene: string
@@ -46,11 +54,17 @@ function introduction(drill: Drill | undefined, isolated: string, mask: number) 
   return `In this ${cause} drill, ${isolated} people can’t reach the hospital. Which road would you clear first?`
 }
 
-export function Masthead({ n, mask, scene, isolated, change, challenge, start, map }: Props) {
-  const snow = scene === 'snow'
+export function Masthead({ place, choose, operations, n, mask, scene, isolated, change, challenge, start, map }: Props) {
+  const local = place === 'Nako' || place === 'Chitkul'
+  const snow = scene === 'snow' && !local
   const selected = drills.find((d) => d.id === scene)
   const backdrop = selected?.id ?? (scene === 'city' ? 'pune' : 'kalpa')
-  const photo = photos[backdrop]
+  const village = villages.find(v=>v.name===place && (local || snow))
+  const photo = village ?? photos[backdrop]
+  function visit(name:string) {
+    if(name==='Kalpa' && scene!=='snow') change('snow')
+    choose(name)
+  }
   const [paused, pause] = useState(false)
   const hero = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
@@ -78,43 +92,52 @@ export function Masthead({ n, mask, scene, isolated, change, challenge, start, m
     return () => media.revert()
   }, [])
   return (
-    <section ref={hero} className="landing" data-scene={scene} aria-labelledby="opening">
-      <div className="landscape" aria-hidden="true">
-        {drills.map((drill) => <img key={drill.id} src={drill.image} alt=""
-          fetchPriority={drill.id === 'snow' ? 'high' : 'auto'}
-          className={drill.id === backdrop ? 'show' : ''} />)}
+    <section ref={hero} className="landing" data-scene={local ? place : scene} aria-labelledby="opening">
+      <div className="landscape">
+        {villages.map(v=><img key={v.name} src={v.image} alt={v===village ? v.alt : ''}
+          fetchPriority={v.name==='Kalpa'?'high':'auto'} className={v===village?'show':''} />)}
+        {drills.slice(1).map(d=><img key={d.id} src={d.image} alt=""
+          className={!village && d.id===backdrop?'show':''}/>)}
       </div>
       {snow && <Snowfall paused={paused} />}
       <div className="opening-width">
         <div className="opening-content">
           <div className="lead">
-            <h1 id="opening">{selected?.name ?? n.name}</h1>
-            <p aria-live="polite">{introduction(selected, isolated, mask)}</p>
+            {village && <div className="location-line"><MapPin size={17}/> Kinnaur, Himachal Pradesh</div>}
+            <h1 id="opening">{village?.name ?? selected?.name ?? n.name}</h1>
+            <p aria-live="polite">{local ? (place==='Nako'
+              ? 'A crew has one snowplough. Which road should it clear first to restore hospital access in this drill?'
+              : 'A second road closes while your crew is clearing snow. Try changing the plan mid-repair.')
+              : introduction(selected, isolated, mask)}</p>
             <div className="opening-actions">
-              <button className="begin" onClick={start}>Start simulation <ArrowDown /></button>
-              {challenge && <button className="challenge-start" onClick={challenge}><Flag /> Pick the first road</button>}
+              {local ? <>
+                <button className="begin" onClick={operations}>Explore {place} roads <ArrowUpRight /></button>
+                <button onClick={()=>visit('Kalpa')}>Back to Kalpa</button>
+              </> : <>
+                <button className="begin" onClick={start}>Start simulation <ArrowDown /></button>
+                {challenge && <button className="challenge-start" onClick={challenge}><Flag /> Pick the first road</button>}
+              </>}
             </div>
           </div>
-          <div className="overview">
-            <button className="map-jump" onClick={map}>
-              {selected && <CorridorPreview n={n} mask={mask} />}
-              <span>Go to map <ArrowUpRight /></span>
-            </button>
-            {selected && <a className="map-credit" href="https://www.openstreetmap.org/copyright"
-              target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>}
+          <div className="folio" role="group" aria-label="Explore Kinnaur">
+            {villages.map(v=><button key={v.name} aria-pressed={v===village} onClick={()=>visit(v.name)}>
+              <img src={v.image} alt=""/><span>{v.name}</span></button>)}
           </div>
         </div>
         <div className="scene-strip">
           <div className="scene-options" role="group" aria-label="Choose a drill">
             {drills.map(drill =>
-              <button key={drill.id} onClick={() => change(drill.id)} aria-label={drill.label}
-                aria-pressed={selected === drill}>
-                <img src={drill.image} alt="" />
-                <span>{drill.event}<small>{drill.name}</small></span>
+              <button key={drill.id} onClick={() => {change(drill.id); choose(drill.id==='pune'?'Pune':'Kalpa')}}
+                aria-label={drill.label} aria-pressed={!local && selected === drill}>
+                {drill.label}
               </button>
             )}
           </div>
           <div className="scene-actions">
+            <button className="map-jump" onClick={local?operations:map}>
+              <span>Go to map <ArrowUpRight /></span>
+              {!local && selected && <CorridorPreview n={n} mask={mask} />}
+            </button>
             <a className="photo-credit" target="_blank" rel="noreferrer"
               href={'https://commons.wikimedia.org/wiki/File:' + photo.file}
               title={photo.title + ' · ' + photo.license}>

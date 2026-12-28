@@ -49,6 +49,7 @@ import { MapView, number } from './MapView'
 import { Editor, Dialog, Method, download } from './Details'
 import { Experiments } from './Experiments'
 import { StreetMap } from './StreetMap'
+import { Operations } from './ops/Operations'
 import { Masthead } from './Masthead'
 import { AccessTimeline, OrderEditor, RouteDetail } from './Recovery'
 import '@bklit/ui/styles.css'
@@ -71,14 +72,11 @@ const networks: Network[] = data.map(validateNetwork)
 const winter = snowDrill(networks.find(n => n.id === 'kalpa')!)
 const maps = [...networks, winter]
 const sceneId = (n: Network) => n.preset ?? n.id
-type Modal = 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
+type Modal = 'Operations' | 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
 
 function Brand() {
   return (
     <div className="brand">
-      <svg viewBox="0 0 40 40" width={38} height={38} aria-hidden="true">
-        <path fill="var(--signal)" d="M1 34 14 6h8L9 34zm12 0L26 6h8L21 34zm13 0 5-11 6 11z" />
-      </svg>
       ReLink
     </div>
   )
@@ -133,6 +131,7 @@ function App() {
   const [t, seek] = useState(0)
   const [playing, play] = useState(false)
   const [speed, speedTo] = useState(1)
+  const [place, setPlace] = useState('Kalpa')
   const [modal, setModal] = useState<Modal>(null)
   const [hot, highlight] = useState(-1)
   const [notice, tell] = useState('')
@@ -228,6 +227,7 @@ function App() {
   const [revision, bump] = useState(0)
   function reset(r = region) {
     bump((v) => v + 1)
+    setPlace(maps[r].id === 'pune' ? 'Pune' : 'Kalpa')
     setStreet(true)
     setRegion(r)
     select(0)
@@ -278,6 +278,7 @@ function App() {
               <MapIcon />
               Simulator
             </button>
+            <button onClick={() => open('Operations')}>Operations</button>
             {geographic && <button onClick={() => open('Live drill')}>Live drill</button>}
             <button onClick={() => open('Compare plans')}>
               <ChartNoAxesColumn />
@@ -299,7 +300,7 @@ function App() {
         </div>
       </header>
 
-      <Masthead n={n} mask={cfg.mask} map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
+      <Masthead place={place} choose={setPlace} operations={() => open('Operations')} n={n} mask={cfg.mask} map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
         challenge={plan.jobs.length > 1 ? () => open('First road challenge') : undefined}
         change={(id) => {
           const next = maps.findIndex(m => sceneId(m) === id)
@@ -695,7 +696,9 @@ function App() {
       )}
       {modal && (
         <Dialog title={modal} close={() => open(null)}>
-          {modal === 'Live drill' ? (
+          {modal === 'Operations' ? (
+            <Operations region={place} n={n} cfg={cfg} />
+          ) : modal === 'Live drill' ? (
             <LiveDrill n={n} cfg={cfg} original={plan} hour={t}/>
           ) : modal === 'First road challenge' ? (
             <Challenge n={n} cfg={cfg} />

@@ -14,7 +14,7 @@
   <img class="mountain" src="./src/photo-snow.webp" alt="The last pink light on the snow-covered peaks of Kinnaur Kailash">
   <div class="cover-inner">
     <div class="cover-title">
-      <h1><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#ff884f" d="M1 34 14 6h8L9 34zm12 0L26 6h8L21 34zm13 0 5-11 6 11z"/></svg>ReLink</h1>
+      <h1>ReLink</h1>
       <p>A guide to the road recovery simulator</p>
     </div>
     <a class="location" href="#sources">Kinnaur Kailash <span>Himachal Pradesh, India</span></a>
@@ -63,8 +63,8 @@
         <li><strong>Contributing code.</strong> Follow the <a href="#setup">setup instructions</a> and reproduce a result through the <a href="#api">API</a>.</li>
       </ul>
       <h3>Choose the right map</h3>
-      <p>The opening offers two Kinnaur drills and <strong>Pune Central</strong> floods. <strong>Change scenario</strong> also offers three fictional networks for teaching. The one called <strong>Pune</strong> is fictional. Use <strong>Pune Central</strong> for the mapped city.</p>
-      <p><strong>On a phone</strong>, open the menu beside Export CSV for Comparison, Experiments and How it works. The full map remains available through Go to map.</p>
+      <p>Choose Kalpa for snow, Nako or Chitkul for local planning, or switch to landslides or Pune floods. <strong>Change scenario</strong> also offers three fictional networks for teaching. The one called <strong>Pune</strong> is fictional. Use <strong>Pune Central</strong> for the mapped city.</p>
+      <p><strong>On a phone</strong>, use the menu beside Export CSV. Open Operations to include crew travel, shift limits and emergency priorities. The full map remains available through Go to map.</p>
       <p class="source">A PBL II project by Harman Jassal, Jalaj Maheshwari and Shubham Chitrakar<br>Group 13 · Symbiosis Institute of Technology, Pune</p>
     </section>
 
@@ -276,7 +276,7 @@ npm --prefix frontend run dev</code></pre>
         <dt>Live drill → Print / PDF</dt><dd>Save the current map, decisions, cost and repair plan through the browser print dialog.</dd>
       </dl>
       <h3>Troubleshooting</h3>
-      <p><strong>Local solver stays on screen.</strong> Offline use is expected. On a server, check that <code>/api/networks</code> returns JSON. A timeout or a result that fails the browser checks also falls back to local calculation. <strong>FastAPI verified</strong> confirms agreement between calculations, not real-world accuracy.</p>
+      <p><strong>Local solver stays on screen.</strong> Offline use is expected. On a server, check that <code>/api/networks</code> returns JSON. A timeout or a result that fails the browser checks also falls back to local calculation. <strong>FastAPI agrees</strong> confirms agreement between calculations, not real-world accuracy.</p>
       <p><strong>Street test is missing.</strong> Choose Snowfall, Landslides or Floods on the opening screen. The three fictional networks use the diagram. For the first road challenge, block at least two roads.</p>
       <p><strong>My score differs from the example.</strong> Check the scenario, plan, crews and duration edits. Press <strong>Reset scenario</strong> to restore the defaults. Scores from Field planner, Street test and Live drill use different assumptions.</p>
       <p><strong>The API returns 422.</strong> Check for repeated road indices, a missing duration, a crew count outside 1–3 or a repair duration outside 1–24 whole hours. Use the local <a href="http://127.0.0.1:8000/docs">API schemas</a> to check a request.</p>
