@@ -135,12 +135,13 @@ export function Schedule({study,g,s,start,select,previous}:{study:Study;g:Graph;
   const p=study.plan,first=p.jobs.find(j=>j.depart>=start)
   const next=previous?.jobs.find(j=>j.depart>=start)
   const exact=study.complete && searched.includes(s.policy)
+  const unit=s.policy===1 || s.policy===2 || s.policy===6 || s.policy===7?'min':'person-hours'
   return <>
     {previous && <p>Before the update at {start} min, the next assignment was {next?g.roads[next.road].name:'none'}.
       The new search keeps earlier departures and recomputes the remaining work.</p>}
     <h3>{first?'Next · '+g.roads[first.road].name:p.faults.length?'Check constraints':'No new assignments'}</h3>
     {first && <p>Crew {first.crew+1} can approach from {g.names[first.enter]}. At minute {first.end}, the repairs finishing together restore access for {fmt(frameAt(p,first.end-1).isolated-frameAt(p,first.end).isolated)} people.</p>}
-    <p>{study.policy} · {study.method} · {fmt(study.count)} priorities in {fmt(study.runtime)} ms.
+    <p>{study.policy} · {fmt(study.score)} {unit} · {searched.includes(s.policy)?study.method:'Priority rule'} · {fmt(study.count)} priorities compared in {fmt(study.runtime)} ms.
       {' '}{exact?(p.faults.length?'No feasible priority order.':'Best within this dispatch rule. Gap 0.'):
       'No optimality claim. Gap unknown.'} {study.timedOut && 'Time limit reached.'}</p>
     {study.first.filter(q=>q.jobs.find(j=>j.depart>=start)?.road!==first?.road).slice(0,3).map((q,i)=>{

@@ -3,7 +3,7 @@ import {useEffect,useMemo,useState} from 'react'
 import type {Network,Config} from '../engine'
 import {graph,policies,regions,services,setup,type Setup} from './model'
 import {advance,csv,geojson,fresh,loadFile,replay,report,type Session} from './session'
-import {frameAt,type Plan} from './dispatch'
+import {frameAt,routes,type Plan} from './dispatch'
 import {solve,type Study} from './solve'
 import Search from './search.worker?worker&inline'
 import {Choose,Comparison,Editor,fmt,Risk,Schedule,Tick,changes} from './Panels'
@@ -111,6 +111,12 @@ export function Operations({region,n,cfg}:{region:string;n:Network;cfg:Config}) 
   const mapProps={g,s,t,road,select,node,focus,context,crews}
   const locked=t>start
   const log=changes(session)
+  const alternatives=f?s.sites.flatMap((v,i)=>{
+    if(v!==s.service) return []
+    const mask=s.roads.reduce((m,r,k)=>r.medicalBan?m|(1<<k):m,f.mask)
+    const mins=routes(g,mask,[i]).minutes[node]
+    return [g.names[i]+' · '+(mins<0?'unreachable':mins+' min')]
+  }):[]
   return <div className={'ops'+(full?' ops-wide':'')}>
     <div className="ops-top">
       <Choose label="New exercise" value={regions.indexOf(s.region)} items={regions}
@@ -179,6 +185,10 @@ export function Operations({region,n,cfg}:{region:string;n:Network;cfg:Config}) 
           <fieldset disabled={locked}>
             <Editor {...{g,s,patch,road,select,node,focus,crew,assign,page,start,p}}/>
           </fieldset>
+          {study && page==='Plan' && <details>
+            <summary>{services[s.service]} options from {g.names[node]}</summary>
+            {alternatives.length?alternatives.map(v=><p key={v}>{v}</p>):<p>No facility of this type. Add one in Policy.</p>}
+          </details>}
           {study && page==='Plan' && <Schedule {...{study,g,s,start,select,previous}}/>}
           {study && page==='Compare' && <Comparison {...{study,s,g,other,setOther}}/>}
           {study && page==='Risk' && <Risk study={study}/>}

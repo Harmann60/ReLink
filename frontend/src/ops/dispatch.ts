@@ -93,9 +93,13 @@ export function engine(g:Graph,s:Setup,past?:Checkpoint) {
     let mask=blocked, now=past?.at??0, extra=past?.extra??0
     const jobs=past?.jobs.slice()??[], frames=past?.frames.slice()??[]
     const waits=past?.waits.slice()??s.people.map(()=>0)
+    const nextShift=(u:Unit,minute:number)=>{
+      const off=minute%(u.shift+u.rest)
+      return off>=u.shift?minute+u.shift+u.rest-off:minute
+    }
     const units=s.crews.map((c,k)=>{
       const used=jobs.filter(j=>j.crew===k)
-      return {place:used.at(-1)?.exit??c.home,free:Math.max(now,used.at(-1)?.end??0)+c.delay+delay[k],
+      return {place:used.at(-1)?.exit??c.home,free:nextShift(c,Math.max(now,used.at(-1)?.end??0)+c.delay+delay[k]),
         fuel:c.fuel-used.reduce((a,j)=>a+j.use,0)}
     })
     let cost=jobs.reduce((v,j)=>v+j.cost,0)
@@ -114,6 +118,7 @@ export function engine(g:Graph,s:Setup,past?:Checkpoint) {
         let best:Task|undefined
         for(const [crew,u] of units.entries()) {
           const c=s.crews[crew]
+          if(u.free<=now) u.free=nextShift(c,now)
           if(!c.enabled || u.free>now || (r.machine && r.machine!==c.machine)) continue
           const access=reach(mask,u.place)
           const work=Math.ceil(duration[i]*s.weather/100)
@@ -131,7 +136,7 @@ export function engine(g:Graph,s:Setup,past?:Checkpoint) {
         }
         if(best) {
           const u=units[best.crew]
-          u.free=best.end; u.place=best.exit; u.fuel-=best.use
+          u.free=nextShift(s.crews[best.crew],best.end); u.place=best.exit; u.fuel-=best.use
           active.push(best); jobs.push(best); cost+=best.cost; remaining.delete(i)
           unmet=-1
         }

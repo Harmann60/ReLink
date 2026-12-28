@@ -27,6 +27,17 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
     if(context && ['Kalpa','Pune'].includes(g.region)) addBackdrop(m,g.region==='Kalpa')
     else {
       m.attributionControl.addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>')
+      if(context && g.scenery) {
+        const palette:Record<string,string>={water:'#a8d5e8',orchard:'#dbe9cc',wood:'#c6dfcd',
+          farmland:'#e9ebd3',building:'#c4c9ce'}
+        for(const k of ['wood','farmland','orchard','water','stream','river','canal','building']) {
+          for(const shape of g.scenery[k]??[]) {
+            const xy=shape as L.LatLngTuple[]
+            if(palette[k]) L.polygon(xy,{interactive:false,stroke:false,fillColor:palette[k],fillOpacity:1}).addTo(m)
+            else L.polyline(xy,{interactive:false,color:'#87bdd5',weight:k==='river'?6:2}).addTo(m)
+          }
+        }
+      }
       if(context) L.polyline(g.context as L.LatLngTuple[][],{interactive:false,weight:2,color:'#b2bec2'}).addTo(m)
     }
     L.control.scale({imperial:false}).addTo(m)

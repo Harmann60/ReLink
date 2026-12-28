@@ -27,6 +27,33 @@ def tags(elem):
     return {t.get("k"): t.get("v") for t in elem.findall("tag")}
 
 
+def scenery(xml, bounds):
+    """Context only. No inferred intersections or road access from land cover."""
+    west, south, east, north = map(float, bounds.split(","))
+    nodes = {e.get("id"): [float(e.get("lat")), float(e.get("lon"))] for e in xml.findall("node")}
+    features = {}
+    for way in xml.findall("way"):
+        t = tags(way)
+        key = "building" if "building" in t else t.get("natural") or t.get("landuse") or t.get("waterway")
+        if key not in ("building", "water", "orchard", "wood", "farmland", "stream", "river", "canal"):
+            continue
+        path = [nodes[nd.get("ref")] for nd in way.findall("nd")]
+        if key not in ("stream", "river", "canal") and path[0] != path[-1]:
+            continue
+        # Only draw continuous visible sections of long waterways.
+        segments = [[]]
+        for y, x in path:
+            if key in ("stream", "river", "canal") and not (west <= x <= east and south <= y <= north):
+                if segments[-1]:
+                    segments.append([])
+            else:
+                segments[-1].append([round(y, 6), round(x, 6)])
+        for segment in segments:
+            if 1 < len(segment) < 500:
+                features.setdefault(key, []).append(segment)
+    return features
+
+
 def collect(xml, name, place, bounds):
     west, south, east, north = map(float, bounds.split(","))
     points, edges = {}, nx.Graph()
@@ -80,7 +107,7 @@ def collect(xml, name, place, bounds):
                               line=[points[u] for u in path]))
     if len(roads) > 18 or len(seen) != 2 * chosen.number_of_edges():
         raise ValueError("Review the reduction before publishing")
-    return dict(name=name, place=place, nodes=stops, roads=roads, sources=sources,
+    return dict(name=name, place=place, scenery=scenery(xml, bounds), nodes=stops, roads=roads, sources=sources,
                 context=[[points[a], points[b]] for a, b in graph.edges if (a, b) not in seen],
                 url=f"https://api.openstreetmap.org/api/0.6/map?bbox={bounds}")
 

@@ -17,7 +17,7 @@ export interface Link {
   a: number; b: number; name: string; line: Line; length: number; minutes: number; tags: string
 }
 export interface Graph {
-  region: string; roads: Link[]; names: string[]; context: Line[]; source: string; date: string
+  region: string; roads: Link[]; names: string[]; context: Line[]; scenery?: Partial<Record<string,Line[]>>; source: string; date: string
 }
 export function lengthKm(line: Line) {
   return line.slice(1).reduce((total, [y, x], i) => {
@@ -42,7 +42,7 @@ export function graph(region: string): Graph {
   if (!area) throw Error('Choose a supported region.')
   const attributes = area.sources as unknown as Record<string, Record<string,string>>
   return { region, names: area.nodes.map((_,i) => i ? 'Point '+i : 'Base'), source: area.url,
-    date:'2026-12-28', context: area.context,
+    date:'2026-12-28', context: area.context, scenery:area.scenery,
     roads: area.roads.map(({a,b,line,ways}, i) => {
       const length = lengthKm(line)
       const tags = ways.map(id => [id, ...Object.entries(attributes[id]).map(([k,v])=>k+'='+v)].join(' ')).join(' · ')
