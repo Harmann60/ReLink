@@ -37,7 +37,7 @@ rounded:
 
 ## Overview
 
-Start with a decision about which road to repair. Open on a full-bleed winter view of Kinnaur. Keep the sunlit peak clear above the title. Use real, credited photographs of Kinnaur Kailash, the cliff road and Pune’s riverfront. Keep the landslide and Pune flood scenes alongside the winter drill. In the simulator, give the map and the repair queue priority.
+Start with a decision about which road to repair. Open on a full-bleed photograph of Kalpa. Keep a text-only ReLink wordmark. Let readers move to Nako and Chitkul through a manual strip of photographs. Keep the sunlit peak clear above the title. Use real, credited photographs of Kinnaur Kailash, the cliff road and Pune’s riverfront. Keep the landslide and Pune flood scenes alongside the winter drill. In the simulator, give the map and the repair queue priority.
 
 ## Colors
 

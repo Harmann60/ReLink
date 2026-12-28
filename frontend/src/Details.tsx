@@ -1,3 +1,4 @@
+import { villages } from './Masthead'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { X, Check, Minus, Plus } from 'lucide-react'
 import { closed, initial, type Config, type Network, type Plan } from './engine'
@@ -190,6 +191,9 @@ export function Method() {
       <p>The photographs show each region. The emergencies and falling snow are simulated.
         Images were resized and converted to WebP. Their original licences apply.</p>
       <ul className="sources">
+        {villages.map(v=><li key={v.name}><a href={'https://commons.wikimedia.org/wiki/File:'+v.file}
+          target="_blank" rel="noreferrer">{v.title}</a> · {v.author} · <a href={'https://creativecommons.org/licenses/'+v.path+'/'}
+          target="_blank" rel="noreferrer">{v.license}</a> · resized WebP, responsive crop</li>)}
         <li><a href="https://commons.wikimedia.org/wiki/File:Kinnaur_Kailash.jpg" target="_blank" rel="noreferrer">Kinnaur Kailash</a> · Motohiro Sunouchi (snotch) · Public domain</li>
         <li><a href="https://commons.wikimedia.org/wiki/File:Kinnaur_way.JPG" target="_blank" rel="noreferrer">Kinnaur way</a> · Anusharma · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a></li>
         <li><a href="https://commons.wikimedia.org/wiki/File:Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg" target="_blank" rel="noreferrer">Evening on confluence of Mula-Mutha river banks, Bund Garden, Pune</a> · RTmhasvai · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></li>

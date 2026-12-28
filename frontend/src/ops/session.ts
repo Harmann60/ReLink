@@ -81,6 +81,7 @@ export function replay({history,input}:Session) {
   const g=graph(input.region)
   let past:Checkpoint|undefined, previous:Plan|undefined
   for(const [index,change] of history.entries()) {
+    must(Object.keys(change).length===3,'Unexpected change record.')
     const {input:before,order,at}=change
     must(before.region===input.region,'Start a new scenario to switch areas.')
     validate(before)
@@ -119,9 +120,9 @@ export function report(session:Session,study:Study) {
     links:g.roads.map(({line,...r})=>r),model:'Fixed list dispatcher · local exercise',
     ...study,plans:study.plans.map((plan,i)=>({policy:policies[i],...plan}))}
 }
-const header='road,status,low,mode,high,inspection'
+const header='region,road,status,low,mode,high,inspection'
 const values=(s:Setup)=>s.roads.map(({state,low,mode,high,inspection},road)=>
-  ({road,status:states[state],low,mode,high,inspection}))
+  ({region:s.region,road,status:states[state],low,mode,high,inspection}))
 export function csv(s:Setup) {return [header,...values(s).map(v=>Object.values(v).join(','))].join('\n')}
 export function geojson(g:Graph,s:Setup) {
   const rows=values(s)
@@ -148,20 +149,22 @@ export function loadFile(raw:string,current:Session) {
       must(obj.version==='relink-ops/1' && typeof obj.saved==='string' && isFinite(Date.parse(obj.saved)),
         'Use a version 1 ReLink exercise.')
       session=obj.session
+      must(session && Object.keys(session).length===2,'Use a complete exercise.')
     }
   } else {
     const [keys,...lines]=raw.trim().split(/\r?\n/)
     must(keys===header,'Use the road CSV template for this region.')
     rows=lines.map(line=>{
-      const [road,status,low,mode,high,inspection,...rest]=line.split(',')
+      const [region,road,status,low,mode,high,inspection,...rest]=line.split(',')
       must(!rest.length && [road,low,mode,high,inspection].every(v=>/^\d+$/.test(v)),'Check the road CSV columns.')
-      return {road:+road,status,low:+low,mode:+mode,high:+high,inspection:+inspection}
+      return {region,road:+road,status,low:+low,mode:+mode,high:+high,inspection:+inspection}
     })
   }
   if(rows) {
     must(rows.length>0 && rows.length<=input.roads.length,'Check road count.')
     const roads=input.roads.slice(),seen=new Set()
-    for(const {road,status,low,mode,high,inspection} of rows) {
+    for(const {region,road,status,low,mode,high,inspection} of rows) {
+      must(region===input.region,'Road belongs to a different region.')
       integer(road,0,roads.length-1,'Road ID')
       must(!seen.has(road),'Duplicate road ID.')
       seen.add(road)
