@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/notice.mjs",
+    "build": "tsc --noEmit && vite build && vite build --mode guide && node scripts/notice.mjs",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {

@@ -121,6 +121,11 @@ export function Editor({
 export function Method() {
   return (
     <div className="dlg-content prose">
+      <p><a className="illustrated-guide" href={location.protocol === 'file:'
+        ? 'https://relink-red.vercel.app/guide.html' : './guide.html'}
+        target="_blank" rel="noreferrer">
+        Open the illustrated guide{location.protocol === 'file:' ? ' online' : ''} ↗
+      </a></p>
       <p>
         ReLink compares schedules for restoring access to one hospital. Pune Central shows ten
         routes from OpenStreetMap via OSRM. Kinnaur shows seven corridors from OpenStreetMap in

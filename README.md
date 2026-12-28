@@ -1,33 +1,47 @@
-<div align="center">
+[![ReLink · A guide to the road recovery simulator. Kinnaur Kailash in Himachal Pradesh, India.](docs/images/relink.jpg)](https://relink-red.vercel.app/guide.html)
 
-# ReLink
+[**Open ReLink**](https://relink-red.vercel.app/) · [Illustrated guide](https://relink-red.vercel.app/guide.html) · [Download the offline simulator](https://raw.githubusercontent.com/Harmann60/ReLink/main/ReLink.html) · [Photo credits](#map-data-and-limitations)
 
-**Which road should a repair crew reopen first to restore hospital access?**
+# Which road should reopen first?
 
-[**Launch the simulator**](https://relink-red.vercel.app/) · [Download offline demo](https://raw.githubusercontent.com/Harmann60/ReLink/main/ReLink.html) · [Run locally](#run-locally) · [Optimization model](docs/OPTIMIZATION-CONTRACT.md)
+Snow has blocked four roads near Kalpa. One crew is available. A two-hour job looks tempting, but the next road on the route to the hospital is also blocked. A three-hour job on the other side of the valley could reconnect 3,400 people.
 
-</div>
-
-ReLink is an interactive road recovery simulator. Close roads, assign up to three crews and compare repair schedules on a map. Watch which communities regain a hospital route, how long others wait and where residents still face a detour.
-
-Two schedules can finish at the same time and have very different consequences. In the **Kinnaur landslide drill**, the ReLink and shortest-first schedules finish in 13 hours. ReLink reduces the total time residents spend cut off from the hospital by **16,040 person-hours** compared with repairing the quickest roads first.
+**ReLink** lets you make that choice. Set road closures, assign up to three crews and compare repair orders. The map shows who can reach a hospital after each repair, who faces a detour and who is still waiting.
 
 > [!IMPORTANT]
-> ReLink is a classroom research prototype. The Pune and Kinnaur maps use real road geometry. The closures, populations, hospital access points, travel times and repair durations are simulated. Do not use these results for emergency dispatch.
+> ReLink is a classroom research prototype. The mapped drills use real road geometry. The disruptions, hospital access points, population weights and durations are simulated. Do not use these results for emergency dispatch.
 
-## Test a repair plan on directed streets
+## First run
 
-Select **Kinnaur snowfall → Start simulation → Street test**. At hour 5, switch between **Drill order** and **Street order**. The original sequence leaves 3,370 simulated residents without a hospital route. The revised sequence reconnects all seven origins by that hour, but leaves more people on detours. Both finish in 12 hours.
+1. Open [the simulator](https://relink-red.vercel.app/) or save [ReLink.html](ReLink.html) with **Download raw file** and open it in your browser. The offline simulator needs no server or API key.
+2. Choose **Snowfall → Start simulation**. Leave **ReLink** and **1 crew** selected. Choose **Reckong Peo** in **Trace route**.
+3. Press **Next repair**. At hour 3 the isolated count falls from **6,770 to 3,370**. Peo town road has reopened and the selected community now has a nine-minute route.
+4. Open **Comparison → Largest gap · 3h**. Both schedules finish after 12 hours, but Shortest first still leaves all 6,770 people cut off at hour 3. Check the community timeline to see who waits longest.
+5. Use **Export CSV** before resetting. For a printable plan, open **Live drill → Print / PDF**.
 
-In **Kinnaur landslides**, open **What if the location is wrong?** to see a recommendation reverse. ReLink tests the same schedules with the blockages moved, then finds the order with the lowest worst-case isolation across three positions. The [street study](docs/M8-REPORT.md) explains all 27 matched scenarios, 54 shifted comparisons and the limits of this simulation.
+![Kinnaur snow drill at hour zero, with four blocked roads, the hospital and the recommended repair queue.](frontend/guide/simulator.jpg)
 
-## Respond to a closure during playback
+Read the [illustrated guide](https://relink-red.vercel.app/guide.html) alongside the simulator, or find it under **How it works**. Its **Print / PDF** button prints the guide. On phones the top menu holds the comparison and experiments, and the repair queue appears below the map.
 
-In Kinnaur snowfall, open **Live drill** and move the clock to hour 2. Close **Hospital link** while the first crew is clearing Peo town road. ReLink keeps the active crew on task and puts Hospital link next. Under **Access**, enable a second simulated hospital at Peo junction. Chini approach now takes priority.
+## Find your next step
 
-Compare a full manual order, rotate the Kinnaur terrain, generate a local network within either mapped region or change the available fuel and equipment. **Reports** holds unverified local submissions. **Print / PDF** exports the current map, costs and repair schedule through the browser.
+| If you want to… | Start here |
+| --- | --- |
+| Demonstrate ReLink to a class | [Choose a road](#try-the-first-road-challenge) · [Close another road](#respond-to-a-closure-during-playback) · [Reveal a bypass](#test-a-repair-plan-on-directed-streets) |
+| Understand the scores | [Worked results](#compare-the-results) · [Decision rule](#how-the-optimizer-works) · [Formal model](docs/OPTIMIZATION-CONTRACT.md) |
+| Check the evidence | [Study index](docs/README.md) · [Data and limits](#map-data-and-limitations) · [Reproduce results](#reproduce-the-experiments) |
+| Work on the code | [Local setup](#run-locally) · [API](#api) · [Source files](#code-guide) · [Checks](#testing-and-rebuilding) |
+| Resolve an issue | [Exports and troubleshooting](https://relink-red.vercel.app/guide.html#help) · [Project team](#team-and-license) |
 
-Open **Pune floods → Live drill → History** to explore three stages of the July 2024 floods. Observations come from dated reports. The road choices, durations and response are hypothetical. The [live drill guide](docs/M7-REPORT.md) covers the evidence, model limits and a two-minute demonstration.
+## Pick a scenario
+
+| Opening choice | Use it to explore | Underlying network |
+| --- | --- | --- |
+| Snowfall | One snowplough, four closures and a choice between equally long jobs | Kinnaur, `kalpa` with winter overrides |
+| Landslides | Crew access, equipment limits and shift changes | Kinnaur, `kalpa` |
+| Floods | Detours, one-way streets and staged flood reports | Pune Central, `pune` |
+
+The **Change scenario** menu also offers **Valley**, **Pune** and **Two roads**. These are fictional exercises. Choose **Pune Central** for the mapped city. The five network IDs and the winter preset give six starting scenarios.
 
 ## Try the first road challenge
 
@@ -41,17 +55,28 @@ Read the [experiment and demo guide](docs/M6-REPORT.md) or reproduce the compari
 
 ## Clear the snow in Kinnaur
 
-**Kinnaur · Snowfall** opens by default. Start the simulation with one snowplough and four blocked roads. Open **Comparison → Largest gap · 3h**. Clearing Peo town road first reconnects 3,400 simulated residents by hour three. Clearing the shortest road first leaves all 6,770 waiting at that point. Select either count to replay that hour on the map.
+In **Edit scenario**, change the blocked roads and clearing times. Click **Apply changes** to restart the clock. Use **Reset scenario** to recover the default settings. The snowfall animation can be paused and respects reduced motion.
 
-The [snow drill](frontend/src/winter.ts) uses the same seven corridors around Kalpa and Reckong Peo as the landslide drill. Its closure locations and clearing times are classroom assumptions. **Edit scenario** lets you change them. The simulator sends the selected closures and times to the optimizer on the `kalpa` network and can also solve the drill offline. It has no live weather or road status feed.
+The [snow preset](frontend/src/winter.ts) changes the initial conditions on the seven Kinnaur corridors. It sends the updated closure list and durations to the optimizer. [Work through the score by hand](https://relink-red.vercel.app/guide.html#scores) to see how 12 hours of work add up to 43,780 person-hours of isolation.
 
-Select **Pause snowfall** to freeze the flakes. The animation stays off when your device requests reduced motion.
+## Respond to a closure during playback
 
-## Check a hospital route
+In Kinnaur snowfall, open **Live drill** and move the clock to hour 2. Close **Hospital link** while the first crew is clearing Peo town road. ReLink keeps the active crew on task and puts Hospital link next. Under **Access**, enable a second simulated hospital at Peo junction. Chini approach now takes priority.
 
-In either Kinnaur drill, choose **Start simulation → Route audit**. At **Peo junction**, blocking the midpoint turns a 409 m trip into a 4.71 km bypass. Move the closure to **75%** and the search finds no route inside the mapped area. Switch to Pune to compare one-way streets and return trips.
+Compare a full manual order, rotate the Kinnaur terrain, generate a local network within either mapped region or change the available fuel and equipment. **Reports** holds unverified local submissions. **Print / PDF** exports the current map, costs and repair schedule through the browser.
 
-The [geographic audit](docs/M5-REPORT.md) checks 14 road origins and 42 closures against dated OpenStreetMap extracts. **Evidence** compares travel estimates with OSRM and drill weights with WorldPop 2020. **Audit CSV** saves the checks and the current estimated repair hours. The routes stop on roads near the hospitals. Vehicle entrances still need on-site verification. The audit runs separately from the repair optimizer.
+Open **Pune floods → Live drill → History** to explore three stages of the July 2024 floods. Observations come from dated reports. The road choices, durations and response are hypothetical. The [live drill guide](docs/M7-REPORT.md) covers the evidence, model limits and a two-minute demonstration.
+
+## Try the Pune flood drill
+
+[![A longer way through Pune. Riverbanks at Bund Garden, Pune.](docs/images/river.jpg)](https://relink-red.vercel.app/guide.html#pune)
+
+1. Choose **Floods** on the opening screen, press **Start simulation** and select **Trace route → Shivajinagar**. Five closures leave 6,300 simulated residents without a hospital route.
+2. Select **Access returns · 2h**. Reopening the Deccan link reconnects 5,100 residents. Shivajinagar now has a 24-minute hospital route.
+3. Press **Play** or jump to hour 14. The same journey now takes six minutes. The numbered trucks show work progress. Each road stays closed until its repair finishes.
+4. Open **Build my plan**, reorder the repairs and select **Use my plan**. Open **Comparison** to see how your schedule performs under the same conditions. **Export CSV** saves the schedules and access timelines.
+
+Switch between the full-screen street map and the network diagram to see how roads connect. Select a time block in **Hospital access by community** to inspect who is still waiting. Export your results before resetting or changing scenarios.
 
 ## Compare recovery hour by hour
 
@@ -59,16 +84,9 @@ Select **Kinnaur · Landslides**, open **Comparison** and choose **Largest gap �
 
 The [Bklit UI](https://github.com/bklit/bklit-ui) step chart changes only when repairs finish. Move the pointer to inspect each hour, click or tap to pin it, or use the keyboard slider. **Largest gap** pins the earliest hour with the widest spread across the displayed plans, including any manual plan. It disappears when all curves agree. Replaying beyond a plan’s finish opens its final state. The solver and CSV use the original event timeline.
 
-## Try the Pune flood drill
+## Field planning in Kinnaur
 
-1. Choose **Pune** on the opening screen, press **Start simulation** and select **Trace route → Shivajinagar**. Five closures leave 6,300 simulated residents without a hospital route.
-2. Select **Access returns · 2h**. Reopening the Deccan link reconnects 5,100 residents. Shivajinagar now has a 24-minute hospital route.
-3. Press **Play** or jump to hour 14. The same journey now takes six minutes. The numbered trucks show work progress. Each road stays closed until its repair finishes.
-4. Open **Build my plan**, reorder the repairs and select **Use my plan**. Open **Comparison** to see how your schedule performs under the same conditions. **Export CSV** saves the schedules and access timelines.
-
-Switch between the full-screen street map and the network diagram to see how roads connect. Select a time block in **Hospital access by community** to inspect who is still waiting. Export your results before resetting or changing scenarios.
-
-## Can the crew reach the road?
+[![Can the crew reach the road? A mountainside road in Kinnaur.](docs/images/road.jpg)](https://relink-red.vercel.app/guide.html#field)
 
 Select **Kinnaur · Landslides → Start simulation → Field planner**. Try two crews with two equipment sets and eight-hour shifts. The field plan finishes in seven hours. Switch to **Shortest first** and the final job has to wait until tomorrow. Both schedules use the same simulated travel and repair times.
 
@@ -81,6 +99,18 @@ Field settings are separate from the main simulation. They reset when you reset 
 Open **Experiments → Crew impact** to compare one, two and three crews with your current road closures and repair estimates. Try a different strategy or a priority order from **Build my plan**. Select a community’s wait time to jump to the first moment its hospital route reopens. **Study CSV** saves the inputs, repair orders and waits for every crew count.
 
 In the default Pune drill, the second crew restores access for Bund Garden Rd at hour 2 instead of hour 4. For 1,200 simulated residents, that saves **2,400 person-hours**. A third crew finishes the repairs three hours sooner, but everyone already has access by hour 2 with two crews. Try the same comparison in the Kinnaur landslide drill, where a third crew saves another **7,270 person-hours**.
+
+## Check a hospital route
+
+In either Kinnaur drill, choose **Start simulation → Route audit**. At **Peo junction**, blocking the midpoint turns a 409 m trip into a 4.71 km bypass. Move the closure to **75%** and the search finds no route inside the mapped area. Switch to Pune to compare one-way streets and return trips.
+
+The [geographic audit](docs/M5-REPORT.md) checks 14 road origins and 42 closures against dated OpenStreetMap extracts. **Evidence** compares travel estimates with OSRM and drill weights with WorldPop 2020. **Audit CSV** saves the checks and the current estimated repair hours. The routes stop on roads near the hospitals. Vehicle entrances still need on-site verification. The audit runs separately from the repair optimizer.
+
+## Test a repair plan on directed streets
+
+Select **Kinnaur snowfall → Start simulation → Street test**. At hour 5, switch between **Drill order** and **Street order**. The original sequence leaves 3,370 simulated residents without a hospital route. The revised sequence reconnects all seven origins by that hour, but leaves more people on detours. Both finish in 12 hours.
+
+In **Kinnaur landslides**, open **What if the location is wrong?** to see a recommendation reverse. ReLink tests the same schedules with the blockages moved, then finds the order with the lowest worst-case isolation across three positions. The [street study](docs/M8-REPORT.md) explains all 27 matched scenarios, 54 shifted comparisons and the limits of this simulation.
 
 ## Compare the results
 
@@ -109,6 +139,20 @@ With two crews, both repairs start at hour zero. Both orders now give 3,000 × 4
 
 </details>
 
+## How the optimizer works
+
+The main simulator models communities and one hospital as nodes in a graph. Each road is a two-way edge with a travel time in minutes and a repair duration in hours.
+
+1. **Calculate access.** NetworkX uses Dijkstra’s algorithm to compute the shortest hospital route for every supported combination of road closures. The browser loads these travel times for offline use.
+2. **Schedule repairs.** Each available crew takes the next road in the priority order. Repairs that finish together reopen in a single event. The simulator recalculates who has access after each event.
+3. **Rank schedules.** Compare total isolation first, then population-weighted detour exposure, then the time to finish all work. A later criterion only decides a tie. Shortest first wins an exact tie.
+
+The interactive map supports **14 roads, seven simultaneous closures and one to three crews**. With seven closures, the exact search considers up to 5,040 priority orders. **Shortest first** ranks roads by repair duration. **Largest first** ranks each road by how many people it would reconnect if repaired alone at the start.
+
+Live drill uses its own local multi-hospital solver and keeps the original simulator unchanged. The main simulator also solves locally. When FastAPI is available, it also requests an independent solution and checks the scores, crew assignments, job times and travel times at every event. **FastAPI verified** means those checks passed. **Local solver** means the browser is working offline or could not verify the server response.
+
+See the [optimization contract](docs/OPTIMIZATION-CONTRACT.md) for units, indexing and tie-breaking rules.
+
 ## Reproduce the experiments
 
 **Experiments → Benchmarks** compares three strategies on 14 networks with one, two and three crews. These 126 plans use fixed inputs so you can edit the current drill without changing the reference results. Choose a crew count and metric or export all plans with **Benchmark CSV**.
@@ -132,20 +176,6 @@ Open **Experiments → Solver lab**. Try the 10-closure network with two crews, 
 The exact search reproduced the exhaustive solver’s order and scores in all 42 reference cases. Lookahead matched all three scores in 40. In the Kinnaur landslide drill with three crews, the faster schedule added 1,100 person-hours of isolation. Select **Current drill → Use lookahead as my plan** to replay it on the map. This replaces any existing manual queue.
 
 The [Milestone 3 report](docs/M3-REPORT.md) includes the runtime measurements, both misses, resource limits and reproduction steps. The offline lab includes recorded results and playable synthetic networks with up to 34 roads and 16 closures. **Run on server** requests a fresh comparison when FastAPI is available.
-
-## How the optimizer works
-
-The main simulator models communities and one hospital as nodes in a graph. Each road is a two-way edge with a travel time in minutes and a repair duration in hours.
-
-1. **Calculate access.** NetworkX uses Dijkstra’s algorithm to compute the shortest hospital route for every supported combination of road closures. The browser loads these travel times for offline use.
-2. **Schedule repairs.** Each available crew takes the next road in the priority order. Repairs that finish together reopen in a single event. The simulator recalculates who has access after each event.
-3. **Rank schedules.** Compare total isolation first, then population-weighted detour exposure, then the time to finish all work. A later criterion only decides a tie. Shortest first wins an exact tie.
-
-The interactive map supports **14 roads, seven simultaneous closures and one to three crews**. With seven closures, the exact search considers up to 5,040 priority orders. **Shortest first** ranks roads by repair duration. **Largest first** ranks each road by how many people it would reconnect if repaired alone at the start.
-
-Live drill uses its own local multi-hospital solver and keeps the original simulator unchanged. The main simulator also solves locally. When FastAPI is available, it also requests an independent solution and checks the scores, crew assignments, job times and travel times at every event. **FastAPI verified** means those checks passed. **Local solver** means the browser is working offline or could not verify the server response.
-
-See the [optimization contract](docs/OPTIMIZATION-CONTRACT.md) for units, indexing and tie-breaking rules.
 
 ## Run locally
 
@@ -172,7 +202,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. The development server forwards requests under `/api` to FastAPI on port 8000.
+Open the URL printed by Vite. Append `/guide.html` to that address to preview the illustrated guide. The development server forwards requests under `/api` to FastAPI on port 8000.
 
 ## API
 
@@ -195,6 +225,16 @@ curl -X POST http://127.0.0.1:8000/api/optimize \
 
 Expect `order: [0, 1]`, `isolation: 15000` and `finish: 6`. To evaluate the reverse order, use `/api/evaluate` and replace `"closed":[0,1]` with `"order":[1,0]`. Road indices start at zero, so `R01` is index 0. An optional `hours` array must include one duration for every road, including open roads.
 
+To reproduce the first run, send the winter preset to the same endpoint.
+
+```bash
+curl http://127.0.0.1:8000/api/optimize \
+  -H 'Content-Type: application/json' \
+  -d '{"network":"kalpa","closed":[0,3,4,6],"hours":[3,1,2,4,2,2,3],"crews":1}'
+```
+
+Expect order `[6,0,3,4]`, isolation `43780` and finish `12`. The five saved networks are returned by `GET /api/networks`. The snow preset needs the explicit winter values above.
+
 For the larger experiment, post `{"network":"scale-16","crews":2}` to `/api/search`. The endpoint accepts the five drill IDs and `scale-8`, `scale-10`, `scale-12`, `scale-14` and `scale-16`. Omit `closed` and `hours` for the default inputs. An empty `closed` list requests zero closures. Check `exact.status` before using the scores. A state or time limit returns a null gap.
 
 To try field planning on the two-road example, run the following.
@@ -211,6 +251,7 @@ Supply one repair duration and one prerequisite per road. Use `-1` for no prereq
 
 | Component | Implementation |
 | --- | --- |
+| Documentation | [Illustrated guide](frontend/guide.html), [screen and print styles](frontend/guide/guide.css), [maintenance instructions](docs/README.md#maintain-the-guide) |
 | Interface | [React and TypeScript](frontend/src/main.tsx), [GSAP, ScrollTrigger and Lenis](frontend/src/Masthead.tsx) |
 | Plan comparison | [Bklit UI chart and map replay](frontend/src/Comparison.tsx), [hourly values](frontend/src/recoverySeries.ts), [tests](frontend/tests/comparison.test.ts) |
 | Maps and playback | [Leaflet street map](frontend/src/StreetMap.tsx), [network diagram](frontend/src/MapView.tsx), [repair vehicles](frontend/src/Vehicle.ts) |
@@ -242,16 +283,21 @@ python -m scripts.street_study --check
 python -m scripts.check_streets
 ```
 
-The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 73 frontend tests, 41 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 73 frontend tests, 44 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
-After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Rebuild the offline copy after frontend or data changes.
+To build the simulator and the self-contained guide without changing any scenario data, run the commands below. Open `frontend/dist/guide.html` directly or visit [the local guide](http://127.0.0.1:8000/guide.html) with FastAPI running. Without a local guide build, the Python service redirects that path to the hosted guide.
+
+```bash
+npm --prefix frontend run build
+cp frontend/dist/index.html ReLink.html
+```
+
+After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Repeat the build above after updating data.
 
 ```bash
 python -m backend.build_data
 python -m scripts.benchmark --publish
 python -m scripts.scaling --publish
-npm --prefix frontend run build
-cp frontend/dist/index.html ReLink.html
 ```
 
 ## Map data and limitations
@@ -264,7 +310,7 @@ The opening uses three photographs from Wikimedia Commons. They show the places 
 | Landslides | [Kinnaur way](https://commons.wikimedia.org/wiki/File:Kinnaur_way.JPG), Anusharma, 2010 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | Floods | [Evening on confluence of Mula-Mutha river banks, Bund Garden, Pune](https://commons.wikimedia.org/wiki/File:Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg), RTmhasvai, 2023 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
-The photographs were resized, converted to WebP and framed responsively. Each copy retains the licence shown above. The offline file includes the photographs and fonts. The route preview uses the drill geometry from OpenStreetMap via OSRM.
+The photographs were resized, converted to WebP and framed responsively. The README headers are JPEG captures of the guide with text over the photographs. Each copy retains the licence shown above. The offline file includes the photographs and fonts. The route preview uses the same road traces as the drill. Pune uses OSRM and Kinnaur uses an extracted OpenStreetMap graph.
 
 **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 
@@ -297,7 +343,7 @@ The first command lists edges. The second replays a repair sequence. A closure r
 
 ## Team and license
 
-**Harman Jassal · Jalaj Maheshwari · Shubham Chitarkar**<br>
+**Harman Jassal · Jalaj Maheshwari · Shubham Chitrakar**<br>
 Group 13 · Project-Based Learning II · Symbiosis Institute of Technology, Pune
 
 ReLink code is licensed under the [Apache License 2.0](LICENSE). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The offline bundle includes third-party notices.
