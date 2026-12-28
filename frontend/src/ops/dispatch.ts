@@ -2,6 +2,7 @@ import { type Graph, type Setup, type Unit } from './model'
 
 export interface Task {
   road:number; crew:number; depart:number; arrive:number; inspect:number; end:number
+  stops?:{start:number;end:number}[]
   from:number; enter:number; exit:number; path:number[]; use:number; cost:number; drive:number
 }
 export interface Frame { baseline:number[]; at:number; mask:number; offline:number[]; isolated:number; minutes:number[]; sites:number[] }
@@ -77,6 +78,23 @@ export function workingMinutes(c:Unit,start:number,at:number) {
   const cycle=c.shift+c.rest
   const elapsed=(x:number)=>Math.floor(x/cycle)*c.shift+Math.min(x%cycle,c.shift)
   return Math.max(0,elapsed(at)-elapsed(start))
+}
+
+export function progress(c:Unit,j:Task,start:number,at:number) {
+  const stopped=(j.stops??[]).reduce((sum,h)=>sum+
+    workingMinutes(c,Math.max(start,h.start),Math.min(at,h.end)),0)
+  return workingMinutes(c,start,at)-stopped
+}
+
+// A documented stop reserves the operator and machine. Rest overlapping a stop counts once.
+export function holdTask(past:Checkpoint,s:Setup,crew:number,minutes:number) {
+  const job=past.jobs.find(j=>j.crew===crew && inProgress(j,past.at))
+  if(!job) throw Error('Only a committed, active assignment can be paused.')
+  const c=s.crews[crew], start=Math.max(past.at,job.stops?.at(-1)?.end??0),end=start+minutes
+  const shift=(target:number)=>target<=start?target:advance(c,end,workingMinutes(c,start,target))
+  const revised={...job,arrive:shift(job.arrive),inspect:shift(job.inspect),end:shift(job.end),
+    stops:[...job.stops??[],{start,end}]}
+  return {...past,jobs:past.jobs.map(j=>j===job?revised:j)}
 }
 
 export function engine(g:Graph,s:Setup,past?:Checkpoint) {
@@ -168,12 +186,28 @@ export function engine(g:Graph,s:Setup,past?:Checkpoint) {
     const worst=Math.max(0,...waits.filter((_,i)=>s.people[i]>0))
     const last=frames.at(-1)!
     if(unmet>=0) faults.push('Locked first road cannot start. Check dependencies, safety or resources.')
+    function obstacle(i:number) {
+      const link=g.roads[i],r=s.roads[i]
+      const needs=s.crews.flatMap((c,k)=>{
+        const id=owner(s,k),asset=machines[id]
+        if(!c.enabled || (r.machine && r.machine!==s.crews[id].machine)) return []
+        const d=reach(mask,asset.place).minutes
+        const shortest=Math.min(...[d[link.a],d[link.b]].filter(v=>v>=0))
+        if(!isFinite(shortest)) return []
+        const required=Math.ceil(shortest*100/c.speed)+Math.ceil(duration[i]*s.weather/100)+r.inspection
+        return [{fuel:asset.fuel>=required,budget:!s.budget||cost+Math.ceil(required*c.rate/60)<=s.budget}]
+      })
+      if(!needs.length) return 'no open approach to either end from a compatible machine'
+      if(!needs.some(v=>v.fuel)) return 'insufficient fuel for travel, work and inspection'
+      if(!needs.some(v=>v.fuel && v.budget)) return 'remaining budget cannot cover a fuel-feasible assignment'
+      return unmet>=0?'waiting for the locked road':'check crew availability'
+    }
     if(mask) {
       for(const [i,r] of s.roads.entries()) if(mask&(1<<i)) {
         const reason=r.state===2?'unsafe':r.state===3?'unconfirmed':r.machineBan?'equipment prohibited':
           r.after>=0 && mask&(1<<r.after)?'prerequisite blocked':
           !s.crews.some((c,k)=>c.enabled && (!r.machine || r.machine===s.crews[owner(s,k)].machine))?'no compatible crew':
-          'check approach, fuel and budget'
+          obstacle(i)
         faults.push(g.roads[i].name+' — '+reason)
       }
     }

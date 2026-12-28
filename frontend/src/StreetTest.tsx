@@ -197,14 +197,14 @@ export function StreetTest({ n, cfg }: Props) {
         This test leaves the main drill unchanged.</p>
       <p>{date} · {number(graph.arcs)} directed links · {graph.turns} turn restrictions applied, {graph.skippedTurns.length} skipped.
         Trips assume {speed} km/h and stop {hospital.gap} m from the hospital marker. Entrance unverified. Simulation only.</p>
-      <details><summary>How to read the comparison</summary>
+      <section><h3>Reading the comparison</h3>
         <p>Position follows each corridor from its first endpoint. The nearest distinct mapped segment is used.
           The map starts at an hour when the street order restores access for the largest individual community
           ahead of the drill order. If none qualifies, it shows the biggest population-weighted trip improvement or hour zero.</p>
         <p>Isolation counts people without a route multiplied by hours cut off. Detour burden counts extra minutes
           to the approach for everyone with a route, multiplied by the hours each detour lasts.
           The table rounds this measure to one decimal place. It describes potential access. Trips are simulated. The CSV includes exact seconds, repair times and two simpler strategies.</p>
-      </details>
+      </section>
     </div>
   </div>
 }

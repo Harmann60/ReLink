@@ -2,7 +2,8 @@ import {useLayoutEffect, useRef, useState} from 'react'
 import L from 'leaflet'
 import {addBackdrop} from '../StreetMap'
 import {type Graph, type Line, type Setup, states, services, lengthKm} from './model'
-import {frameAt, inProgress, type Plan, routes, trace} from './dispatch'
+import {useHindi} from '../locale'
+import {owner, progress, frameAt, inProgress, type Plan, routes, trace} from './dispatch'
 
 function point(line:Line,part:number):L.LatLngTuple {
   let distance=lengthKm(line)*Math.max(0,Math.min(1,part))
@@ -19,7 +20,10 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
   context?:boolean;crews?:boolean
 }) {
   const target=useRef<HTMLDivElement>(null),map=useRef<L.Map|null>(null)
-  const [fit,reset]=useState(0)
+  const [fit,reset]=useState(0),[zoom,redraw]=useState(0)
+  const hi=useHindi()
+  const [measure,mark]=useState<L.LatLng[]|null>(null)
+  useLayoutEffect(()=>{mark(null)},[g])
   useLayoutEffect(()=>{
     const m=L.map(target.current!,{zoomSnap:0.2,maxZoom:19,minZoom:8,scrollWheelZoom:false,zoomAnimation:false})
     map.current=m
@@ -47,14 +51,29 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
     }
     const obs=new ResizeObserver(resize)
     obs.observe(target.current!)
+    m.on("moveend",()=>redraw(n=>n+1))
     resize()
     return ()=>{obs.disconnect();m.remove();map.current=null}
   },[g,context,fit])
   useLayoutEffect(()=>{
+    if(!measure) return
+    const m=map.current!,layer=L.layerGroup().addTo(m)
+    const take=(e:L.LeafletMouseEvent)=>mark(measure.length===2?[e.latlng]:[...measure,e.latlng])
+    m.on('click',take)
+    for(const point of measure) L.circleMarker(point,{radius:5,color:'#10203c',fillOpacity:1,interactive:false}).addTo(layer)
+    L.polyline(measure,{color:'#10203c',dashArray:'4 4',interactive:false}).addTo(layer)
+    return ()=>{m.off('click',take);layer.remove()}
+  },[measure,g,context,fit])
+  useLayoutEffect(()=>{
+    const link=g.roads.find(r=>r.a===node||r.b===node)
+    if(link) map.current!.panInside(link.line[link.a===node?0:link.line.length-1] as L.LatLngTuple,
+      {padding:[64,52],animate:false})
+  },[g,node])
+  useLayoutEffect(()=>{
     const m=map.current!,layer=L.layerGroup().addTo(m)
     const f=frameAt(p,t)
     const coords:L.LatLngTuple[]=[]
-    const ban=s.roads.reduce((v,r,i)=>r.medicalBan?v|(1<<i):v,f.mask)
+    const ban=s.roads.reduce((v,r,i)=>r.medicalBan?v|(1<<i):r.state===4?v&~(1<<i):v,f.mask)
     const via=routes(g,ban,s.sites.flatMap((v,i)=>v===s.service?[i]:[])).via
     const route=trace(g,via,node)
     g.roads.forEach((r,i)=>{
@@ -62,30 +81,50 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
       coords[r.a]=line[0];coords[r.b]=line.at(-1)!
       const active=p.jobs.find(j=>j.road===i && inProgress(j,t))
       const blocked=!!(f.mask&(1<<i)), restored=!blocked&&p.jobs.some(j=>j.road===i&&j.end<=t)
-      const status=active?4:blocked?s.roads[i].state:restored?5:0
+      const status=active?5:blocked?s.roads[i].state:restored?6:0
       const label=[...states,'Assigned','Repaired'][status]
-      const color=['#496174','#bc3626','#242334','#6c626b','#bd5f00','#007458'][status]
-      const dash=['','10 7','2 4','6 4 2 4','15 4',''][status]
+      const color=['#496174','#bc3626','#242334','#6c626b','#754814','#bd5f00','#007458'][status]
+      const dash=['','10 7','2 4','6 4 2 4','4 3','15 4',''][status]
       L.polyline(line,{weight:i===road?13:9,color:i===road?'#ffbf59':'white',opacity:1,interactive:false}).addTo(layer)
       L.polyline(line,{weight:5,color,dashArray:dash,opacity:1,interactive:false}).addTo(layer)
       if(route.includes(i)) L.polyline(line,{weight:3,color:'#3156ce',interactive:false}).addTo(layer)
-      L.polyline(line,{opacity:0,weight:18}).bindTooltip(r.name+' · '+label+' · '+r.length.toFixed(2)+' km')
+      L.polyline(line,{opacity:0,weight:18,interactive:!measure}).bindTooltip(r.name+' · '+label+' · '+r.length.toFixed(2)+' km')
         .on('click',()=>select(i)).addTo(layer)
     })
-    coords.forEach((xy,i)=>{
+    const reserved=coords.map(xy=>{
+      const center=m.latLngToContainerPoint(xy)
+      return L.bounds(center.subtract([12,12]),center.add([12,12]))
+    })
+    const rank=(i:number)=>i===node?0:s.sites[i]===s.service?1:2
+    coords.map((_,i)=>i).sort((a,b)=>rank(a)-rank(b)).forEach(i=>{
+      const xy=coords[i]
       const facility=s.sites[i]===s.service
       const symbol=facility?'✚':f.minutes[i]<0?'×':'•'
       const text=facility?services[s.service]:g.names[i]
-      const marker=L.marker(xy,{title:g.names[i],icon:L.divIcon({className:'ops-pin',
+      const marker=L.marker(xy,{interactive:!measure,title:g.names[i],icon:L.divIcon({className:'ops-pin',
         html:'<span style="background:'+(facility?'#1453aa':f.minutes[i]<0?'#9b2918':'#146553')+'">'+symbol+'</span>',
         iconSize:[22,22]})}).on('click',()=>focus(i)).addTo(layer)
-      if(i===node || facility || (m.getSize().x>520 && s.people[i])) marker.bindTooltip(
-        i===node?g.names[i]+' · '+(f.minutes[i]<0?'isolated':f.minutes[i]+' min'):text,
-        {permanent:true,direction:i%2?'top':'bottom',offset:[0,i%2?-8:8],className:'ops-label'} )
+      if(i!==node && !facility && !(s.people[i] && (m.getSize().x>520 || m.getZoom()>=13))) return
+      const label=i===node?g.names[i]+' · '+(f.minutes[i]<0?(hi?'संपर्क नहीं':'isolated'):f.minutes[i]+' min'):text
+      const center=m.latLngToContainerPoint(xy),width=label.length*3.7+8
+      const size=m.getSize()
+      for(const direction of ['top','bottom','right','left'] as const) {
+        const dx=direction==='right'?1:direction==='left'?-1:0
+        const dy=direction==='top'?-1:direction==='bottom'?1:0
+        const c=center.add([dx*(width+16),dy*31])
+        const box=L.bounds(c.subtract([width,13]),c.add([width,13]))
+        if(box.min!.x<1 || box.max!.x>size.x || box.min!.y<0 || box.max!.y>size.y-18 ||
+          reserved.some(other=>box.intersects(other))) continue
+        reserved.push(box)
+        marker.bindTooltip(label,{permanent:true,direction,offset:[dx*11,dy*11],className:'ops-label'})
+        return
+      }
+      marker.bindTooltip(label)
     })
     if(crews) s.crews.forEach((u,k)=>{
-      const j=p.jobs.filter(job=>job.crew===k && job.depart<=t).at(-1)
-      if(!j && !u.enabled) return
+      if(u.share) return
+      const j=p.jobs.filter(job=>owner(s,job.crew)===k && job.depart<=t).at(-1)
+      if(!j && !s.crews.some((c,id)=>c.enabled && owner(s,id)===k)) return
       let xy=coords[j?.exit??u.home]
       if(j && t<j.end) {
         let v=j.from
@@ -95,16 +134,22 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
           return forward?r.line:r.line.slice().reverse()
         })
         const job=g.roads[j.road]
-        xy=t<j.arrive && drive.length ? point(drive,(t-j.depart)/(j.arrive-j.depart)) :
-          point(j.enter===job.a?job.line:job.line.slice().reverse(),(t-j.arrive)/(j.inspect-j.arrive))
+        xy=t<j.arrive && drive.length ? point(drive,progress(s.crews[j.crew],j,j.depart,t)/Math.max(1,j.drive)) :
+          point(j.enter===job.a?job.line:job.line.slice().reverse(),
+            progress(s.crews[j.crew],j,j.arrive,t)/Math.max(1,j.use-j.drive-s.roads[j.road].inspection))
       }
-      L.marker(xy,{interactive:false,zIndexOffset:500,icon:L.divIcon({className:'ops-truck',html:'C'+(k+1),
+      L.marker(xy,{interactive:false,zIndexOffset:500,icon:L.divIcon({className:'ops-truck',html:'C'+((j?.crew??k)+1),
         iconSize:[28,21],iconAnchor:[14,27]})}).addTo(layer)
     })
     return ()=>{layer.remove()}
-  },[s,g,p,t,road,node,select,focus,fit,context,crews])
+  },[s,g,p,t,road,node,select,focus,fit,context,crews,measure,zoom,hi])
   return <div className="ops-plot">
     <div className="ops-map" ref={target} aria-label={g.region+' simulated access map'}/>
-    <button className="ops-fit" onClick={()=>reset(fit+1)}>Fit roads</button>
+    <button className="ops-fit" onClick={()=>reset(fit+1)}>{hi?'पूरा नक्शा':'Fit roads'}</button>
+    <button className="ops-fit ruler" aria-pressed={!!measure} onClick={()=>mark(measure?null:[])}>
+      {measure? (hi?'बंद करें':'End ruler'):(hi?'दूरी':'Measure')}</button>
+    {measure && <output className="measured">{measure.length===2?
+      (measure[0].distanceTo(measure[1])/1000).toFixed(2)+(hi?' किमी · सीधी दूरी':' km · straight line'):
+      hi?'नक्शे पर दो बिंदु चुनें':measure.length?'Choose the end point':'Choose two points'}</output>}
   </div>
 }

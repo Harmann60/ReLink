@@ -82,3 +82,75 @@ test('old exercises remain loadable with no extra hazard or shared machine',()=>
     (k,v)=>k==='share'||k==='secondary'?undefined:v)
   assert.deepEqual(loadFile(raw,fresh(s)).input,s)
 })
+
+import {fleetCsv,populationCsv} from '../src/ops/session'
+import {readIncident} from '../src/incident'
+import {readRoute,href} from '../src/navigation'
+
+test('CSV for inventory and people validates before changing state',()=>{
+  const s=setup('Kalpa'), session=fresh(s)
+  for(const fn of [fleetCsv,populationCsv]){
+    const raw=fn(s)
+    assert.deepEqual(loadFile(raw,session),session)
+    assert.throws(()=>loadFile(raw+'\n'+raw.split('\n')[1],session),/Duplicate/)
+    assert.throws(()=>loadFile(raw.replace('Kalpa','Nako'),session),/region/)
+  }
+  assert.throws(()=>loadFile(populationCsv(s).replace(/Kalpa,0,\d+,/,'Kalpa,0,,'),session),/population/)
+  const changed=structuredClone(s)
+  changed.people.fill(0)
+  const after=loadFile(populationCsv(changed),session)
+  assert.equal(solve(g,after.input).plan.isolation,0)
+  assert.ok(s.people.some(Boolean))
+  assert.throws(()=>loadFile(populationCsv(changed),advance(session,solve(g,s).plan,30)),/fixed/)
+  changed.crews[0].share=true
+  assert.throws(()=>loadFile(fleetCsv(changed),session),/Crew 1/)
+})
+test('historical records require dated, increasing reports and HTTPS sources',()=>{
+  const v={time:'2023-09-08T07:40:00Z',link:'https://example.org/test',source:'Fixture',fact:'Observation'}
+  const read=(steps:unknown[])=>readIncident(JSON.stringify({title:'Test',hazard:'Test',steps}))
+  assert.equal(read([v]).steps.length,1)
+  assert.throws(()=>read([v,v]))
+  assert.throws(()=>read([{...v,time:'2026-02-30T12:30:00Z'}]))
+  assert.throws(()=>read([{...v,link:'javascript:alert(1)'}]))
+  assert.throws(()=>read([{...v,source:''}]))
+})
+test('bookmarked simulator inputs survive reload and invalid combinations reset together',()=>{
+  const cfg={...initial(n),crews:2,mask:0}
+  const route=readRoute(href('Operations',n,cfg,'Nako'),[n])
+  assert.equal(route.view,'Operations')
+  assert.equal(route.place,'Nako')
+  assert.deepEqual(route.cfg,cfg)
+  assert.deepEqual(readRoute('#/operations?scene=snow&crews=5&hours=0&closures=42',[n]).cfg,initial(n))
+  assert.equal(readRoute('#/oops',[n]).view,'Home')
+})
+test('risk sensitivity compares the same model, repeated runs agree',()=>{
+  const s=setup('Kalpa')
+  const a=solve(g,s)
+  assert.equal(a.sensitivity[1].isolation,a.plan.isolation)
+  assert.equal(a.sensitivity[1].first,a.plan.jobs[0].road)
+  assert.deepEqual(a.sensitivity,solve(g,s).sensitivity)
+})
+
+import {progress} from '../src/ops/dispatch'
+test('breakdown freezes active work, preserves fuel, position and charges through replay',()=>{
+  const s=setup('Kalpa'),p=solve(g,s).plan
+  const session=advance(fresh(s),p,1,{crew:0,minutes:120})
+  const changed=solve(g,session.input,replay(session).past).plan
+  const job=changed.jobs[0]
+  assert.equal(job.arrive,p.jobs[0].arrive+120)
+  assert.equal(job.use,p.jobs[0].use)
+  assert.equal(job.end,p.jobs[0].end+120)
+  assert.equal(progress(s.crews[0],job,0,85),1)
+  assert.equal(progress(s.crews[0],job,0,job.end),job.use)
+  assert.equal(job.from,p.jobs[0].from)
+  assert.throws(()=>replay(advance(fresh(s),p,1,{crew:1,minutes:120})),/active/)
+  assert.throws(()=>replay(advance(fresh(s),p,1,{crew:0,minutes:-1})))
+})
+test('an incident during rest counts only the part beyond the shift break',()=>{
+  const s=setup('Kalpa'),p=solve(g,s).plan
+  const session=advance(fresh(s),p,500,{crew:0,minutes:120})
+  const revised=solve(g,session.input,replay(session).past).plan
+  assert.equal(revised.jobs[2].end,p.jobs[2].end+20)
+  assert.equal(progress(s.crews[0],revised.jobs[2],revised.jobs[2].depart,610),
+    workingMinutes(s.crews[0],p.jobs[2].depart,480))
+})

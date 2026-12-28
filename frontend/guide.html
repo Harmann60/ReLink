@@ -64,7 +64,7 @@
       </ul>
       <h3>Choose the right map</h3>
       <p>Choose Kalpa for snow, Nako or Chitkul for local planning, or switch to landslides or Pune floods. <strong>Change scenario</strong> also offers three fictional networks for teaching. The one called <strong>Pune</strong> is fictional. Use <strong>Pune Central</strong> for the mapped city.</p>
-      <p><strong>On a phone</strong>, use the menu beside Export CSV. Open Operations to include crew travel, shift limits and emergency priorities. The full map remains available through Go to map.</p>
+      <p><strong>On a phone</strong>, open the top-right menu. Find Export CSV on the Simulator page. Open Operations to include crew travel, shift limits and emergency priorities. In Operations, press Setup to edit roads or crews. Press Full map to hide the panels.</p>
       <p class="source">A PBL II project by Harman Jassal, Jalaj Maheshwari and Shubham Chitrakar<br>Group 13 · Symbiosis Institute of Technology, Pune</p>
     </section>
 
@@ -78,6 +78,10 @@
       </ol>
       <figure><img src="./guide/simulator.jpg" alt="Snow drill at hour zero. The four-road queue starts with Peo town road, followed by Chini approach, Kalpa bends and Chungling road.">
       <figcaption>The starting map. Dashed red roads are blocked. The truck shows progress. A road opens only when its job finishes.</figcaption></figure>
+      <h3>Why does Operations take longer?</h3>
+      <p>Open <strong>Methodology</strong> to hold the snow repair order fixed. The 12 hours of clearance stay the same. Driving adds 20 minutes, inspections add 40 minutes, and rest adds two hours. Each delay counts against the people still waiting at that time.</p>
+      <p>In <strong>Operations → Compare</strong>, Chungling waits 15 hours under Least isolation and 5 hours 20 minutes under Emergency first. Compare the waits for Kalpa and Reckong Peo before choosing a policy. Use <strong>Files → Print / PDF</strong> for the schedule.</p>
+      <p>In <strong>Research lab → Himachal history</strong>, read one report at a time. Record what access the evidence supports before revealing the next report. These records are incomplete.</p>
       <h3>Follow one village</h3>
       <p>Drag the clock to hour 6 and select Chini. Then find Chungling in <strong>Hospital access by community</strong>. It waits until hour 12. Select any interval to return to that moment on the map.</p>
       <p>To change the starting conditions, choose <strong>Edit scenario</strong>, select blocked roads, adjust the hours and press <strong>Apply changes</strong>.</p>
@@ -99,7 +103,7 @@
         <tfoot><tr><th colspan="3">Total isolation</th><td>43,780</td></tr></tfoot>
       </table>
       <h3>Read the comparison chart</h3>
-      <p>Open <strong>Comparison</strong> in the top navigation, or in the menu on a phone. Choose <strong>People isolated</strong> and <strong>Largest gap · 3h</strong>. Each drop represents a repair that restored access. Select a strategy’s count to replay that hour.</p>
+      <p>Open <strong>Compare</strong> in the top navigation, or in the menu on a phone. Choose <strong>People isolated</strong> and <strong>Largest gap · 3h</strong>. Each drop represents a repair that restored access. Select a strategy’s count to replay that hour.</p>
       <figure><img src="./guide/compare.jpg" alt="At hour three the orange ReLink curve falls to 3,370, while the dashed shortest-first curve remains at 6,770. The curves reach zero at hour twelve.">
       <figcaption>Orange shows ReLink, green dashes show Shortest first and blue dots show Largest first. The area under each line is total isolation. Two plans can finish together and have different scores.</figcaption></figure>
       <p><strong>Shortest first</strong> totals 59,450 person-hours. ReLink reduces that by 15,670 in this simulation. Check individual wait times before calling a schedule fair. The total gives more weight to a larger community.</p>
@@ -114,7 +118,7 @@
       <h3>When does the answer change?</h3>
       <p>Under <strong>Change estimate</strong>, vary Peo town road from 9 to 10 hours. The best first road switches to Chini approach. The recommendation depends on a repair estimate that a real team would have to verify.</p>
       <h3>Choose the entire order</h3>
-      <p>Close the challenge. Open <strong>Build my plan</strong>, move jobs with the arrows and select <strong>Use my plan</strong>. Compare it against ReLink with the same crew count. The challenge leaves the main settings alone. A manual plan changes the main queue.</p>
+      <p>Return to Simulator. Open <strong>Build my plan</strong>, move jobs with the arrows and select <strong>Use my plan</strong>. Compare it against ReLink with the same crew count. The challenge leaves the main settings alone. A manual plan changes the main queue.</p>
     </section>
 
     <section id="pune">
@@ -286,7 +290,7 @@ npm --prefix frontend run dev</code></pre>
       <h2>Evidence and credits</h2>
       <p class="intro">A good test can overturn the first recommendation. Use the same inputs on both sides and state which model produced the numbers.</p>
       <h3>What the experiments show</h3>
-      <p>In <strong>Experiments → Crew impact</strong>, the second Pune crew restores access to Bund Garden Rd two hours earlier. A third finishes the work earlier again without restoring anyone’s access sooner.</p>
+      <p>In <strong>Research lab → Crew impact</strong>, the second Pune crew restores access to Bund Garden Rd two hours earlier. A third finishes the work earlier again without restoring anyone’s access sooner.</p>
       <p><strong>Benchmarks</strong> compares 14 networks at three crew counts. ReLink reduced isolation relative to Shortest first in 24 of the 42 cases and tied in 18. All repairs finished later in three. These are controlled examples. They cannot establish field performance.</p>
       <p>In <strong>Solver lab</strong>, compare a quick two-repair lookahead with exact search. Lookahead matched all three scores in 40 of the 42 reference cases. A run that stops at a limit does not prove an optimum.</p>
       <h3>Reproduce the checks</h3>

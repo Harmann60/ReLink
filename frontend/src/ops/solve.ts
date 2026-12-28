@@ -97,7 +97,15 @@ export function solve(g:Graph,s:Setup,past?:Checkpoint,progress=(count:number)=>
   const runtime=performance.now()-start
   const complete=exact && !timedOut
   const outcomes=risk(g,s,plan,plans[4],past)
-  return {plans,plan,count:seen.size,runtime,complete,timedOut,method:exact?'Priority enumeration':'Greedy + pair swaps',
+  // Hold all other parameters fixed. Compare representative lists, without claiming a second full search.
+  const offset=past?.jobs.length??0
+  const sensitivity=(['low','mode','high'] as const).map(bound=>{
+    const durations=s.roads.map(r=>r[bound])
+    const candidates=[plan,...first.values()].map(v=>simulate(v.order,durations))
+    const pick=candidates.reduce((best,v)=>better(v,best,s,s.policy)?v:best)
+    return {bound,first:pick.jobs[offset]?.road??-1,isolation:pick.isolation,conflicts:pick.faults.length}
+  })
+  return {sensitivity,plans,plan,count:seen.size,runtime,complete,timedOut,method:exact?'Priority enumeration':'Greedy + pair swaps',
     first:[...first.values()],frontier,outcomes,score:quantify(plan,s,s.policy),policy:policies[s.policy]}
 }
 export type Study=ReturnType<typeof solve>

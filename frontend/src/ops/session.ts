@@ -1,8 +1,9 @@
 import { graph, setup, type Setup, type Graph, states, services, policies, equipment, hazards } from './model'
-import { engine, checkpoint, type Plan, type Checkpoint } from './dispatch'
+import { engine, checkpoint, holdTask, type Plan, type Checkpoint } from './dispatch'
 import type { Study } from './solve'
 
-export interface Change { input:Setup; order:number[]; at:number }
+export interface Stop {crew:number; minutes:number}
+export interface Change { stop?:Stop; input:Setup; order:number[]; at:number }
 export interface Session { input:Setup; history:Change[] }
 export const fresh=(input:Setup):Session=>({input,history:[]})
 const same=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
@@ -62,12 +63,12 @@ export function validate(s:Setup) {
     for(const v of [c.rate,c.fuel,c.delay]) integer(v,0,1000000,'Crew resource')
   }
 }
-export function advance(session:Session,p:Plan,t:number):Session {
+export function advance(session:Session,p:Plan,t:number,stop?:Stop):Session {
   const {input,history}=session
   must(t>(history.at(-1)?.at??0),'Advance the clock before recording another change.')
   must(history.length<24,'24 updates saved. Export this exercise before starting another.')
   const past=checkpoint(p,t,input)
-  return {history:[...history,{input:structuredClone(input),order:p.order,at:t}], input:{...input,lock:-1,
+  return {history:[...history,{input:structuredClone(input),order:p.order,at:t,...(stop?{stop}:{})}], input:{...input,lock:-1,
     roads:input.roads.map((v,i)=>past.mask&(1<<i)?v:{...v,state:0}),
     crews:input.crews.map((u,i)=>{
       const last=past.jobs.filter(j=>j.crew===i).at(-1)
@@ -83,7 +84,7 @@ export function replay({history,input}:Session) {
   const g=graph(input.region)
   let past:Checkpoint|undefined, previous:Plan|undefined
   for(const [index,change] of history.entries()) {
-    must(Object.keys(change).length===3,'Unexpected change record.')
+    must(Object.keys(change).length===(change.stop?4:3),'Unexpected change record.')
     const {input:before,order,at}=change
     must(before.region===input.region,'Start a new scenario to switch areas.')
     validate(before)
@@ -94,6 +95,13 @@ export function replay({history,input}:Session) {
     must(at>(past?.at??0),'Events must be in chronological order.')
     previous=simulate(order)
     past=checkpoint(previous,at,before)
+    if(change.stop) {
+      const {crew,minutes}=change.stop
+      must(Object.keys(change.stop).length===2,'Check stop fields.')
+      integer(crew,0,before.crews.length-1,'Crew')
+      integer(minutes,1,1440,'Stop length')
+      past=holdTask(past,before,crew,minutes)
+    }
     const after=history[index+1]?.input??input
     must(same(before.people,after.people),'Population is fixed after the clock starts.')
     before.crews.forEach((c,k)=>{
@@ -133,6 +141,37 @@ export function geojson(g:Graph,s:Setup) {
     features:g.roads.map((r,i)=>({type:'Feature',properties:rows[i],
       geometry:{type:'LineString',coordinates:r.line.map(([y,x])=>[x,y])}}))}
 }
+const popHeader='region,point,people,facility'
+const fleetHeader='region,crew,enabled,base,machine,speed_pct,shift_min,rest_min,fuel_min,delay_min,rate_inr,share_first'
+export const populationCsv=(s:Setup)=>[popHeader,...s.people.map((v,i)=>[s.region,i,v,services[s.sites[i]]??'None'].join(','))].join('\n')
+export const fleetCsv=(s:Setup)=>[fleetHeader,...s.crews.map((c,i)=>[s.region,i+1,+c.enabled,c.home,
+  equipment[c.machine],c.speed,c.shift,c.rest,c.fuel,c.delay,c.rate,+c.share].join(','))].join('\n')
+function records(input:Setup,keys:string,lines:string[]) {
+  const population=keys===popHeader, out=structuredClone(input), seen=new Set<number>()
+  must(lines.length>0,'Add at least one data row.')
+  for(const row of lines) {
+    const [where,id,...fields]=row.split(',')
+    must(where===input.region && /^\d+$/.test(id),'Check region and row ID.')
+    const index=Number(id)-(population?0:1)
+    integer(index,0,(population?out.people:out.crews).length-1,'Row ID')
+    must(!seen.has(index),'Duplicate row ID.')
+    seen.add(index)
+    if(population) {
+      const [people,site]=fields
+      must(fields.length===2 && /^\d+$/.test(people),'Missing or invalid population.')
+      must(site==='None'||services.includes(site),'Unknown facility.')
+      out.people[index]=+people
+      out.sites[index]=services.indexOf(site)
+    }else{
+      const [enabled,home,machine,speed,shift,rest,fuel,delay,rate,share]=fields
+      must(fields.length===10 && fields.every((v,i)=>i===2||/^\d+$/.test(v)) &&
+        /^[01]$/.test(enabled) && /^[01]$/.test(share),'Check equipment columns and binary flags.')
+      out.crews[index]={enabled:!!+enabled,home:+home,machine:equipment.indexOf(machine),speed:+speed,
+        shift:+shift,rest:+rest,fuel:+fuel,delay:+delay,rate:+rate,share:!!+share}
+    }
+  }
+  return out
+}
 export function loadFile(raw:string,current:Session) {
   must(raw.length<=2000000,'File exceeds the 2 MB limit.')
   let session=current, rows
@@ -161,7 +200,12 @@ export function loadFile(raw:string,current:Session) {
     }
   } else {
     const [keys,...lines]=raw.trim().split(/\r?\n/)
-    must(keys===header,'Use the road CSV template for this region.')
+    if(keys===popHeader || keys===fleetHeader) {
+      session={...current,input:records(input,keys,lines)}
+      replay(session)
+      return session
+    }
+    must(keys===header,'Use a ReLink CSV template for this region.')
     rows=lines.map(line=>{
       const [region,road,status,low,mode,high,inspection,...rest]=line.split(',')
       must(!rest.length && [road,low,mode,high,inspection].every(v=>/^\d+$/.test(v)),'Check the road CSV columns.')
