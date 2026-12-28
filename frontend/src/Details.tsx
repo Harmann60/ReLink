@@ -129,6 +129,10 @@ export function Method() {
         repair times are simulated. Other networks are fictional. This is a classroom model for
         research, unsuitable for emergency use.
       </p>
+      <details className="field-photo">
+        <summary>Team field photo</summary>
+        <div>Reserved for a photograph taken by the ReLink team</div>
+      </details>
       <h3>Follow a community</h3>
       <p>
         Select a location or choose Trace route. Blue shows a shortest available route. On either

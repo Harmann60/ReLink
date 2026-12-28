@@ -1350,3 +1350,17 @@ td i {
     padding: 2px 3px;
   }
 }
+
+.field-photo { margin: 16px 0; }
+.field-photo summary { color: var(--accent); cursor: pointer; font-weight: 600; font-size: 14px; }
+.field-photo div {
+  display: grid;
+  place-items: center;
+  min-height: 145px;
+  border: 1px dashed #a2b1bf;
+  margin-top: 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 24px;
+}
