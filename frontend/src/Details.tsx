@@ -181,6 +181,14 @@ export function Method() {
         estimates. Longest wait ends when every populated community has a hospital route, even if
         some still face detours. Benchmarks uses a separate fixed set of simulated cases.
       </p>
+      <h3>Photography</h3>
+      <p>The photographs show each region. The emergencies and falling snow are simulated.
+        Images were resized and converted to WebP. Their original licences apply.</p>
+      <ul className="sources">
+        <li><a href="https://commons.wikimedia.org/wiki/File:Kinnaur_Kailash.jpg" target="_blank" rel="noreferrer">Kinnaur Kailash</a> · Motohiro Sunouchi (snotch) · Public domain</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Kinnaur_way.JPG" target="_blank" rel="noreferrer">Kinnaur way</a> · Anusharma · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a></li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg" target="_blank" rel="noreferrer">Evening on confluence of Mula-Mutha river banks, Bund Garden, Pune</a> · RTmhasvai · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></li>
+      </ul>
       <h3>Model assumptions</h3>
       <p>
         Roads run both ways. All crews can reach all sites immediately, work independently and start

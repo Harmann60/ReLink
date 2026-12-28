@@ -1364,3 +1364,5 @@ td i {
   font-size: 13px;
   padding: 24px;
 }
+.prose .sources { font-size: 14px; padding-left: 20px; line-height: 1.6; }
+.prose .sources a { color: var(--accent); text-underline-offset: 3px; }

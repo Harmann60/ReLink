@@ -7,11 +7,18 @@ import 'lenis/dist/lenis.css'
 import type { Network } from './engine'
 import { CorridorPreview } from './CorridorPreview'
 import { Snowfall } from './Snowfall'
-import winter from './kinnaur-snow.webp'
-import mountain from './kinnaur-road.webp'
-import bridge from './pune-bridge.webp'
+import winter from './photo-snow.webp'
+import mountain from './photo-road.webp'
+import bridge from './photo-pune.webp'
 
 gsap.registerPlugin(ScrollTrigger)
+const photos = {
+  snow: { author: 'Motohiro Sunouchi', title: 'Kinnaur Kailash', file: 'Kinnaur_Kailash.jpg', license: 'Public domain' },
+  kalpa: { author: 'Anusharma', title: 'Kinnaur way', file: 'Kinnaur_way.JPG', license: 'CC BY-SA 3.0' },
+  pune: { author: 'RTmhasvai', title: 'Evening on confluence of Mula-Mutha river banks, Bund Garden, Pune',
+    file: 'Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg', license: 'CC BY-SA 4.0' },
+}
+
 const drills = [
   { id: 'snow', image: winter, name: 'Kinnaur', event: 'Snowfall', label: 'Kinnaur snowfall' },
   { id: 'kalpa', image: mountain, name: 'Kinnaur', event: 'Landslides', label: 'Kinnaur landslides' },
@@ -41,6 +48,7 @@ function introduction(drill: Drill | undefined, isolated: string, mask: number) 
 
 export function Masthead({ n, mask, scene, isolated, change, challenge, start, map }: Props) {
   const snow = scene === 'snow'
+  const photo = photos[scene === 'snow' || scene === 'pune' ? scene : 'kalpa']
   const [paused, pause] = useState(false)
   const hero = useRef<HTMLElement>(null)
   const selected = drills.find((d) => d.id === scene)
@@ -106,6 +114,12 @@ export function Masthead({ n, mask, scene, isolated, change, challenge, start, m
             )}
           </div>
           <div className="scene-actions">
+            <a className="photo-credit" target="_blank" rel="noreferrer"
+              href={'https://commons.wikimedia.org/wiki/File:' + photo.file}
+              title={photo.title + ' · ' + photo.license}>
+              <span>Photo by {photo.author} <ArrowUpRight size={13} /></span>
+              <small>{photo.license}</small>
+            </a>
             {snow && <button className="snow-control" onClick={() => pause(!paused)}
               aria-label={paused ? 'Resume snowfall' : 'Pause snowfall'}
               title={paused ? 'Resume snowfall' : 'Pause snowfall'}>

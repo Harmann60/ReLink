@@ -256,7 +256,15 @@ cp frontend/dist/index.html ReLink.html
 
 ## Map data and limitations
 
-The three opening scenes are AI-generated illustrations of the drills. The route data comes from the sources below.
+The opening uses three photographs from Wikimedia Commons. They show the places where the drills are set. The events, closures and snowfall animation are simulated.
+
+| Scene | Photograph and photographer | Image licence |
+| --- | --- | --- |
+| Snowfall | [Kinnaur Kailash](https://commons.wikimedia.org/wiki/File:Kinnaur_Kailash.jpg), Motohiro Sunouchi (snotch), 1999 | Public domain |
+| Landslides | [Kinnaur way](https://commons.wikimedia.org/wiki/File:Kinnaur_way.JPG), Anusharma, 2010 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Floods | [Evening on confluence of Mula-Mutha river banks, Bund Garden, Pune](https://commons.wikimedia.org/wiki/File:Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg), RTmhasvai, 2023 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+The photographs were resized, converted to WebP and framed responsively. Each copy retains the licence shown above. The offline file includes the photographs and fonts. The route preview uses the drill geometry from OpenStreetMap via OSRM.
 
 **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 

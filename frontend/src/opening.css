@@ -249,3 +249,19 @@ header .outline:hover:not(:disabled) { color: var(--ink); background: white; }
   .snowfall, .snow-control { display: none; }
   .landscape img, .corridor-preview { transition: none; }
 }
+
+.photo-credit { text-decoration: none; color: #e2eaf5; text-align: right; font-size: 12px; }
+.photo-credit span { display: flex; gap: 4px; align-items: center; }
+.photo-credit small { display: block; margin-top: 3px; color: #bdcbe0; font-size: 11px; }
+.photo-credit:hover span { text-decoration: underline; }
+@media (min-width: 701px) and (max-width: 920px) {
+  .scene-options img { width: 49px; height: 39px; }
+  .scene-strip, .scene-actions, .scene-options { gap: 13px; }
+  .scene-options button { min-width: 111px; gap: 8px; font-size: 14px; }
+  .photo-credit { font-size: 11px; }
+}
+@media (max-width: 700px) {
+  .scene-actions { gap: 10px; }
+  .photo-credit { font-size: 11px; }
+  .photo-credit small { font-size: 10px; }
+}
