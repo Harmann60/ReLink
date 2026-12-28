@@ -301,6 +301,8 @@ header .outline:hover:not(:disabled) { color: var(--ink); background: white; }
   .landing .challenge-start svg, .photo-credit .byline { display: none; }
   .scene-options button { font-size: 14px; }
   header .brand { font-size: 25px; }
+  header .nav { gap: 6px; }
+  header .nav > .outline { padding-inline: 8px; gap: 5px; white-space: nowrap; }
 }
 @media (max-width: 700px) and (max-height: 730px) {
   .opening-width { min-height: max(620px, 100svh); }
