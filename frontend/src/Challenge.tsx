@@ -208,7 +208,7 @@ export function Challenge({ n, cfg }: { n: Network; cfg: Config }) {
       </div>
       <div className="dispatch-panel">
         <h3>Choose your first road</h3>
-        <p>{isolated ? 'Minimise total time without hospital access.' : 'Minimise the time people spend on detours.'} ReLink will optimise the remaining jobs for both plans.</p>
+        <p>{isolated ? 'Reconnect people to the hospital as quickly as you can.' : 'Minimise the time people spend on detours.'} ReLink schedules the remaining repairs for both plans.</p>
         <div className="dispatch-roads" role="group" aria-label="Blocked roads">
           {ids.map(i => {
             const r = n.roads[i]
@@ -223,7 +223,7 @@ export function Challenge({ n, cfg }: { n: Network; cfg: Config }) {
           })}
         </div>
         <button className="primary dispatch-lock" disabled={selected === undefined}
-          onClick={() => { setHot(-1); submit(selected) }}>Reveal result <ArrowRight /></button>
+          onClick={() => { setHot(-1); submit(selected) }}>Compare my choice <ArrowRight /></button>
       </div>
     </> : <Results n={n} cfg={drill} pick={pick} retry={() => { select(undefined); submit(undefined) }} />}
   </div>

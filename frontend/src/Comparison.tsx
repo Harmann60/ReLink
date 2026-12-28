@@ -99,7 +99,7 @@ export function Compare({ n, plans, currentTime, replay }: Props) {
         ) : gap !== null && (
           <button className="gap-jump" onClick={() => pin(gap)}
             title="First hour with the largest difference between plans">
-            Biggest gap · {gap}h <ChevronRight />
+            Largest gap · {gap}h <ChevronRight />
           </button>
         )}
       </div>

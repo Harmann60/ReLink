@@ -186,8 +186,8 @@ export function Method() {
       </p>
       <p>
         NetworkX computes shortest paths for each allowed closure set. The browser uses those
-        results to compare schedules locally. There is no live traffic feed, actual terrain model,
-        dispatch or fairness constraint.
+        results to compare schedules locally. The main drill does not use live traffic or elevation to estimate travel time.
+        In Live drill, the terrain view shows elevation for context. No crews are dispatched.
       </p>
     </div>
   )

@@ -30,14 +30,13 @@ interface Props {
   map: () => void
 }
 
-function introduction(drill: Drill | undefined, isolated: string) {
-  if (drill?.id === 'snow') {
-    if (isolated === '0') return 'Every community has a route to the hospital. Choose where snow blocks the road and plan the next clearance.'
-    return `${isolated} people can’t reach the hospital. Which road do you clear first?`
-  }
-  if (drill && isolated !== '0')
-    return `In this ${drill.name} drill, ${isolated} people have no route to a hospital. Choose where to send the repair crews.`
-  return 'Close roads, dispatch crews and see how quickly each community regains hospital access.'
+function introduction(drill: Drill | undefined, isolated: string, mask: number) {
+  if (!drill) return 'Try a fictional network. Close roads and see how quickly each community can reach the hospital again.'
+  if (isolated === '0') return mask
+    ? 'Everyone in this drill still has a route to the hospital. Which repair would shorten the detours?'
+    : 'Every road is open. Choose which roads to block and see who loses access to the hospital.'
+  const cause = { snow: 'snow', kalpa: 'landslide', pune: 'flood' }[drill.id]
+  return `In this ${cause} drill, ${isolated} people can’t reach the hospital. Which road would you clear first?`
 }
 
 export function Masthead({ n, mask, scene, isolated, change, challenge, start, map }: Props) {
@@ -81,10 +80,10 @@ export function Masthead({ n, mask, scene, isolated, change, challenge, start, m
         <div className="opening-content">
           <div className="lead">
             <h1 id="opening">{selected?.name ?? n.name}</h1>
-            <p aria-live="polite">{introduction(selected, isolated)}</p>
+            <p aria-live="polite">{introduction(selected, isolated, mask)}</p>
             <div className="opening-actions">
               <button className="begin" onClick={start}>Start simulation <ArrowDown /></button>
-              {challenge && <button className="challenge-start" onClick={challenge}><Flag /> Challenge</button>}
+              {challenge && <button className="challenge-start" onClick={challenge}><Flag /> Pick the first road</button>}
             </div>
           </div>
           <div className="overview">
