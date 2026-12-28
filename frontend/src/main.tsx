@@ -78,7 +78,7 @@ function Brand() {
   return (
     <div className="brand">
       <svg viewBox="0 0 40 40" width={38} height={38} aria-hidden="true">
-        <path fill="#ffae41" d="M1 34 14 6h8L9 34zm12 0L26 6h8L21 34zm13 0 5-11 6 11z" />
+        <path fill="var(--signal)" d="M1 34 14 6h8L9 34zm12 0L26 6h8L21 34zm13 0 5-11 6 11z" />
       </svg>
       ReLink
     </div>
@@ -531,7 +531,7 @@ function App() {
                   onChange={(e) => jump(Number(e.target.value))}
                   style={{
                     background:
-                      'linear-gradient(to right, #08796c ' +
+                      'linear-gradient(to right, var(--accent) ' +
                       (t / (plan.finish || 1)) * 100 +
                       '%, #e0e6e8 0)',
                   }}

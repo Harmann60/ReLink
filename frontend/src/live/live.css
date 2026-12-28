@@ -1,4 +1,4 @@
-.live-entry { font-size: 13px; color: var(--green); padding: 0 9px; min-height: 39px; white-space: nowrap; }
+.live-entry { font-size: 13px; color: var(--accent); padding: 0 9px; min-height: 39px; white-space: nowrap; }
 .live-entry svg { fill: currentColor; width: 13px; }
 @media (max-width: 1210px) {
   .page-title:has(.live-entry) { flex-flow: column; align-items: stretch; }
@@ -50,12 +50,12 @@ dialog:has(.live-room) {
 .live-key span:nth-child(2)::before { background: #bc800c; }
 .live-key span:nth-child(3)::before { background: #b44208; }
 .live-key span:last-child::before { background: #c43925; }
-.live-rotate input { width: 45%; accent-color: #067365; }
+.live-rotate input { width: 45%; accent-color: var(--accent); }
 .live-count { justify-content: space-around; padding: 16px 0; border-top: 1px solid var(--line); }
 .live-count b { display: block; font-size: clamp(20px,2vw,29px); letter-spacing: -.055em; margin-top: 2px; }
 .live-count b small { font-size: 11px; font-weight: 500; letter-spacing: 0; }
 .live-transport { padding: 0 23px; }
-.live-transport input { width: 100%; min-width: 40px; height: 30px; accent-color: var(--green); cursor: pointer; }
+.live-transport input { width: 100%; min-width: 40px; height: 30px; accent-color: var(--accent); cursor: pointer; }
 .live-transport b, .live-transport small { white-space: nowrap; }
 .live-play, .live-play:hover:not(:disabled) { width: 37px; height: 37px; border-radius: 50%; background: #087261; color: white; flex-shrink: 0; }
 .live-actions { padding: 13px 24px 17px; }
@@ -63,32 +63,32 @@ dialog:has(.live-room) {
 .live-sheet { min-width: 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; position: relative; }
 .live-nav { border-bottom: 1px solid var(--line); padding: 0 20px; gap: 6px; }
 .live-nav button { height: 52px; font-size: 13px; color: #4f6375; border-bottom: 3px solid transparent; padding-top: 3px; }
-.live-nav button[aria-pressed=true] { color: var(--green); border-color: var(--green); font-weight: 680; }
+.live-nav button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); font-weight: 680; }
 .live-body { padding: 22px 24px 26px; overflow-y: auto; position: absolute; inset: 53px 0 0; }
 .live-body h3 { font-weight: 655; font-size: 17px; letter-spacing: -.028em; }
 .live-body h4 { margin: 6px 0; }
 .live-body small { display: block; line-height: 1.4; }
 .live-body p, .live-log, .live-tally { font-size: 13px; line-height: 1.56; margin: 7px 0 13px; }
-.live-body a, .live-import { color: var(--green); }
+.live-body a, .live-import { color: var(--accent); }
 .live-body .text { font-size: 13px; }
 .live-body .live-line { margin: 12px 0; flex-wrap: wrap; }
 .live-body [role=status]:not(:empty) { font-size: 13px; margin: 9px 0 15px; line-height: 1.45; color: #07574d; }
 .live-body hr { border: none; border-top: 1px solid var(--line); margin: 20px 0; }
 .live-body details { margin: 18px 0; }
-.live-body summary { font-size: 14px; font-weight: 630; color: var(--green); cursor: pointer; }
+.live-body summary { font-size: 14px; font-weight: 630; color: var(--accent); cursor: pointer; }
 .live-body label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 550; margin-top: 9px; }
-.live-body input, .live-body select { width: 100%; min-width: 0; padding: 9px; font-size: 13px; background: white; border: 1px solid #c6d2d6; border-radius: 7px; height: 39px; accent-color: var(--green); }
+.live-body input, .live-body select { width: 100%; min-width: 0; padding: 9px; font-size: 13px; background: white; border: 1px solid #c6d2d6; border-radius: 7px; height: 39px; accent-color: var(--accent); }
 .live-body .primary, .live-body .outline { flex-shrink: 0; padding: 0 12px; font-size: 13px; height: 39px; }
 .live-incident { margin: 12px 0 17px; gap: 8px; }
 .live-incident .primary { background: #ab3928; border-color: #ab3928; }
 .live-incident .primary:hover:not(:disabled) { background: #873120; }
 .live-job { width: 100%; border-top: 1px solid var(--line); position: relative; min-height: 45px; text-align: left; font-size: 13px; }
-.live-job span:first-child { color: #627282; font: 12px monospace; }
+.live-job span:first-child { color: #627282; font-size: 12px; }
 .live-job b { font-weight: 590; margin-right: auto; }
 .live-job i { height: 3px; background: #e39b35; position: absolute; bottom: 0; left: 0; }
 .live-tally { border-block: 1px solid var(--line); margin: 0; padding: 12px 0; color: #4b6271; }
 .live-tally b { color: #153449; }
-.live-order { background: #edf6f3; padding: 5px 12px; margin-bottom: 15px; }
+.live-order { background: var(--wash); padding: 5px 12px; margin-bottom: 15px; }
 .live-order span { font-size: 13px; margin-right: auto; }
 .live-order button { padding: 7px; }
 .live-alternative { font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--line); }
@@ -105,7 +105,7 @@ dialog:has(.live-room) {
 .live-import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .live-import:focus-within { outline: 2px solid teal; }
 .live-case { font-size: 14px; background: #eff6fa; padding: 14px; margin: 0 0 16px; }
-.live-case button { font-size: 13px; color: var(--green); }
+.live-case button { font-size: 13px; color: var(--accent); }
 .live-print { display: none; }
 @media (max-width: 1040px) {
   .live-layers button { font-size: 12px; padding-inline: 6px; }
@@ -148,14 +148,14 @@ dialog:has(.live-room) {
   .live-print h3 { font-size: 12pt; }
   .live-print p, .live-print td, .live-print th, .brief-note { font-size: 9pt; line-height: 1.27; }
   .live-print p { margin: 4pt 0; }
-  .brief-top { border-bottom: 2pt solid #057366; display:flex; justify-content:space-between; align-items:baseline; padding-bottom:6pt; font-size:10pt; }
-  .brief-top b { color:#057366; font-size:16pt; }
+  .brief-top { border-bottom: 2pt solid var(--accent); display:flex; justify-content:space-between; align-items:baseline; padding-bottom:6pt; font-size:10pt; }
+  .brief-top b { color:var(--accent); font-size:16pt; }
   .brief-grid { display:grid; grid-template-columns: 60% 1fr; gap:12pt; align-items:center; margin-top:11pt; break-inside:avoid; }
   .brief-note { color: #586a7b; }
   .live-print table { border-collapse: collapse; width:100%; }
   .live-print tr { break-inside: avoid; border-bottom: 1px solid #ccd7df; }
   .live-print td, .live-print th { text-align:left; padding: 2.3pt; }
-  .live-print th { background: #ebf4f1; }
+  .live-print th { background: var(--wash); }
   .live-print .live-credit { font-size:6pt; }
   .live-print .brief-note { font-size: 8pt; }
   .live-print .live-map svg { max-height: none; }

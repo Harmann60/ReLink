@@ -8,8 +8,8 @@
   gap: 24px;
   padding: 13px 20px;
   border-radius: 12px;
-  background: #0d3840;
-  color: #e2f1ed;
+  background: var(--ink);
+  color: #e1ebf4;
   font-size: 12px;
   margin-bottom: 16px;
 }
@@ -21,23 +21,23 @@
   flex-wrap: wrap;
 }
 .meter-line span {
-  color: #b3d5ce;
+  color: #e1ebf4;
 }
 .meter strong {
-  color: #a4f2c9;
+  color: #ffb689;
   font-weight: 650;
 }
 .meter-line i {
   flex: 1;
   min-width: 35px;
-  background: #406165;
+  background: #405265;
   border-radius: 6px;
   overflow: hidden;
 }
 .meter-line b {
   display: block;
   height: 6px;
-  background: #8ee7b7;
+  background: #ffb689;
   transition: width 0.22s;
 }
 .engine-status {
@@ -70,7 +70,7 @@
   left: 50%;
   transform: translateX(-50%);
   border-radius: 5px;
-  background: #10313a;
+  background: var(--ink);
   color: white;
   font-size: 10px;
   padding: 1px 4px;

@@ -19,8 +19,8 @@ dialog:has(.compare) { width: min(94%, 820px); }
   color: var(--muted);
   border-bottom: 3px solid transparent;
 }
-.compare-metric button[aria-pressed=true] { color: var(--green); border-color: currentColor; }
-.gap-jump { color: var(--green); font-size: 13px; gap: 3px; min-height: 32px; }
+.compare-metric button[aria-pressed=true] { color: var(--accent); border-color: currentColor; }
+.gap-jump { color: var(--accent); font-size: 13px; gap: 3px; min-height: 32px; }
 .gap-jump:hover { text-decoration: underline; }
 .recovery-plot {
   height: clamp(180px, 25vh, 245px);
@@ -36,7 +36,7 @@ dialog:has(.compare) { width: min(94%, 820px); }
   width: 100%;
   margin: 0;
   height: 30px;
-  accent-color: var(--green);
+  accent-color: var(--accent);
   cursor: ew-resize;
 }
 .inspect-time button {
@@ -58,10 +58,10 @@ dialog:has(.compare) { width: min(94%, 820px); }
   min-width: 0;
 }
 .strategy-readings button + button { border-left: 1px solid var(--line); }
-.strategy-readings button:hover, .inspect-time button:hover:not(:disabled) { background: #edf8f5; }
+.strategy-readings button:hover, .inspect-time button:hover:not(:disabled) { background: var(--wash); }
 .strategy-readings button span { font-size: 13px; gap: 7px; text-align: left; color: #455967; }
 .strategy-readings button strong { margin-left: auto; font-size: 19px; letter-spacing: -.035em; font-weight: 630; }
-.strategy-readings button > svg { color: var(--green); width: 15px; height: 15px; }
+.strategy-readings button > svg { color: var(--accent); width: 15px; height: 15px; }
 .compare small { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .compare table { margin: 0 0 8px; }
 .compare td, .compare th { padding-block: 9px; }

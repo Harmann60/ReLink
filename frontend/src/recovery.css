@@ -1,5 +1,4 @@
 :root {
-  background: #f1f5f5;
   --blue: #3156ce;
 }
 .mast {
@@ -162,18 +161,18 @@
   z-index: 1;
 }
 .job.working .rank {
-  box-shadow: 0 0 0 4px #e0f5ed;
+  box-shadow: 0 0 0 4px var(--wash);
 }
 .job.working .hours {
-  color: #096c59;
-  background: #e7f6ef;
+  color: var(--accent);
+  background: var(--wash);
 }
 .plan-builder {
   height: 36px;
   font-size: 13px;
   margin-bottom: 12px;
-  color: var(--green);
-  border: 1px solid #cddfda;
+  color: var(--accent);
+  border: 1px solid #e3d8d1;
 }
 .plan .tabs:has(:nth-child(4)) {
   display: grid;
@@ -276,8 +275,8 @@
 }
 .score-box {
   padding: 14px;
-  background: #ebf9f4;
-  border: 1px solid #c6e9dc;
+  background: var(--wash);
+  border: 1px solid #e3d8d1;
   border-radius: 12px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -286,13 +285,13 @@
 .score-box b {
   display: block;
   font-size: 14px;
-  color: #086759;
+  color: var(--accent);
   margin-top: 4px;
 }
 .score-box p {
   grid-column: 1/-1;
   color: #295951;
-  border-top: 1px solid #c6e9dc;
+  border-top: 1px solid #e3d8d1;
   padding-top: 8px;
   font-size: 13px;
 }
@@ -306,7 +305,7 @@
 }
 .access-heading > span {
   font-size: 12px;
-  color: var(--green);
+  color: var(--accent);
   font-weight: 600;
   display: flex;
   gap: 6px;
@@ -632,7 +631,7 @@
   opacity: 0;
 }
 .scenario-picker:focus-within {
-  outline: 3px solid var(--green);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 @media (max-width: 740px) {

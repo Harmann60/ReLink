@@ -13,7 +13,7 @@ dialog:has(.dispatch) { width: min(1120px, 94vw); }
   background: white;
 }
 .dispatch-board {
-  background: #10283b;
+  background: var(--ink);
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -31,7 +31,7 @@ dialog:has(.dispatch) { width: min(1120px, 94vw); }
 .dispatch-board .dispatch-lead { color: #ecf4fc; font-size: 16px; }
 .dispatch h3:focus { outline: none; }
 .dispatch-graph { display: block; width: 100%; margin: auto; padding-block: 20px; }
-.dispatch-label { stroke: #10283b; stroke-width: 6px; paint-order: stroke; stroke-linejoin: round; }
+.dispatch-label { stroke: var(--ink); stroke-width: 6px; paint-order: stroke; stroke-linejoin: round; }
 .dispatch-key {
   border-top: 1px solid #395166;
   padding-top: 19px;
@@ -55,15 +55,15 @@ dialog:has(.dispatch) { width: min(1120px, 94vw); }
   padding: 16px 6px; gap: 13px; font-size: 15px; font-weight: 640;
 }
 .dispatch-roads button:last-child { border-bottom: 1px solid var(--line); }
-.dispatch-roads button:hover, .dispatch-roads button[aria-pressed=true] { color: var(--green); background: #eef8f6; }
-.dispatch-roads button > span:first-child { color: #aa402c; font: 600 13px monospace; }
+.dispatch-roads button:hover, .dispatch-roads button[aria-pressed=true] { color: var(--accent); background: var(--wash); }
+.dispatch-roads button > span:first-child { color: #aa402c; font-size: 13px; font-weight: 600; }
 .dispatch-roads small { display: block; color: var(--muted); font-size: 12px; font-weight: 440; margin-top: 5px; }
 .dispatch-roads button b { font-size: 14px; font-weight: 590; }
 .dispatch-roads i {
   display: grid; width: 19px; height: 19px;
   place-items: center; border-radius: 50%; border: 1px solid #8093a0;
 }
-.dispatch-roads button[aria-pressed=true] i { background: var(--green); border-color: var(--green); }
+.dispatch-roads button[aria-pressed=true] i { background: var(--accent); border-color: var(--accent); }
 .dispatch-roads svg { color: #fff; width: 14px; height: 14px; }
 .dispatch-lock { width: 100%; height: 46px; }
 .dispatch-switch, .dispatch-bottom, .dispatch-clock div, .dispatch-test div, .dispatch-scores > div {
@@ -78,12 +78,12 @@ dialog:has(.dispatch) { width: min(1120px, 94vw); }
 .dispatch-switch button[aria-pressed=true], .dispatch-switch button:hover:not(:disabled) { color: #fff; border-color: #ffba57; }
 .dispatch-clock { font-size: 14px; color: #c3d8e7; text-align: right; }
 .dispatch-clock strong { color: white; flex-shrink: 0; }
-.dispatch input[type=range] { width: 100%; accent-color: var(--green); cursor: pointer; margin: 6px 0 0; height: 26px; }
+.dispatch input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 6px 0 0; height: 26px; }
 .dispatch-clock input[type=range] { accent-color: #ffba57; margin-bottom: 10px; }
 .dispatch-scores { margin: 17px 0 12px; font-size: 14px; }
 .dispatch-scores > div { min-height: 34px; border-bottom: 1px solid var(--line); }
 .dispatch-scores > div:first-child { color: var(--muted); font-size: 12px; }
-.dispatch-scores .optimal { color: var(--green); font-weight: 635; }
+.dispatch-scores .optimal { color: var(--accent); font-weight: 635; }
 .dispatch-scores svg { width: 17px; margin-left: auto; }
 .dispatch-scores small { color: #6c4909; margin-left: 5px; font-size: 12px; }
 .dispatch-gap { font-size: 13px; color: var(--ink); font-weight: 550; }
@@ -93,8 +93,8 @@ dialog:has(.dispatch) { width: min(1120px, 94vw); }
 .dispatch-test strong { min-width: 46px; font-size: 17px; text-align: right; }
 .dispatch-test .band { color: var(--muted); font-size: 13px; padding: 4px 0; text-align: right; }
 .dispatch-test .band span:first-child { flex-shrink: 0; }
-.dispatch-test .current { color: var(--green); font-weight: 650; }
-.dispatch details { color: var(--green); font-size: 13px; }
+.dispatch-test .current { color: var(--accent); font-weight: 650; }
+.dispatch details { color: var(--accent); font-size: 13px; }
 .dispatch summary { cursor: pointer; font-weight: 580; }
 .dispatch details p { font-size: 13px; margin-top: 10px; }
 .dispatch-bottom { margin-top: 19px; }

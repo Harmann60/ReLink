@@ -1,3 +1,4 @@
+@import '@fontsource/mukta/latin-700.css';
 @font-face {
   font-family: 'Inter Variable';
   font-weight: 100 900;
@@ -9,11 +10,15 @@
 }
 :root {
   font-family: 'Inter Variable', Arial, sans-serif;
-  color: #152839;
-  background: #f4f7f8;
-  --ink: #142838;
+  color: var(--ink);
+  background: white;
+  --ink: #102338;
   --muted: #586a7b;
-  --green: #057366;
+  --accent: #b7430c;
+  --accent-dark: #913005;
+  --wash: #fff3ed;
+  --signal: #ff884f;
+  --bklit-font-mono: 'Inter Variable', Arial, sans-serif;
   --line: #dee5e8;
   font-synthesis: none;
   font-variant-numeric: tabular-nums;
@@ -65,13 +70,13 @@ button:disabled {
   cursor: default;
 }
 button:hover:not(:disabled) {
-  color: var(--green);
+  color: var(--accent);
 }
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
 [role='button']:focus-visible {
-  outline: 3px solid #079784;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 button:active:not(:disabled) {
@@ -93,18 +98,25 @@ h3,
 p {
   margin: 0;
 }
+h1, h2, h3, h4, .brand {
+  font-family: Mukta, 'Inter Variable', sans-serif;
+  line-height: 1.16;
+  font-weight: 700;
+}
+.leaflet-container, .leaflet-bar a, .leaflet-container a.leaflet-popup-close-button {
+  font-family: 'Inter Variable', Arial, sans-serif;
+}
 h1 {
   font-size: clamp(24px, 2.3vw, 33px);
   letter-spacing: -0.048em;
-  font-weight: 695;
+
 }
 h2 {
-  font-size: 18px;
-  letter-spacing: -0.035em;
-  font-weight: 675;
+  font-size: 21px;
+  letter-spacing: -0.025em;
 }
 h3 {
-  font-size: 16px;
+  font-size: 18px;
 }
 p {
   color: var(--muted);
@@ -137,7 +149,7 @@ header {
   gap: 9px;
   color: var(--ink);
   font-size: 25px;
-  font-weight: 755;
+  font-weight: 700;
   letter-spacing: -0.057em;
 }
 nav {
@@ -153,8 +165,8 @@ nav button {
   font-size: 14px;
 }
 nav .active {
-  color: var(--green);
-  border-color: var(--green);
+  color: var(--accent);
+  border-color: var(--accent);
   font-weight: 650;
 }
 .nav > .outline {
@@ -170,18 +182,17 @@ nav .active {
   padding: 0 15px;
   height: 41px;
   font-size: 13.5px;
-  box-shadow: 0 1px 2px #162c3a07;
   font-weight: 570;
 }
 .primary,
 .play {
-  background: #077769;
+  background: var(--accent);
   color: white;
-  border-color: #077769;
+  border-color: var(--accent);
 }
 button.primary:hover:not(:disabled),
 button.play:hover:not(:disabled) {
-  background: #065f54;
+  background: var(--accent-dark);
   color: white;
 }
 button.outline:hover:not(:disabled),
@@ -199,7 +210,7 @@ button.outline:hover:not(:disabled),
 }
 .pick > svg:first-child {
   left: 13px;
-  color: var(--green);
+  color: var(--accent);
 }
 .tools {
   gap: 10px;
@@ -288,7 +299,7 @@ button.outline:hover:not(:disabled),
 }
 .teal {
   background: #e2f5ef;
-  color: var(--green);
+  color: var(--accent);
 }
 .workspace {
   display: grid;
@@ -367,7 +378,7 @@ button.outline:hover:not(:disabled),
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--green);
+  background: #057366;
 }
 .zoom {
   top: 14px;
@@ -471,14 +482,14 @@ button.outline:hover:not(:disabled),
   border-radius: 10px;
   margin: 0;
   cursor: pointer;
-  accent-color: var(--green);
+  accent-color: var(--accent);
 }
 .track input::-webkit-slider-thumb {
   appearance: none;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--green);
+  background: var(--accent);
   border: 2px solid white;
   box-shadow: 0 1px 4px #233b4560;
 }
@@ -533,7 +544,7 @@ button.outline:hover:not(:disabled),
 }
 .tabs button[aria-pressed='true'] {
   background: white;
-  color: var(--green);
+  color: var(--accent);
   box-shadow: 0 1px 4px #132d461a;
   border-radius: 7px;
   font-weight: 680;
@@ -635,11 +646,11 @@ button.outline:hover:not(:disabled),
   color: #047567;
 }
 .benefit {
-  border: 1px solid #cbe8e0;
-  background: #effaf6;
+  border: 1px solid #e3d8d1;
+  background: var(--wash);
   border-radius: 12px;
   padding: 17px 16px;
-  color: #086759;
+  color: var(--accent);
 }
 .benefit strong {
   display: flex;
@@ -652,7 +663,7 @@ button.outline:hover:not(:disabled),
 .benefit p {
   font-size: 12.5px;
   margin: 6px 0 14px;
-  color: #466560;
+  color: var(--muted);
 }
 .benefit button {
   font-size: 13px;
@@ -716,7 +727,7 @@ body:has(dialog[open]) {
 }
 .caption button,
 .text {
-  color: var(--green);
+  color: var(--accent);
   font-size: 13px;
 }
 .road-row {
@@ -734,7 +745,7 @@ body:has(dialog[open]) {
 }
 .road-row input {
   margin: 0;
-  accent-color: #057366;
+  accent-color: var(--accent);
   width: 17px;
   height: 17px;
 }
@@ -765,12 +776,12 @@ body:has(dialog[open]) {
   line-height: 1.65;
 }
 .calc {
-  background: #eef8f5;
+  background: var(--wash);
   padding: 14px 18px;
   font-size: 14px;
   line-height: 1.8;
   border-radius: 9px;
-  color: #07685b;
+  color: var(--accent);
 }
 .scroll {
   overflow: auto;
@@ -1374,7 +1385,7 @@ td i {
 }
 .views [aria-pressed='true'] {
   background: white;
-  color: #046557;
+  color: var(--accent);
   box-shadow: 0 1px 4px #13373220;
 }
 .fit {
