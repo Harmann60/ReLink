@@ -1,0 +1,76 @@
+.street-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(352px, 1fr);
+  gap: 26px;
+}
+.street-test .street-export { color: var(--green); gap: 7px; font-weight: 600; min-height: 34px; }
+.street-test .audit-plot { min-height: clamp(235px, 36dvh, 380px); }
+.street-test .audit-map { border-radius: 0 0 9px 9px; }
+.street-choices { display: grid; grid-template-columns: 1fr 1fr; }
+.street-choices button {
+  padding: 13px 15px;
+  gap: 3px 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+  background-color: #edf2f4;
+  border-radius: 9px 0 0;
+}
+.street-choices button + button { border-radius: 0 9px 0 0; }
+.street-choices button[aria-pressed=true] { background-color: var(--ink); color: white; }
+.street-clock, .street-origin, .street-origin label { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+.street-clock { font-weight: 640; padding: 12px 0; }
+.street-clock input { flex: 1; min-width: 0; accent-color: var(--green); cursor: pointer; }
+.street-clock span, .street-origin, .street-grid p, .street-notes { color: var(--muted); }
+.street-origin select { border: 1px solid #becdd3; border-radius: 6px; color: var(--ink); font-weight: 580; padding: 6px; }
+.street-result > strong { display: block; letter-spacing: -.04em; font-size: clamp(23px, 3vw, 30px); line-height: 1.1; }
+.street-test .street-result > p { margin: 9px 0 14px; }
+.street-result table { table-layout: fixed; white-space: normal; margin: 0; }
+.street-result :is(td,th) { padding: 11px 6px; overflow-wrap: anywhere; }
+.street-result tbody th { background-color: transparent; color: var(--ink); padding-left: 0; }
+.street-result small { display: block; color: var(--muted); font-weight: 450; font-size: 11px; }
+.street-scores tr > :last-child, .street-risk tbody tr:last-child > * { color: #075f54; font-weight: 610; background: #eaf7f2; }
+.street-test summary { color: var(--green); font-size: 13px; font-weight: 610; cursor: pointer; padding: 4px 0; }
+.street-job { display: grid; grid-template-columns: 70px 1fr auto; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.street-notes { border-top: 1px solid var(--line); margin-top: 8px; }
+.street-test .audit-controls b, .street-grid .street-at { color: var(--ink); font-weight: 600; }
+@media(max-width: 840px) {
+  .street-grid { grid-template-columns: 1fr; gap: 17px; }
+  .street-result { grid-row: 1; }
+  .street-test .audit-controls { gap: 4px 10px; margin-bottom: 8px; }
+  .street-test .audit-toggle > div { width: min(48%, 230px); }
+  .street-choices button { padding: 9px; }
+  .street-test .audit-plot { min-height: clamp(218px, 34dvh, 310px); }
+  .street-origin { flex-wrap: wrap; }
+  .street-result :is(td,th) { padding-block: 8px; }
+}
+@media(max-width: 430px) {
+  .street-test .audit-toggle, .street-result table, .street-choices button { font-size: 12px; }
+  .street-test .audit-toggle button { font-size: 12px; }
+  .street-choices button { flex-direction: column; }
+  .street-result :is(td,th) { padding-inline: 3px; }
+}
+@media(max-width: 760px) {
+  .street-test .audit-toggle { order: 1; }
+  .street-test .street-export { font-size: 12px; gap: 3px; }
+  .street-test .audit-controls { font-size: 12px; }
+}
+@media(max-width: 390px) {
+  .street-test .street-export svg { display: none; }
+  .street-test .audit-controls b { max-width: 49%; }
+}
+
+.street-shift { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.street-risk table { table-layout: auto; }
+.street-risk :is(th,td) { padding-inline: 2px; font-size: 12px; }
+.street-risk th:last-child { width: 15%; }
+.street-risk h3 { margin: 16px 0 6px; font-size: 14px; }
+.street-risk + details { margin-top: 5px; }
+
+.street-test .audit-toggle > div { border: 0; border-bottom: 1px solid #c5d1d6; border-radius: 0; padding: 0; }
+.street-test .audit-toggle button { border-radius: 0; border-bottom: 3px solid transparent; }
+.street-test .audit-toggle button[aria-pressed=true] { background: transparent; border-color: currentColor; color: var(--green); font-weight: 730; }
+.street-test .audit-toggle button:hover { color: var(--green); }
+@media(min-width: 841px) and (min-height: 710px) {
+  .street-grid > div:first-child { align-self: start; position: sticky; top: 0; }
+}

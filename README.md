@@ -15,6 +15,12 @@ Two schedules can finish at the same time and have very different consequences. 
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The Pune and Kinnaur maps use real road geometry. The closures, populations, hospital access points, travel times and repair durations are simulated. Do not use these results for emergency dispatch.
 
+## Test a repair plan on directed streets
+
+Select **Kinnaur snowfall → Start simulation → Street test**. At hour 5, switch between **Drill order** and **Street order**. The original sequence leaves 3,370 simulated residents without a hospital route. The revised sequence reconnects all seven origins by that hour, but leaves more people on detours. Both finish in 12 hours.
+
+In **Kinnaur landslides**, open **What if the location is wrong?** to see a recommendation reverse. ReLink tests the same schedules with the blockages moved, then finds the order with the lowest worst-case isolation across three positions. The [street study](docs/M8-REPORT.md) explains all 27 matched scenarios, 54 shifted comparisons and the limits of this simulation.
+
 ## Respond to a closure during playback
 
 In Kinnaur snowfall, open **Live drill** and move the clock to hour 2. Close **Hospital link** while the first crew is clearing Peo town road. ReLink keeps the active crew on task and puts Hospital link next. Under **Access**, enable a second simulated hospital at Peo junction. Chini approach now takes priority.
@@ -212,6 +218,7 @@ Supply one repair duration and one prerequisite per road. Use `-1` for no prereq
 | Browser solver | [Scheduling and scoring](frontend/src/engine.ts), [network validation](frontend/src/validateNetwork.ts), [server checks](frontend/src/Optimizer.tsx) |
 | Experiments | [Crew comparisons](frontend/src/study.ts), [interactive results](frontend/src/Experiments.tsx), [benchmark runner](scripts/benchmark.py) |
 | Solver lab | [Search algorithms](backend/search.py), [scaling study](scripts/scaling.py), [lab and replay](frontend/src/SolverLab.tsx) |
+| Street test | [Closure compiler](scripts/street_study.py), [schedule comparison](frontend/src/streets.ts), [independent checker](scripts/check_streets.py), [results](docs/M8-REPORT.md) |
 | Route audit | [Directed graph](backend/geography.py), [source data](data/geo/), [published cases](frontend/src/routeAudit.json), [interactive checks](frontend/src/RouteAudit.tsx) |
 | Field planner | [Dispatch rules](backend/field.py), [offline solver](frontend/src/field.ts), [map replay and scenarios](frontend/src/FieldPlanner.tsx) |
 | Python solver | [FastAPI endpoints](backend/api.py), [NetworkX routing](backend/network.py), [offline data compiler](backend/build_data.py) |
@@ -231,9 +238,11 @@ python -m scripts.benchmark --check
 python -m scripts.scaling --check
 python -m scripts.field_study --check
 python -m scripts.geography --check
+python -m scripts.street_study --check
+python -m scripts.check_streets
 ```
 
-The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 68 frontend tests, 41 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 73 frontend tests, 41 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
 After changing [scenario definitions](backend/fixtures.py), regenerate the travel-time table and review any changes to benchmark results. Use `--publish` only to refresh the tracked snapshot and chart after that review. Rebuild the offline copy after frontend or data changes.
 
@@ -256,7 +265,7 @@ In the scheduling drills, only marked endpoints connect roads. Nearby streets, g
 <details>
 <summary><strong>Map sources, extraction bounds and attribution</strong></summary>
 
-The [separate route audit](docs/M5-REPORT.md) uses normalized, archived OSM road extracts retrieved on 26 December 2026. The derived route database is available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Population samples adapt the [WorldPop & CIESIN India 2020 grid](https://doi.org/10.5258/SOTON/WP00645) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The report documents extraction, credits and model limitations.
+The [route audit](docs/M5-REPORT.md) and [street test](docs/M8-REPORT.md) use normalized, archived OSM road extracts retrieved on 26 December 2026. The derived route database is available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Population samples adapt the [WorldPop & CIESIN India 2020 grid](https://doi.org/10.5258/SOTON/WP00645) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The report documents extraction, credits and model limitations.
 
 The Pune Central map uses [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under ODbL 1.0. The route geometry in `frontend/src/corridors.json` comes from the [OSRM](https://project-osrm.org/) driving service, in road order as latitude/longitude pairs. The offline backdrop in `frontend/src/pune.svg` uses [OpenFreeMap](https://openfreemap.org/) and [OpenMapTiles](https://openmaptiles.org/) vector data (20261214_190122_pt, zoom 13, x 5775–5777, y 3666–3667). The source map data and derived route database remain available under [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). The map needs no API key or network connection.
 

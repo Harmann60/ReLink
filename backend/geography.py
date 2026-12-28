@@ -92,8 +92,11 @@ class Roads:
             suffix = suffix[1:]
         return ()
 
-    def route(self, origin, goal, blocked=None):
-        """A* over incoming edges and turn histories. Close a segment in both directions."""
+    def route(self, origin, goal, blocked=None, *, closures=()):
+        """A* over incoming edges and turn histories. Close each segment in both directions."""
+        cuts = {edge for a, b in closures for edge in ((a, b), (b, a))}
+        if blocked is not None:
+            cuts.update((blocked, blocked[::-1]))
         start = (origin, -1, ())
         queue = [(0, 0, start)]
         costs, parents = {start: 0}, {}
@@ -110,7 +113,7 @@ class Roads:
                     state = parent
                 return steps[::-1]
             for v, way, length in self.edges.get(u, ()):
-                if v == prev or blocked in ((u, v), (v, u)):
+                if v == prev or (u, v) in cuts:
                     continue
                 updated = self.advance(history, u, way)
                 if updated is None:

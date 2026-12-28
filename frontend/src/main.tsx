@@ -58,6 +58,7 @@ import { Compare } from './Comparison'
 import './recovery.css'
 import './studio.css'
 import './opening.css'
+import { StreetTest } from './StreetTest'
 import { RouteAudit } from './RouteAudit'
 import './audit.css'
 import { FieldPlanner } from './FieldPlanner'
@@ -71,7 +72,7 @@ const networks: Network[] = data.map(validateNetwork)
 const winter = snowDrill(networks.find(n => n.id === 'kalpa')!)
 const maps = [...networks, winter]
 const sceneId = (n: Network) => n.preset ?? n.id
-type Modal = 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Route audit' | 'First road challenge' | null
+type Modal = 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
 
 function Brand() {
   return (
@@ -290,7 +291,7 @@ function App() {
             </h2>
             {geographic ? (
               <div className="audit-link">
-                Simulated drill
+                <button onClick={() => open('Street test')}><GitFork /> Street test</button>
                 <button onClick={() => open('Route audit')}><Route /> Route audit</button>
               </div>
             ) : <p>Fictional network · Classroom simulation</p>}
@@ -684,6 +685,8 @@ function App() {
             <LiveDrill n={n} cfg={cfg} original={plan} hour={t}/>
           ) : modal === 'First road challenge' ? (
             <Challenge n={n} cfg={cfg} />
+          ) : modal === 'Street test' ? (
+            <StreetTest n={n} cfg={cfg} />
           ) : modal === 'Route audit' ? (
             <RouteAudit n={n} cfg={cfg} />
           ) : modal === 'Field planner' ? (

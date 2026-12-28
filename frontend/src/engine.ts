@@ -143,13 +143,21 @@ export function solve(n: Network, cfg: Config): Plan[] {
   const largest = fastest.slice().sort((a, b) => after[a].isolated - after[b].isolated)
   const second = evaluate(n, cfg, schedule(largest, cfg), 'Largest first')
   let best: Plan = { ...first, strategy: 'ReLink' }
-  // Exhaustive search for <= 7 closures. No speculative savings or fixed list.
+  visitSchedules(n, cfg, jobs => {
+    const candidate = evaluate(n, cfg, jobs, 'ReLink')
+    if (better(candidate, best)) best = candidate
+  })
+  return [best, first, second]
+}
+
+// Visit distinct priority orders after the solver has validated the settings.
+export function visitSchedules(n: Network, cfg: Config, visit: (jobs: Job[]) => void) {
+  const ids = closed(n, cfg.mask)
   // Symmetric schedules can be skipped when all repairs run concurrently.
   const order: number[] = []
   function search(left: number) {
     if (!left) {
-      const candidate = evaluate(n, cfg, schedule(order, cfg), 'ReLink')
-      if (better(candidate, best)) best = candidate
+      visit(schedule(order, cfg))
       return
     }
     for (const i of ids) {
@@ -159,9 +167,10 @@ export function solve(n: Network, cfg: Config): Plan[] {
       order.pop()
     }
   }
-  if (ids.length > crews) search(mask)
-  return [best, first, second]
+  if (ids.length > cfg.crews) search(cfg.mask)
+  else visit(schedule(ids, cfg))
 }
+
 export function stateAt(plan: Plan, t: number) {
   let result = plan.timeline[0]
   for (const state of plan.timeline) {
