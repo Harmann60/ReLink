@@ -1,4 +1,4 @@
-import { villages } from './Masthead'
+import { villages } from './villages'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { X, Check, Minus, Plus } from 'lucide-react'
 import { closed, initial, type Config, type Network, type Plan } from './engine'

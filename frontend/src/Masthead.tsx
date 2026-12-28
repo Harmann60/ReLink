@@ -1,3 +1,4 @@
+import { villages as credits } from './villages'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUpRight, Flag, Pause, Play, MapPin } from 'lucide-react'
 import gsap from 'gsap'
@@ -15,17 +16,7 @@ import mountain from './photo-road.webp'
 import bridge from './photo-pune.webp'
 
 gsap.registerPlugin(ScrollTrigger)
-export const villages = [
-  { name: 'Kalpa', image: kalpa, author: 'Carlos Adampol Galindo', title: 'Kalpa (8512894537)',
-    file: 'Kalpa_(8512894537).jpg', license: 'CC BY-SA 2.0', path: 'by-sa/2.0',
-    alt: 'Late light above the rooftops of Kalpa and the Kinnaur Kailash range' },
-  { name: 'Nako', image: nako, author: 'Snotch', title: 'Nako Lake and Nako Village, Himachal Pradesh',
-    file: 'Nako_Lake_and_Nako_Village,_Himachal_Pradesh.jpg', license: 'CC BY 2.0', path: 'by/2.0',
-    alt: 'Nako village and poplars around the lake seen from the hillside' },
-  { name: 'Chitkul', image: chitkul, author: 'Shivendujha', title: 'Chitkul Kinnaur',
-    file: 'Chitkul_Kinnaur.jpg', license: 'CC BY-SA 4.0', path: 'by-sa/4.0',
-    alt: 'Snow-covered slopes on both sides of the valley at Chitkul' },
-]
+const villages = credits.map((v,i)=>({...v,image:[kalpa,nako,chitkul][i]}))
 const photos = {
   snow: { author: 'Motohiro Sunouchi', title: 'Kinnaur Kailash', file: 'Kinnaur_Kailash.jpg', license: 'Public domain' },
   kalpa: { author: 'Anusharma', title: 'Kinnaur way', file: 'Kinnaur_way.JPG', license: 'CC BY-SA 3.0' },

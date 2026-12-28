@@ -134,3 +134,44 @@ test('large search and tiny time budget never claim exhaustive status',()=>{
   assert.equal(solve(a,s).complete,false)
   assert.equal(solve(g,setup('Kalpa'),undefined,()=>{},0).complete,false)
 })
+
+test('regional CSV is strict and population, time and order inputs are bounded',()=>{
+  const s=tiny()
+  assert.throws(()=>loadFile(csv(setup('Pune')),fresh(s)))
+  assert.throws(()=>validate({...s,people:s.people.slice(1)}))
+  assert.throws(()=>validate({...s,trials:501}))
+  assert.throws(()=>validate({...s,manual:s.manual.map(()=>1)}))
+  for(const value of [-1,0,1e30,NaN]) {
+    s.roads[0].mode=value
+    assert.throws(()=>validate(s))
+  }
+})
+test('all clear and no facility are distinct outcomes',()=>{
+  const s=tiny()
+  s.roads.forEach(r=>r.state=0)
+  assert.equal(solve(g,s).plan.end,0)
+  s.sites.fill(-1)
+  const p=solve(g,s).plan
+  assert.equal(p.unfinished,1)
+  assert.equal(p.frames[0].isolated,110)
+})
+test('frozen graphs never double book, exceed fuel or traverse a blocked approach',()=>{
+  for(const region of regions) {
+    const a=graph(region),s=setup(region)
+    s.crews[1].enabled=true
+    const study=solve(a,s)
+    for(const p of study.plans) {
+      const free=[0,0,0], fuel=s.crews.map(c=>c.fuel)
+      for(const j of p.jobs){
+        const mask=p.frames.find(f=>f.at===j.depart)!.mask
+        assert.ok(j.path.every(i=>!(mask & (1<<i))))
+        assert.ok(j.depart>=free[j.crew])
+        free[j.crew]=j.end
+        fuel[j.crew]-=j.use
+        assert.ok(fuel[j.crew]>=0)
+      }
+      const integral=p.frames.slice(1).reduce((v,f,i)=>v+(f.at-p.frames[i].at)*p.frames[i].isolated,0)
+      assert.equal(integral/60,p.isolation)
+    }
+  }
+})

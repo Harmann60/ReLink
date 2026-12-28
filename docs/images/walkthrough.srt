@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:04,000
+Four roads are blocked near Kalpa. Which one would you clear first?
+
+2
+00:00:04,000 --> 00:00:07,000
+Choose a local network. Each exercise uses mapped roads and simulated closures.
+
+3
+00:00:07,000 --> 00:00:10,000
+Chitkul, Nako, Sangla and Pooh each have their own local road model.
+
+4
+00:00:10,000 --> 00:00:15,000
+In Kalpa, clearing Peo town road first restores access for 3,400 people.
+
+5
+00:00:15,000 --> 00:00:20,000
+Compare two priorities at the same minute. Both use the same crew and equipment.
+
+6
+00:00:20,000 --> 00:00:25,000
+Emergency first cuts the wait at Chungling from 900 to 320 minutes.
+
+7
+00:00:25,000 --> 00:00:26,000
+Move the clock forward to see which communities regain access.
+
+8
+00:00:26,000 --> 00:00:27,000
+Move the clock forward to see which communities regain access.
+
+9
+00:00:27,000 --> 00:00:28,000
+Move the clock forward to see which communities regain access.
+
+10
+00:00:28,000 --> 00:00:29,000
+Move the clock forward to see which communities regain access.
+
+11
+00:00:29,000 --> 00:00:33,000
+Replan from this minute. The crew keeps its work and position.
+
+12
+00:00:33,000 --> 00:00:38,000
+Explore uncertainty with paired simulations. These are hypothetical risks.
+
+13
+00:00:38,000 --> 00:00:43,000
+Export the schedule and assumptions for human review. ReLink never dispatches crews.
