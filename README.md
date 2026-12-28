@@ -31,7 +31,7 @@ Open **Pune floods → Live drill → History** to explore three stages of the J
 
 ## Try the first road challenge
 
-Open **Challenge** on the Kinnaur snowfall scene. Pick the road you would clear with one crew and select **Reveal result**. The simulator gives every first move its best possible follow-up order. Toggle **Your pick** and **ReLink** to compare hospital access at the same hour.
+Choose **Pick the first road** on the Kinnaur snowfall scene. Pick the road you would clear with one crew and select **Compare my choice**. The simulator gives every first move its best possible follow-up order. Toggle **Your pick** and **ReLink** to compare hospital access at the same hour.
 
 Try **Chungling road**. It takes two hours to clear, but Chini approach is still blocked. At hour three, all 6,770 simulated residents are still waiting. Starting with **Peo town road** leaves 3,370 waiting. Across both 12-hour schedules, the difference is **8,980 person-hours**.
 
@@ -41,7 +41,7 @@ Read the [experiment and demo guide](docs/M6-REPORT.md) or reproduce the compari
 
 ## Clear the snow in Kinnaur
 
-**Kinnaur · Snowfall** opens by default. Start the simulation with one snowplough and four blocked roads. Open **Comparison → Biggest gap · 3h**. Clearing Peo town road first reconnects 3,400 simulated residents by hour three. Clearing the shortest road first leaves all 6,770 waiting at that point. Select either count to replay that hour on the map.
+**Kinnaur · Snowfall** opens by default. Start the simulation with one snowplough and four blocked roads. Open **Comparison → Largest gap · 3h**. Clearing Peo town road first reconnects 3,400 simulated residents by hour three. Clearing the shortest road first leaves all 6,770 waiting at that point. Select either count to replay that hour on the map.
 
 The [snow drill](frontend/src/winter.ts) uses the same seven corridors around Kalpa and Reckong Peo as the landslide drill. Its closure locations and clearing times are classroom assumptions. **Edit scenario** lets you change them. The simulator sends the selected closures and times to the optimizer on the `kalpa` network and can also solve the drill offline. It has no live weather or road status feed.
 
@@ -55,9 +55,9 @@ The [geographic audit](docs/M5-REPORT.md) checks 14 road origins and 42 closures
 
 ## Compare recovery hour by hour
 
-Select **Kinnaur · Landslides**, open **Comparison** and choose **Biggest gap · 4h**. At that hour 4,220 simulated residents remain isolated under ReLink and 8,500 under Shortest first. Select a strategy’s count to replay that moment on the map. In Pune, choose **People on detours** to see how two plans that tie on isolation can still produce different journeys.
+Select **Kinnaur · Landslides**, open **Comparison** and choose **Largest gap · 4h**. At that hour 4,220 simulated residents remain isolated under ReLink and 8,500 under Shortest first. Select a strategy’s count to replay that moment on the map. In Pune, choose **People on detours** to see how two plans that tie on isolation can still produce different journeys.
 
-The [Bklit UI](https://github.com/bklit/bklit-ui) step chart changes only when repairs finish. Move the pointer to inspect each hour, click or tap to pin it, or use the keyboard slider. **Biggest gap** pins the earliest hour with the widest spread across the displayed plans, including any manual plan. It disappears when all curves agree. Replaying beyond a plan’s finish opens its final state. The solver and CSV use the original event timeline.
+The [Bklit UI](https://github.com/bklit/bklit-ui) step chart changes only when repairs finish. Move the pointer to inspect each hour, click or tap to pin it, or use the keyboard slider. **Largest gap** pins the earliest hour with the widest spread across the displayed plans, including any manual plan. It disappears when all curves agree. Replaying beyond a plan’s finish opens its final state. The solver and CSV use the original event timeline.
 
 ## Try the Pune flood drill
 
@@ -256,7 +256,15 @@ cp frontend/dist/index.html ReLink.html
 
 ## Map data and limitations
 
-The three opening scenes are AI-generated illustrations of the drills. The route data comes from the sources below.
+The opening uses three photographs from Wikimedia Commons. They show the places where the drills are set. The events, closures and snowfall animation are simulated.
+
+| Scene | Photograph and photographer | Image licence |
+| --- | --- | --- |
+| Snowfall | [Kinnaur Kailash](https://commons.wikimedia.org/wiki/File:Kinnaur_Kailash.jpg), Motohiro Sunouchi (snotch), 1999 | Public domain |
+| Landslides | [Kinnaur way](https://commons.wikimedia.org/wiki/File:Kinnaur_way.JPG), Anusharma, 2010 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Floods | [Evening on confluence of Mula-Mutha river banks, Bund Garden, Pune](https://commons.wikimedia.org/wiki/File:Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg), RTmhasvai, 2023 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+The photographs were resized, converted to WebP and framed responsively. Each copy retains the licence shown above. The offline file includes the photographs and fonts. The route preview uses the drill geometry from OpenStreetMap via OSRM.
 
 **Pune Central** covers ten corridors. **Kinnaur** covers seven links around Kalpa and Reckong Peo in Himachal Pradesh. The other three scenarios, **Valley**, **Pune** and **Two roads**, are fictional teaching networks.
 

@@ -39,6 +39,7 @@ const libs = [
   'internmap',
   'lucide-react',
   '@fontsource-variable/inter',
+  '@fontsource/mukta',
 ]
 const text = libs
   .map((name) => {

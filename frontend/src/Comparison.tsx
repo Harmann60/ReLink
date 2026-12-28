@@ -8,8 +8,8 @@ import { number } from './MapView'
 import './comparison.css'
 
 const styles = [
-  { stroke: '#057366', strokeWidth: 3.8, strokeDasharray: undefined },
-  { stroke: '#bb551a', strokeWidth: 2.8, strokeDasharray: '9 6' },
+  { stroke: '#b7430c', strokeWidth: 3.8, strokeDasharray: undefined },
+  { stroke: '#236c63', strokeWidth: 2.8, strokeDasharray: '9 6' },
   { stroke: '#3959c0', strokeWidth: 2.5, strokeDasharray: '2 6' },
   { stroke: '#984483', strokeWidth: 2.4, strokeDasharray: '12 4 2 4' },
 ]
@@ -99,7 +99,7 @@ export function Compare({ n, plans, currentTime, replay }: Props) {
         ) : gap !== null && (
           <button className="gap-jump" onClick={() => pin(gap)}
             title="First hour with the largest difference between plans">
-            Biggest gap · {gap}h <ChevronRight />
+            Largest gap · {gap}h <ChevronRight />
           </button>
         )}
       </div>

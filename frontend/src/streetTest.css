@@ -3,7 +3,7 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(352px, 1fr);
   gap: 26px;
 }
-.street-test .street-export { color: var(--green); gap: 7px; font-weight: 600; min-height: 34px; }
+.street-test .street-export { color: var(--accent); gap: 7px; font-weight: 600; min-height: 34px; }
 .street-test .audit-plot { min-height: clamp(235px, 36dvh, 380px); }
 .street-test .audit-map { border-radius: 0 0 9px 9px; }
 .street-choices { display: grid; grid-template-columns: 1fr 1fr; }
@@ -20,7 +20,7 @@
 .street-choices button[aria-pressed=true] { background-color: var(--ink); color: white; }
 .street-clock, .street-origin, .street-origin label { display: flex; gap: 10px; align-items: center; font-size: 13px; }
 .street-clock { font-weight: 640; padding: 12px 0; }
-.street-clock input { flex: 1; min-width: 0; accent-color: var(--green); cursor: pointer; }
+.street-clock input { flex: 1; min-width: 0; accent-color: var(--accent); cursor: pointer; }
 .street-clock span, .street-origin, .street-grid p, .street-notes { color: var(--muted); }
 .street-origin select { border: 1px solid #becdd3; border-radius: 6px; color: var(--ink); font-weight: 580; padding: 6px; }
 .street-result > strong { display: block; letter-spacing: -.04em; font-size: clamp(23px, 3vw, 30px); line-height: 1.1; }
@@ -29,8 +29,8 @@
 .street-result :is(td,th) { padding: 11px 6px; overflow-wrap: anywhere; }
 .street-result tbody th { background-color: transparent; color: var(--ink); padding-left: 0; }
 .street-result small { display: block; color: var(--muted); font-weight: 450; font-size: 11px; }
-.street-scores tr > :last-child, .street-risk tbody tr:last-child > * { color: #075f54; font-weight: 610; background: #eaf7f2; }
-.street-test summary { color: var(--green); font-size: 13px; font-weight: 610; cursor: pointer; padding: 4px 0; }
+.street-scores tr > :last-child, .street-risk tbody tr:last-child > * { color: var(--accent); font-weight: 610; background: var(--wash); }
+.street-test summary { color: var(--accent); font-size: 13px; font-weight: 610; cursor: pointer; padding: 4px 0; }
 .street-job { display: grid; grid-template-columns: 70px 1fr auto; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .street-notes { border-top: 1px solid var(--line); margin-top: 8px; }
 .street-test .audit-controls b, .street-grid .street-at { color: var(--ink); font-weight: 600; }
@@ -69,8 +69,8 @@
 
 .street-test .audit-toggle > div { border: 0; border-bottom: 1px solid #c5d1d6; border-radius: 0; padding: 0; }
 .street-test .audit-toggle button { border-radius: 0; border-bottom: 3px solid transparent; }
-.street-test .audit-toggle button[aria-pressed=true] { background: transparent; border-color: currentColor; color: var(--green); font-weight: 730; }
-.street-test .audit-toggle button:hover { color: var(--green); }
+.street-test .audit-toggle button[aria-pressed=true] { background: transparent; border-color: currentColor; color: var(--accent); font-weight: 730; }
+.street-test .audit-toggle button:hover { color: var(--accent); }
 @media(min-width: 841px) and (min-height: 710px) {
   .street-grid > div:first-child { align-self: start; position: sticky; top: 0; }
 }

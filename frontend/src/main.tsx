@@ -1,13 +1,13 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import {
+  Menu,
   BookOpen,
   Flag,
   FlaskConical,
   Download,
   ChartNoAxesColumn,
   ChevronDown,
-  Clock3,
   UsersRound,
   Route,
   Check,
@@ -21,7 +21,6 @@ import {
   Mountain,
   Snowflake,
   Building2,
-  Construction,
   TrendingDown,
   GitFork,
   StepForward,
@@ -78,7 +77,7 @@ function Brand() {
   return (
     <div className="brand">
       <svg viewBox="0 0 40 40" width={38} height={38} aria-hidden="true">
-        <path fill="#ffae41" d="M1 34 14 6h8L9 34zm12 0L26 6h8L21 34zm13 0 5-11 6 11z" />
+        <path fill="var(--signal)" d="M1 34 14 6h8L9 34zm12 0L26 6h8L21 34zm13 0 5-11 6 11z" />
       </svg>
       ReLink
     </div>
@@ -139,6 +138,25 @@ function App() {
   const [notice, tell] = useState('')
   const [order, setOrder] = useState<number[] | null>(null)
   const [site, select] = useState(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!menuOpen) return
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Element && !event.target.closest('header .nav')) setMenuOpen(false)
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButton.current?.focus()
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [menuOpen])
   const [focus, setFocus] = useState(false)
   const { plans: standard, status } = useOptimizer(n, cfg)
   const [expanded, expand] = useState(false)
@@ -245,9 +263,17 @@ function App() {
   return (
     <div className={focus ? 'focus-mode' : 'dashboard'}>
       <header>
-        <div className="wrap nav">
+        <div className="wrap nav" onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
+        }}>
           <Brand />
-          <nav>
+          <button className="menu-button" aria-controls="main-menu" aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'} ref={menuButton}
+            onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+          <nav id="main-menu" aria-label="Main" className={menuOpen ? 'is-open' : ''}
+            onClick={() => setMenuOpen(false)}>
             <button className="active" onClick={scrollToMap}>
               <MapIcon />
               Simulator
@@ -266,14 +292,14 @@ function App() {
               How it works
             </button>
           </nav>
-          <button className="outline" onClick={() => download(n, cfg, plans)}>
+          <button className="outline" onClick={() => { setMenuOpen(false); download(n, cfg, plans) }}>
             <Download />
             Export CSV
           </button>
         </div>
       </header>
 
-      <Masthead map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
+      <Masthead n={n} mask={cfg.mask} map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
         challenge={plan.jobs.length > 1 ? () => open('First road challenge') : undefined}
         change={(id) => {
           const next = maps.findIndex(m => sceneId(m) === id)
@@ -331,11 +357,8 @@ function App() {
             </button>
           </div>
         </section>
-        <section className="card stats" aria-label="Scenario metrics">
+        <section className="stats" aria-label="Scenario metrics">
           <div>
-            <span className="icon red">
-              <Construction />
-            </span>
             <div>
               Blocked roads
               <b>
@@ -344,25 +367,16 @@ function App() {
             </div>
           </div>
           <div>
-            <span className="icon gold">
-              <UsersRound />
-            </span>
             <div>
               People isolated<b>{number(snap.isolated)}</b>
             </div>
           </div>
           <div>
-            <span className="icon blue">
-              <Route />
-            </span>
             <div>
               People on detours<b>{number(snap.detour)}</b>
             </div>
           </div>
           <div>
-            <span className="icon teal">
-              <Clock3 />
-            </span>
             <div>
               {winterDrill ? 'Clearing time left' : 'Repairs remaining'}
               <b>
@@ -531,7 +545,7 @@ function App() {
                   onChange={(e) => jump(Number(e.target.value))}
                   style={{
                     background:
-                      'linear-gradient(to right, #08796c ' +
+                      'linear-gradient(to right, var(--accent) ' +
                       (t / (plan.finish || 1)) * 100 +
                       '%, #e0e6e8 0)',
                   }}

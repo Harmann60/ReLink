@@ -118,7 +118,7 @@ export function Reports({ n, area, canClose, accept, selected }: {
   }
   return <>
     <h3>Report a blockage</h3>
-    <p>Local classroom inbox. Exchange a report file with the reviewer on another device. No public alert is sent.</p>
+    <p>Reports stay on this device. Download a report to share it for review. No public alert is sent.</p>
     <div className="live-fields">
       <label>Road<select value={road} onChange={e=>choose(Number(e.target.value))}>
         {area.roads.map(i=><option key={i} value={i}>{n.roads[i].name}</option>)}
@@ -128,7 +128,7 @@ export function Reports({ n, area, canClose, accept, selected }: {
       </select></label>
     </div>
     <div className="live-line">
-      <button className="primary" onClick={()=>add({network:n.id,road,cause,time:new Date().toISOString()})}>Submit report</button>
+      <button className="primary" onClick={()=>add({network:n.id,road,cause,time:new Date().toISOString()})}>Save report</button>
       <label className="live-import"><Upload size={15}/> Import report<input type="file" accept=".json" onChange={async e=>{
         const input=e.target, file=input.files?.[0]
         input.value=''
@@ -141,6 +141,7 @@ export function Reports({ n, area, canClose, accept, selected }: {
     </div>
     <p role="status">{message}</p>
     <hr/><h3>Pending review · {queue.length}</h3>
+    {queue.length === 0 && <p>No reports awaiting review.</p>}
     {queue.map((report,i)=><div className="live-review" key={report.road+report.time}>
       <strong>{n.roads[report.road].name} · {report.cause}</strong>
       <p>{new Date(report.time).toLocaleString()} · Device time</p>

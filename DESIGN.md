@@ -3,22 +3,22 @@ version: alpha
 name: ReLink
 description: A map-led simulator for comparing road repairs and hospital access.
 colors:
-  primary: "#057366"
+  primary: "#B7430C"
   on-primary: "#FFFFFF"
-  surface: "#F4F7F8"
-  on-surface: "#142838"
+  surface: "#FFFFFF"
+  on-surface: "#102338"
   muted: "#586A7B"
-  horizon: "#101812"
-  highlight: "#FFAE41"
+  horizon: "#102338"
+  highlight: "#FF884F"
   blocked: "#DB4939"
   open: "#526777"
   repaired: "#00876F"
   route: "#3156CE"
 typography:
   headline:
-    fontFamily: Inter Variable
-    fontSize: 104px
-    fontWeight: 610
+    fontFamily: Mukta
+    fontSize: 132px
+    fontWeight: 700
     lineHeight: 0.99
     letterSpacing: -0.065em
   body:
@@ -37,19 +37,19 @@ rounded:
 
 ## Overview
 
-Start with a decision about which road to repair. Open on a full-bleed winter view of Kinnaur. Frame the orange snowplough on the right, with the title over the valley to the left. Keep the landslide and Pune flood scenes alongside the winter drill. In the simulator, give the map and the repair queue priority.
+Start with a decision about which road to repair. Open on a full-bleed winter view of Kinnaur. Keep the sunlit peak clear above the title. Use real, credited photographs of Kinnaur Kailash, the cliff road and Pune’s riverfront. Keep the landslide and Pune flood scenes alongside the winter drill. In the simulator, give the map and the repair queue priority.
 
 ## Colors
 
-Overlay white navigation and a white headline on the scene. Repeat the truck’s safety orange in the launch action and selected drill. Keep teal in the simulator. On the map, draw blocked roads as dashed red lines, open roads in slate, completed repairs in green and the selected hospital route in blue. Pair color with a line style, icon or text.
+Overlay white navigation and a white headline on the scene. Use orange for primary actions and the selected drill. Pair the bright shade with navy on dark photographs and use burnt orange with white in the simulator. On the map, draw blocked roads as dashed red lines, open roads in slate, completed repairs in green and the selected hospital route in blue. Pair color with a line style, icon or text.
 
 ## Typography
 
-Use Inter Variable with tabular numerals so values stay aligned as the clock advances. Set Kinnaur in italic serif in the winter title and the final word in italic serif in the other scenes. Scale the opening question with the viewport and keep community names legible at mobile widths.
+Use Inter Variable with tabular numerals so values stay aligned as the clock advances. Use Mukta Bold for headings, with the place name as the largest type on the page. Scale the name with the viewport and keep community names legible at mobile widths.
 
 ## Layout
 
-Keep the scenario switcher along the bottom of the landscape. The first road challenge pairs a dark schematic with a light decision panel. Show the recommendation only after a choice. Stack the panels on phones and keep the scoring explanation beside the result. Place the queue beside the map on desktop and below it on narrow screens. Keep playback controls beside the timeline. Give the map the full viewport during presentation mode. In Live drill, keep a shared time control under the geographic map. Use a white dispatch sheet next to the map on wide screens and stack it below on phones. In terrain view draw the elevation mesh with a dark backdrop. The printable plan uses a light map, direct labels and a chronological list of jobs.
+Keep the three scenario choices along the bottom of the landscape. Use the real corridor shapes for the map shortcut. The first road challenge pairs a dark schematic with a light decision panel. Show the recommendation only after a choice. Stack the panels on phones and keep the scoring explanation beside the result. Place the queue beside the map on desktop and below it on narrow screens. Keep playback controls beside the timeline. Give the map the full viewport during presentation mode. In Live drill, keep a shared time control under the geographic map. Use a white dispatch sheet next to the map on wide screens and stack it below on phones. In terrain view draw the elevation mesh with a dark backdrop. The printable plan uses a light map, direct labels and a chronological list of jobs.
 
 ## Elevation & Depth
 
@@ -57,7 +57,7 @@ Use thin borders to separate controls. Reserve shadows for overlays that sit abo
 
 ## Shapes
 
-Use modest corner radii on controls. Keep labels short and let the map markers carry location information.
+Use small corner radii on controls and simple rules between metrics. Keep labels short and let the map markers carry location information.
 
 ## Motion
 
