@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useState } from 'react'
 import {
   ArrowDown,
@@ -34,6 +35,7 @@ export function OrderEditor({
   seed: number[]
   apply: (roads: number[]) => void
 }) {
+  const tx=useCopy()
   const [order, setOrder] = useState(seed)
   const mine = manualPlan(n, cfg, order)
   function move(index: number, dir: number) {
@@ -55,8 +57,7 @@ export function OrderEditor({
     <>
       <div className="dlg-content order-editor">
         <p>
-          Move a repair up or down to change priority. Compare the total time residents spend
-          isolated.{' '}
+          {tx("Move a repair up or down to change priority. Compare the total time residents spend isolated.")}{' '}
           {cfg.crews > 1
             ? 'The next available crew takes the next job.'
             : 'One crew works through your list in order.'}
@@ -68,7 +69,7 @@ export function OrderEditor({
               <div className="job-name">
                 <b>{n.roads[road].name}</b>
                 <small>
-                  Crew {crew + 1} · {start}–{end} h
+                  {tx("Crew")} {crew + 1} · {start}–{end} h
                 </small>
               </div>
               {[-1, 1].map((d) => (
@@ -86,28 +87,28 @@ export function OrderEditor({
         </div>
         <div className="score-box" aria-live="polite">
           <div>
-            <small>My plan</small>
-            <b>{number(mine.isolation)} person-hours</b>
+            <small>{tx("My plan")}</small>
+            <b>{number(mine.isolation)} {tx("person-hours")}</b>
           </div>
           <div>
             <small>ReLink</small>
-            <b>{number(best.isolation)} person-hours</b>
+            <b>{number(best.isolation)} {tx("person-hours")}</b>
           </div>
           <p>{result}</p>
         </div>
         {!isolation && delay > 0 && (
           <small>
-            One unit equals one extra travel minute for one resident over one hour of exposure.
+            {tx("One unit equals one extra travel minute for one resident over one hour of exposure.")}
           </small>
         )}
       </div>
       <div className="row dlg-actions">
         <button className="text" onClick={() => setOrder(best.jobs.map((j) => j.road))}>
-          Use ReLink order
+          {tx("Use ReLink order")}
         </button>
         <button className="primary" onClick={() => apply(order)}>
           <Check />
-          Use my plan
+          {tx("Use my plan")}
         </button>
       </div>
     </>
@@ -124,6 +125,7 @@ type RecoveryProps = {
 }
 
 export function RouteDetail({ n, plan, t, site, jump, select }: RecoveryProps) {
+  const tx=useCopy()
   const node = n.nodes[site]
   const route = hospitalRoute(n, stateAt(plan, t).mask, site)
   const usual = n.times[0]![site]
@@ -133,7 +135,7 @@ export function RouteDetail({ n, plan, t, site, jump, select }: RecoveryProps) {
       <div className="route-head">
         <Route size={17} />
         <strong>{node.name}</strong>
-        <span>{number(node.population)} residents</span>
+        <span>{number(node.population)} {tx("residents")}</span>
         <button aria-label="Clear route" onClick={() => select(0)}>
           <X />
         </button>
@@ -141,7 +143,7 @@ export function RouteDetail({ n, plan, t, site, jump, select }: RecoveryProps) {
       <div className="route-body">
         <div aria-live="polite">
           <b>{route ? route.minutes + ' min to hospital' : 'No open route'}</b>
-          <span> · {usual} min normally</span>
+          <span> · {usual} {tx("min normally")}</span>
           {route ? (
             <div className="via">
               {route.nodes.map((id, i) => (
@@ -155,7 +157,7 @@ export function RouteDetail({ n, plan, t, site, jump, select }: RecoveryProps) {
             next && (
               <p>
                 {next.reopened.map((i) => n.roads[i].name).join(' + ')}{' '}
-                {next.reopened.length === 1 ? 'reopens' : 'reopen'} at hour {next.at}.
+                {next.reopened.length === 1 ? 'reopens' : 'reopen'} {tx("at hour")} {next.at}.
               </p>
             )
           )}
@@ -171,6 +173,7 @@ export function RouteDetail({ n, plan, t, site, jump, select }: RecoveryProps) {
 }
 
 export function AccessTimeline({ n, plan, t, site, jump, select }: RecoveryProps) {
+  const tx=useCopy()
   const now = stateAt(plan, t)
   const duration = plan.finish || 1
   const events = plan.finish ? plan.timeline.slice(0, -1) : [now]
@@ -183,24 +186,24 @@ export function AccessTimeline({ n, plan, t, site, jump, select }: RecoveryProps
     <section className="card access">
       <div className="row access-heading">
         <div>
-          <h2>Hospital access by community</h2>
-          <p>Choose a location to trace its route. Select a time block to replay that point.</p>
+          <h2>{tx("Hospital access by community")}</h2>
+          <p>{tx("Choose a location to trace its route. Select a time block to replay that point.")}</p>
         </div>
         <span>
           <Clock3 size={15} />
           {recovery
-            ? 'Everyone has a route by hour ' + recovery
-            : 'Everyone has a route from the start'}
+            ? tx('Everyone has a route by hour ') + recovery
+            : tx('Everyone has a route from the start')}
         </span>
       </div>
       <div className="access-grid scale-row">
-        <span>Community</span>
+        <span>{tx("Community")}</span>
         <div>
           {plan.finish
             ? [0, 0.25, 0.5, 0.75, 1].map((f) => <span key={f}>{f * duration}h</span>)
             : 'No repairs scheduled'}
         </div>
-        <span>At {t}h</span>
+        <span>{tx("At")} {t}h</span>
       </div>
       {n.nodes.slice(1).map((v, index) => {
         const i = index + 1
@@ -237,15 +240,15 @@ export function AccessTimeline({ n, plan, t, site, jump, select }: RecoveryProps
               <i style={{ left: (t / duration) * 100 + '%' }} />
             </div>
             <span className={'state-' + status(now.mask, i)}>
-              {mins < 0 ? 'Isolated' : mins + ' min'}
+              {mins < 0 ? tx('Isolated') : mins + ' '+tx('min')}
             </span>
           </div>
         )
       })}
       <div className="access-caption">
-        <span>Isolated</span>
-        <span>Detour</span>
-        <span>Usual route time</span>
+        <span>{tx("Isolated")}</span>
+        <span>{tx("Detour")}</span>
+        <span>{tx("Usual route time")}</span>
       </div>
     </section>
   )

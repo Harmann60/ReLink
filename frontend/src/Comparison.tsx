@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useMemo, useState, type PointerEvent } from 'react'
 import { Grid, Line, LineChart, XAxis, YAxis, useChartStable } from '@bklit/ui'
 import { curveStepAfter } from 'd3-shape'
@@ -67,6 +68,7 @@ interface Props {
 }
 
 export function Compare({ n, plans, currentTime, replay }: Props) {
+  const tx=useCopy()
   const [field, choose] = useState<Metric>(plans[0].timeline[0].isolated ? 'isolated' : 'detour')
   const data = useMemo(() => recoverySeries(plans, field), [plans, field])
   const labels = useMemo(() => data.map(point => elapsedHour(point.date) + 'h'), [data])
@@ -88,18 +90,18 @@ export function Compare({ n, plans, currentTime, replay }: Props) {
         <div className="compare-metric" role="group" aria-label="Comparison metric">
           {(['isolated', 'detour'] as const).map(key => (
             <button key={key} aria-pressed={field === key} onClick={() => { choose(key); setPinned(false) }}>
-              {metrics[key]}
+              {tx(metrics[key])}
             </button>
           ))}
         </div>
         {pinned && hasValues ? (
           <button className="gap-jump" onClick={() => setPinned(false)}>
-            <PinOff /> Unpin hour {hour}
+            <PinOff /> {tx("Unpin hour")} {hour}
           </button>
         ) : gap !== null && (
           <button className="gap-jump" onClick={() => pin(gap)}
             title="First hour with the largest difference between plans">
-            Largest gap · {gap}h <ChevronRight />
+            {tx("Largest gap ·")} {gap}h <ChevronRight />
           </button>
         )}
       </div>
@@ -120,7 +122,7 @@ export function Compare({ n, plans, currentTime, replay }: Props) {
             </LineChart>
           </div>
           <div className="inspect-time">
-            <b>Hour {hour}</b>
+            <b>{tx("Hour")} {hour}</b>
             <button title="Previous comparison hour" disabled={!hour} onClick={() => pin(hour - 1)}><ChevronLeft /></button>
             <input type="range" min={0} max={last} step={1} value={hour}
               aria-label="Comparison hour" aria-valuetext={'Hour ' + hour + '. ' + metrics[field] + '. ' + readout}
@@ -135,44 +137,44 @@ export function Compare({ n, plans, currentTime, replay }: Props) {
                 <button key={plan.strategy} onClick={() => replay(i, at)} title={label}
                   aria-label={label + ', ' + number(active[plan.strategy]!) + ' ' + metrics[field].toLowerCase()}>
                   <span><svg width="26" height="6" aria-hidden="true"><path d="M0 3H26" {...styles[i]} /></svg>
-                    {plan.strategy}</span>
+                    {tx(plan.strategy)}</span>
                   <strong>{number(active[plan.strategy]!)}</strong>
                   <ArrowUpRight />
                 </button>
               )
             })}
           </div>
-          <small>Select a plan to replay it on the map.{plans.some(plan => plan.finish < hour) &&
+          <small>{tx("Select a plan to replay it on the map.")}{plans.some(plan => plan.finish < hour) &&
             ' Finished plans open at their last hour.'}</small>
         </>
       ) : (
         <p className="empty-curve">{field === 'isolated' ? 'Everyone has a route throughout.' :
           'No residents use a detour during this simulation.'}</p>
       )}
-      <h3>Full schedule</h3>
+      <h3>{tx("Full schedule")}</h3>
       <div className="scroll">
         <table>
           <thead><tr>
-            <th>Strategy</th><th>Isolation<br />(person-hours)</th><th>Detour burden¹</th><th>All repairs</th>
+            <th>{tx("Strategy")}</th><th>{tx("Isolation")}<br />{tx("(person-hours)")}</th><th>{tx("Detour burden¹")}</th><th>{tx("All repairs")}</th>
           </tr></thead>
           <tbody>
             {plans.map((p, i) => <tr key={p.strategy}>
-              <td><i style={{ background: styles[i].stroke }} />{p.strategy}</td>
+              <td><i style={{ background: styles[i].stroke }} />{tx(p.strategy)}</td>
               <td>{number(p.isolation)}</td><td>{number(p.delay)}</td><td>{p.finish} h</td>
             </tr>)}
           </tbody>
         </table>
       </div>
-      <small>¹ Extra hospital travel minutes × residents × hours of exposure.</small>
+      <small>{tx("¹ Extra hospital travel minutes × residents × hours of exposure.")}</small>
       <details>
-        <summary>Repair orders</summary>
+        <summary>{tx("Repair orders")}</summary>
         {plans.map(p => (
           <div className="order" key={p.strategy}>
-            <b>{p.strategy}</b>
+            <b>{tx(p.strategy)}</b>
             {p.jobs.map(j => n.roads[j.road].name).join(' → ') || 'No repairs required'}
           </div>
         ))}
-        <small>The order shows dispatch priority. With multiple crews, repairs can overlap.</small>
+        <small>{tx("The order shows dispatch priority. With multiple crews, repairs can overlap.")}</small>
       </details>
     </div>
   )

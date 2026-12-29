@@ -1,21 +1,31 @@
+import {useText as useCopy} from './locale'
 import {useState} from 'react'
-import {useHindi} from './locale'
+import {useHindi,translate} from './locale'
 import areas from './ops/areas.json'
 import {snowSource,rainSource} from './live/events'
 import {readIncident,type Incident} from './incident'
 import {type Setup} from './ops/model'
 
 export const records=[
-  {title:'Nigulsari · NH-5',date:'8–17 Sep 2023',hazard:'Landslide',steps:[
+  {title:'Nigulsari · NH-5',date:'8–18 Sep 2023',hazard:'Landslide',steps:[
     {time:'8 Sep · 13:10 IST',fact:'The highway is reported blocked near Nigulsari. The disruption cuts road access towards Kinnaur and Spiti.',
       hi:'निगुलसरी के पास राष्ट्रीय राजमार्ग बंद होने की खबर है। किन्नौर और स्पीति की ओर संपर्क प्रभावित है।',
       source:'Telangana Today · ANI',link:'https://telanganatoday.com/himachal-pradesh-national-highway-5-blocked-due-to-landslide-near-nigulsari-in-kinnaur'},
+    {time:'8 Sep · 16:42 IST',fact:'The Tribune reports subsidence, stranded trucks and falling stones delaying machinery. The road had been stopped the previous night.',
+      hi:'सड़क धँसी, ट्रक फँसे और पत्थर गिरने से मशीनों का काम प्रभावित हुआ। पिछली रात से यातायात बंद था।',
+      source:'The Tribune',link:'https://www.tribuneindia.com/news/himachal/vehicular-movement-on-kunnaur-spiti-road-stopped-after-150-meters-road-sinks-near-negulsari-542468/'},
+    {time:'16 Sep · 12:50 IST',fact:'Some produce trucks have used the longer route through Sumdo, Kaza and Gramphu. There is no verified ambulance travel time.',
+      hi:'कुछ मालवाहक वाहन सुमदो, काज़ा और ग्राम्फू के लंबे रास्ते से गए। एम्बुलेंस के लिए यात्रा का समय अज्ञात है।',
+      source:'The Tribune',link:'https://www.tribuneindia.com/news/himachal/trucks-use-gramphu-road-to-transport-apple-peas-544867/amp'},
     {time:'17 Sep · morning',fact:'Pedestrians can cross. This does not establish that a vehicle can pass.',
       hi:'पैदल मार्ग खुला। वाहनों के लिए रास्ता खुलने की पुष्टि नहीं हुई।',
       source:'Hindustan Times · PTI, retrospective',link:'https://www.hindustantimes.com/cities/nh-5-in-himachal-pradesh-reopens-10-days-after-being-blocked-due-to-landslide-101694946939938.html'},
     {time:'17 Sep · by 16:21 IST',fact:'One-way traffic has resumed. Vehicle classes, capacity and time of full two-way release remain unknown.',
       hi:'एकतरफ़ा यातायात शुरू हुआ। वाहन श्रेणी और पूर्ण बहाली का समय अज्ञात है।',
-      source:'Hindustan Times · PTI',link:'https://www.hindustantimes.com/cities/nh-5-in-himachal-pradesh-reopens-10-days-after-being-blocked-due-to-landslide-101694946939938.html'}]},
+      source:'Hindustan Times · PTI',link:'https://www.hindustantimes.com/cities/nh-5-in-himachal-pradesh-reopens-10-days-after-being-blocked-due-to-landslide-101694946939938.html'},
+    {time:'18 Sep · 11:26 IST',fact:'A later account places vehicle release around 13:00 on 17 September. Outbound produce moved before inbound supplies. Passing space was still limited.',
+      hi:'बाद की रिपोर्ट के अनुसार 17 सितंबर को लगभग दोपहर एक बजे पहले फल ले जा रहे वाहन निकले, फिर आपूर्ति वाले वाहन आए। रास्ता संकरा था।',
+      source:'The Tribune',link:'https://www.tribuneindia.com/news/himachal/road-connectivity-to-kinnaur-via-nh-5-restored-after-10-days-545298'}]},
   {title:'Khab Sangam · Kinnaur',date:'25 Dec 2024',hazard:'Snow',steps:[
     {time:'25 Dec · 19:07 IST',fact:'A statewide update reports 226 road closures after snow and names Khab Sangam among the affected stretches. The count covers all Himachal Pradesh.',
       hi:'बर्फ़ के बाद पूरे हिमाचल में 226 सड़कें बंद होने की खबर है। खाब संगम भी प्रभावित है।',
@@ -26,6 +36,7 @@ export const records=[
       source:'NDRF press note',link:'https://ndrf.gov.in/en/pressrelease/ndrf-conducted-sar-operation-after-flash-flood-kangra-district-himachal-pradesh.html'}]}
 ]
 export function HistoryLab({run}:{run:()=>void}) {
+  const tx=useCopy()
   const hi=useHindi()
   const [index,pick]=useState(0),[stage,seek]=useState(0),[choice,choose]=useState<string[]>([])
   const [local,store]=useState<Incident>(),[error,say]=useState('')
@@ -38,12 +49,12 @@ export function HistoryLab({run}:{run:()=>void}) {
     <p>{item===local?(hi?'स्थानीय फ़ाइल · अपुष्ट · UTC':'Local observations · unverified · UTC'):hi?'प्रकाशित सूचनाएँ · समय भारतीय मानक समय में':'Published reports · all times IST'}</p>
     <div className="case-columns"><div>
       {list.map((item,i)=><button key={i} aria-pressed={i===index} onClick={()=>{pick(i);seek(0);choose([])}}>
-        <b>{item.title}</b><span>{item.date} · {item.hazard}</span></button>)}
+        <b>{item.title}</b><span>{item.date} · {translate(item.hazard,hi)}</span></button>)}
       <details className="incident-import"><summary>{hi?'घटना दर्ज करें':'Load a local record'}</summary>
-        <p>JSON · up to 100 observations in UTC order. Exclude personal details. Local records stay in this view only.</p>
+        <p>{tx("JSON · up to 100 observations in UTC order. Exclude personal details. Local records stay in this view only.")}</p>
         <a download="ReLink-incident.json" href={'data:application/json,'+encodeURIComponent(JSON.stringify({
           title:records[0].title,hazard:records[0].hazard,steps:[{...records[0].steps[0],time:'2023-09-08T07:40:00Z'}]
-        },null,2))}>Example JSON ↓</a>
+        },null,2))}>{tx("Example JSON ↓")}</a>
         <input type="file" aria-label="Incident JSON" accept=".json" onChange={async e=>{
           const file=e.target.files?.[0];e.target.value=''
           if(!file) return
@@ -58,7 +69,8 @@ export function HistoryLab({run}:{run:()=>void}) {
     </div><article>
       <h2>{item.title}</h2>
       <div className="reveal">{item.steps.map((_,i)=><span key={i} data-seen={i<=stage}/>)}</div>
-      <strong>{row.time}</strong>
+      {index===0 && <Corridor stage={stage}/>}
+      <strong>{hi?row.time.replace('morning','सुबह').replace('Sep','सितंबर').replace('Dec','दिसंबर').replace('Jul','जुलाई'):row.time}</strong>
       <p>{hi&&row.hi?row.hi:row.fact}</p>
       <a href={row.link} target="_blank" rel="noreferrer">{row.source} ↗</a>
       <h3>{hi?'आप क्या दर्ज करेंगे?':'What would you record at this point?'}</h3>
@@ -71,7 +83,7 @@ export function HistoryLab({run}:{run:()=>void}) {
       </div>
       {choice.length>0 && <ol>{choice.slice(0,stage+1).map((c,i)=><li key={i}>{item.steps[i].time} · {options[+c]}</li>)}</ol>}
       <h3>{hi?'अधूरी जानकारी':'Evidence gaps'}</h3>
-      {item===local?<p>Check observation times, source quality and missing events independently. Imported reports do not change simulations.</p>:<>
+      {item===local?<p>{tx("Check observation times, source quality and missing events independently. Imported reports do not change simulations.")}</p>:<>
       <p>{hi?'बंद होने का सही समय, मशीनों की सूची, दलों की पाली और पूरी बहाली का समय उपलब्ध नहीं है।':
         'Exact closure time, machine assignments, shift logs and full reopening time are unknown. Times identify reports or broad event windows. The morning step is reconstructed from a later account.'}</p>
       <p>{hi?'ये स्थान अभ्यास के नक्शों से बाहर हैं। आपके निर्णय अभ्यास तक सीमित हैं।':
@@ -79,6 +91,22 @@ export function HistoryLab({run}:{run:()=>void}) {
       <button className="text" onClick={run}>{hi?'अलग अभ्यास खोलें':'Open a separate simulated exercise'} →</button>
     </article></div>
   </section>
+}
+// Topology only. State is attached solely to the reported crossing.
+function Corridor({stage}:{stage:number}){
+  const hi=useHindi()
+  const crossing=stage<3?(hi?'बंद':'Closed'):stage===3?(hi?'केवल पैदल':'On foot'):(hi?'एकतरफ़ा':'One way')
+  return <figure className="corridor">
+    <figcaption>{hi?'एनएच 5 · सांकेतिक मार्ग, दूरी अनुमानित भी नहीं':'NH-5 · reconstructed corridor, not to scale'}</figcaption>
+    <ol>{['Rampur','Chaura','Nigulsari','Tranda','Bhaba Nagar','Wangtu'].map((v,i)=>
+      <li key={v} className={i===2?'crossing':''}>{v}{i===2&&<strong>{crossing}</strong>}</li>)}</ol>
+    {stage>=2&&<p>{hi?'मालवाहक वाहनों का वैकल्पिक मार्ग':'Reported freight detour'} · Sumdo → Kaza → Gramphu</p>}
+    <details><summary>{hi?'स्थान और सीमाएँ':'Location and limits'}</summary>
+      <p><a href="https://www.openstreetmap.org/node/627290696" target="_blank" rel="noreferrer">Nigulsari · 31.55682° N, 77.88378° E · © OpenStreetMap contributors</a></p>
+      <p>{hi?'निर्देशांक गाँव के हैं। घटना का सटीक किलोमीटर और आसपास की सड़कों की स्थिति अज्ञात है।':'Village reference only. Exact chainage, adjacent links and safe access are unverified.'}</p>
+      <a href="https://hpccc.hp.gov.in/SCCC%20Reports/Landslide%20Inventory%20Mapping%202023%20HPFinal%20Report.pdf#page=38" target="_blank" rel="noreferrer">{hi?'हिमाचल की भूस्खलन सूची':'Himachal landslide inventory'} ↗</a>
+    </details>
+  </figure>
 }
 export function Provenance(){
   const hi=useHindi()
@@ -88,13 +116,24 @@ export function Provenance(){
     ...areas.map(v=>[v.name,'OpenStreetMap','28 Dec 2026',v.url,'ODbL · local sample, limited junctions']),
     ['Kalpa snow','HPSDMA','13–14 Jan 2019',snowSource,'Observation only · reuse terms unknown'],
     ['Pune rainfall','Punekar News','25 Jul 2024',rainSource,'Press account · link only'],
+    ['Kalpa · terrain','Mapzen / SRTM','—','https://github.com/tilezen/joerd/blob/master/docs/attribution.md','Terrarium z12 · 151 × 123 px · 1.2× relief'],
+    ['Kalpa · travel','ReLink','—','','Estimated travel times · road segment'],
+    ['Nigulsari · NH-5','The Tribune','8–18 Sep 2023',records[0].steps[1].link,'Published reports · crossing only'],
+    ['Kinnaur · 2011','Census of India','2014','https://censusindia.gov.in/nada/index.php/catalog/474','Village directory · candidate only'],
+    ['Kinnaur · 2011 PCA','Census of India','2011','https://censusindia.gov.in/nada/index.php/catalog/6225','Village population · candidate only'],
+    ['Kinnaur · hospital','District Kinnaur','—','https://hpkinnaur.nic.in/public-utility/regional-hospital-kinnaur/','Facility listing · candidate only'],
     ['Operations','ReLink team','28 Dec 2026','https://github.com/Harmann60/ReLink/blob/main/docs/SOURCES.md','Simulated closures, site roles, demand, resource limits and effort'],
     ['Road updates','User input','Save time only','','Unverified · local copy, rights unknown']
   ]
   return <section className="sources"><h2>{hi?'डेटा के स्रोत':'Data sources'}</h2>
-    <p>Dates identify snapshots or observations. Publication and subsequent revisions are unknown unless recorded by the source. No live verification.</p>
-    {rows.map(([name,source,date,url,terms])=><details key={name}><summary>{name} · {source}</summary>
-      <p>{date} · {terms}</p>{url&&<a href={url} target="_blank" rel="noreferrer">{source} ↗</a>}</details>)}
+    <p>{hi?'तारीखें उपलब्ध रिकॉर्ड या अवलोकन की हैं। कोई जानकारी लाइव नहीं है। खाली तारीख अज्ञात है।':'Dates identify snapshots or observations. A dash means unknown. No live verification.'}</p>
+    {rows.map(([name,source,date,url,terms])=>{
+      const state=terms.includes('candidate')?5:source==='User input'?4:source==='ReLink team'?3:source==='ReLink'?2:
+        terms.includes('ODbL')||source.includes('Mapzen')?1:0
+      return <details key={name}><summary>{name} · {source}</summary>
+      <b>{(hi?['प्रकाशित सूचना की पुष्टि','खुला भौगोलिक डेटा','अनुमानित','काल्पनिक','उपयोगकर्ता की जानकारी','अज्ञात · उपयोग नहीं हुआ']:
+        ['Verified publication only','Open geographical data','Estimated','Simulated','User-provided','Unknown · excluded'])[state]}</b>
+      <p>{date} · {terms}</p>{url&&<a href={url} target="_blank" rel="noreferrer">{source} ↗</a>}</details>})}
   </section>
 }
 export function policyNote(s:Setup,hi:boolean){

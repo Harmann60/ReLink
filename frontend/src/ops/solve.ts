@@ -21,7 +21,7 @@ function* orders(a:number[]):Generator<number[]> {
   for(const v of a) for(const rest of orders(a.filter(x=>x!==v))) yield [v,...rest]
 }
 export const searched=[0,1,2,6,7]
-export function solve(g:Graph,s:Setup,past?:Checkpoint,progress=(count:number)=>{void count},limit=1200) {
+export function solve(g:Graph,s:Setup,past?:Checkpoint,progress=(count:number)=>{void count},limit=1200,forceHeuristic=false) {
   const start=performance.now()
   const {simulate,reach,pool}=engine(g,s,past)
   const rng=random(s.seed), mask=closed(s)
@@ -67,7 +67,7 @@ export function solve(g:Graph,s:Setup,past?:Checkpoint,progress=(count:number)=>
     }
   }
   plans.slice().forEach(record)
-  const exact=pool.length<=7
+  const exact=!forceHeuristic && pool.length<=7
   let timedOut=false
   function consider(order:number[]) {
     if(!seen.has(order.join())) {
@@ -96,7 +96,8 @@ export function solve(g:Graph,s:Setup,past?:Checkpoint,progress=(count:number)=>
   const plan=plans[s.policy]
   const runtime=performance.now()-start
   const complete=exact && !timedOut
-  const outcomes=risk(g,s,plan,plans[4],past)
+  const baseline=s.policy===4?0:4
+  const outcomes={...risk(g,s,plan,plans[baseline],past),baseline}
   // Hold all other parameters fixed. Compare representative lists, without claiming a second full search.
   const offset=past?.jobs.length??0
   const sensitivity=(['low','mode','high'] as const).map(bound=>{
@@ -118,7 +119,10 @@ export function risk(g:Graph,s:Setup,plan:Plan,base:Plan,past?:Checkpoint) {
   const available=s.roads.flatMap((r,i)=>!r.state && !past?.jobs.some(j=>j.arrive>past.at && j.path.includes(i))?[i]:[])
   const cases=new Map<number,ReturnType<typeof engine>>()
   let extraClosures=0,stable=0,started=0
-  let meets=0,wins=0,paired=0,violations=0
+  let meets=0,wins=0,ties=0,paired=0,violations=0,late=0,conflicted=0
+  const reasons={urgent:0,maximum:0,budget:0,noAccess:0}
+  const histogram=[0,0,0,0,0]
+  const evens=[360,720,1080,1440]
   for(let k=0;k<s.trials;k++) {
     const storm=rng()*100<s.storm
     const duration=s.roads.map(({low,high,mode})=>{
@@ -141,16 +145,32 @@ export function risk(g:Graph,s:Setup,plan:Plan,base:Plan,past?:Checkpoint) {
       if(p.jobs[offset].road===plan.jobs[offset]?.road) stable++
     }
     if(p.faults.length) violations++
+    if(s.deadline && p.urgent>s.deadline) reasons.urgent++
+    if(s.maxWait && p.worst>s.maxWait) reasons.maximum++
+    if(s.budget && (p.cost>s.budget || p.faults.some(f=>f.includes('remaining budget')))) reasons.budget++
+    if(p.unfinished) reasons.noAccess++
     if(!p.unfinished) {
       p.waits.forEach((value,i)=>waits[i].push(value))
       times.push(p.end); isolation.push(p.isolation)
-      if(p.end<=s.finishBy && !p.faults.length) meets++
-      if(!q.unfinished) { paired++; if(p.isolation<=q.isolation) wins++ }
+      histogram[evens.filter(edge=>p.end>edge).length]++
+      if(p.faults.length) conflicted++
+      else if(p.end>s.finishBy) late++
+      else meets++
+      if(!p.faults.length && !q.unfinished && !q.faults.length) {
+        paired++
+        if(p.isolation<q.isolation) wins++
+        if(p.isolation===q.isolation) ties++
+      }
     }
   }
   times.sort((a,b)=>a-b)
   const n=times.length
-  return {extraClosures,started,stable,community:waits.map(a=>{
+  // Wilson interval describes finite Monte Carlo sampling error only.
+  const rate=meets/s.trials,z=1.95996398454,d=1+z*z/s.trials
+  const center=(rate+z*z/(2*s.trials))/d
+  const half=z*Math.sqrt(rate*(1-rate)/s.trials+z*z/(4*s.trials**2))/d
+  return {late,conflicted,reasons,incomplete:s.trials-n,feasible:n-conflicted,ties,losses:paired-wins-ties,histogram,
+    interval:[Math.max(0,center-half),Math.min(1,center+half)],extraClosures,started,stable,community:waits.map(a=>{
     a.sort((x,y)=>x-y)
     return {median:n?(a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2:null,p90:a[Math.ceil(.9*n)-1]??null,max:a.at(-1)??null}
   }),trials:s.trials,completed:n,meets,violations,paired,wins,mean:n?sum(times)/n:null,

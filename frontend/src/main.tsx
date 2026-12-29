@@ -1,3 +1,6 @@
+import {useText as useCopy} from './locale'
+import {useRemember,readPref,savePref} from './remember'
+import stressStudy from '../../docs/field-results.csv?raw'
 import recorded from '../../docs/operations-results.csv?raw'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useMemo, useRef } from 'react'
@@ -48,6 +51,8 @@ import { Editor, Dialog, Method, download } from './Details'
 import { Experiments } from './Experiments'
 import { StreetMap } from './StreetMap'
 import { Operations } from './ops/Operations'
+import {Tour} from './Tour'
+import type {Session} from './ops/session'
 import { Masthead } from './Masthead'
 import { AccessTimeline, OrderEditor, RouteDetail } from './Recovery'
 import '@bklit/ui/styles.css'
@@ -71,12 +76,13 @@ import {Models} from './Models'
 import {HistoryLab,Provenance} from './Evidence'
 import {area,href,paths,readRoute,sceneId,type View} from './navigation'
 import './workspace.css'
+import './field-review.css'
 
 const networks: Network[] = data.map(validateNetwork)
 const winter = snowDrill(networks.find(n => n.id === 'kalpa')!)
 const maps = [...networks, winter]
 const entry=readRoute(location.hash,maps)
-type Modal = 'History' | 'Operations' | 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
+type Modal = 'Guided exercise' | 'History' | 'Operations' | 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
 
 function Brand() {
   return (
@@ -87,6 +93,7 @@ function Brand() {
 }
 
 function Benefit({ plans, onCompare, study }: { plans: Plan[]; onCompare: () => void; study: () => void }) {
+  const tx=useCopy(),hi=useHindi()
   const best = plans[0]
   const base = plans[3] ?? plans[1]
   const comparison = plans[3] ? 'your plan' : 'shortest first'
@@ -98,14 +105,15 @@ function Benefit({ plans, onCompare, study }: { plans: Plan[]; onCompare: () => 
     <div className="benefit">
       <strong>
         <TrendingDown size={19} />
-        {saved
+        {hi?(saved?Number(pct.toFixed(1))+'% '+(travel?'कम यात्रा भार':'कम प्रतीक्षा'):'कुल प्रतीक्षा समान'):saved
           ? (pct < 0.1 ? '<0.1' : Number(pct.toFixed(1))) +
             '% less ' +
             (travel ? 'detour burden' : 'isolation')
           : 'Same isolation as ' + comparison}
       </strong>
       <p>
-        {saved
+        {hi?(saved?(plans[3]?'आपकी योजना':'पहले छोटी मरम्मत')+' से '+(travel?'कम यात्रा भार':number(saved)+' व्यक्ति-घंटे कम।'):
+          best.finish<base.finish?'ReLink से काम पहले पूरा होता है।':'दोनों में कुल प्रतीक्षा समान है।'):saved
           ? travel
             ? 'ReLink reduces detour burden vs. ' + comparison + '.'
             : 'ReLink saves ' + number(saved) + ' person-hours vs. ' + comparison + '.'
@@ -114,8 +122,8 @@ function Benefit({ plans, onCompare, study }: { plans: Plan[]; onCompare: () => 
             : 'Both plans have equal total access loss.'}
       </p>
       <div className="compare-links">
-        <button onClick={onCompare}>Compare all plans <ArrowRight size={15} /></button>
-        <button onClick={study}>Compare crews <UsersRound size={15} /></button>
+        <button onClick={onCompare}>{tx("Compare all plans")} <ArrowRight size={15} /></button>
+        <button onClick={study}>{tx("Compare crews")} <UsersRound size={15} /></button>
       </div>
     </div>
   )
@@ -126,7 +134,7 @@ function App() {
   const [view,setView]=useState<View>(entry.view)
   const [hi,setHindi]=useState(()=>{try{return localStorage.getItem('relink.lang')==='hi'}catch{return false}})
   const [night,darken]=useState(()=>{try{return localStorage.getItem('relink.theme')==='dark'}catch{return false}})
-  const tr=(v:string)=>translate(v,hi)
+  const tr=(v:string)=>translate(v,hi),tx=tr
   useEffect(()=>{
     document.documentElement.lang=hi?'hi':'en'
     document.documentElement.dataset.theme=night?'dark':'light'
@@ -147,6 +155,7 @@ function App() {
   const [t, seek] = useState(0)
   const [playing, play] = useState(false)
   const [speed, speedTo] = useState(1)
+  const [guided,guide]=useState<Session>()
   const [routeRevision,refresh]=useState(0)
   const [place, setPlace] = useState(entry.place)
   const [editor, setEditor]=useState<Modal>(null)
@@ -280,10 +289,11 @@ function App() {
     const id = setTimeout(() => tell(''), 4500)
     return () => clearTimeout(id)
   }, [notice])
-  function navigate(target:View,locationName=place,tab='') {
+  function navigate(target:View,locationName=place,tab='',session?:Session) {
+    guide(session)
     play(false);setMenuOpen(false);setEditor(null);setFocus(false);setPlace(locationName)
     if(expanded) closeMap()
-    const hash=href(target,n,cfg,locationName)+(tab?'&tab='+tab:'')
+    const hash=href(target,n,cfg,locationName)+(tab?'&from=lab':'')+(tab?'&tab='+tab:'')
     if(location.hash!==hash) history.pushState(null,'',hash)
     setView(target)
     window.scrollTo(0,0)
@@ -291,7 +301,7 @@ function App() {
   useEffect(()=>{
     function restore(){
       const next=readRoute(location.hash,maps)
-      refresh(k=>k+1);setView(next.view);setPlace(next.place);setEditor(null);setMenuOpen(false)
+      guide(undefined);refresh(k=>k+1);setView(next.view);setPlace(next.place);setEditor(null);setMenuOpen(false)
       setFocus(false);play(false)
       if(next.region!==region||JSON.stringify(next.cfg)!==JSON.stringify(cfg)){
         setRegion(next.region);update(next.cfg,true);changeStrategy(0);select(0)
@@ -303,10 +313,10 @@ function App() {
   },[region,cfg])
   useEffect(()=>{
     const tab=view==='Operations'?location.hash.match(/&tab=(Compare|Files|Risk)$/)?.[0]:''
-    const url=href(view,n,cfg,place)+(tab??'')
+    const url=href(view,n,cfg,place)+(view==='Operations'&&location.hash.includes('&from=lab')?'&from=lab':'')+(tab??'')
     if(location.hash!==url) history.replaceState(null,'',url)
-    document.title='ReLink · '+(home?'Road recovery':view)+' · '+n.name
-  },[view,n,cfg,place])
+    document.title='ReLink · '+(home?(hi?'सड़क बहाली':'Road recovery'):tr(view))+' · '+n.name
+  },[view,n,cfg,place,hi])
   function scrollToMap() {
     document.getElementById('recovery-map')?.scrollIntoView({ block: 'start' })
   }
@@ -320,11 +330,11 @@ function App() {
         }}>
           <button className="word" onClick={()=>navigate('Home',['Nako','Chitkul'].includes(place)?place:area(n))} aria-label="ReLink"><Brand /></button>
           <button className="menu-button" aria-controls="main-menu" aria-expanded={menuOpen}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'} ref={menuButton}
+            aria-label={tr(menuOpen ? 'Close menu' : 'Open menu')} ref={menuButton}
             onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X /> : <Menu />}
           </button>
-          <nav id="main-menu" aria-label="Main" className={menuOpen ? 'is-open' : ''}
+          <nav id="main-menu" aria-label={tr('Main')} className={menuOpen ? 'is-open' : ''}
             onClick={() => setMenuOpen(false)}>
             {([['Simulator','Simulator'],['Operations','Operations'],['Live drill','Live drill'],['Compare plans','Compare'],
               ['Experiments','Research lab'],['How it works','Methodology']] as const).map(([key,label])=>
@@ -334,12 +344,12 @@ function App() {
           </nav>
           <div className="preferences">
             <button lang={hi?'en':'hi'} onClick={()=>setHindi(!hi)}>{hi?'English':'हिन्दी'}</button>
-            <button onClick={()=>darken(!night)} aria-label={night?'Light theme':'Dark theme'}>{night?<Sun/>:<Moon/>}</button>
+            <button onClick={()=>darken(!night)} aria-label={tr(night?'Light theme':'Dark theme')}>{night?<Sun/>:<Moon/>}</button>
           </div>
         </div>
       </header>
 
-      {home && <Masthead place={place} choose={setPlace} operations={() => open('Operations')} n={n} mask={cfg.mask} count={cfg.crews} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
+      {home && <Masthead tour={()=>navigate('Guided exercise')} place={place} choose={setPlace} operations={() => open('Operations')} n={n} mask={cfg.mask} count={cfg.crews} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
         challenge={plan.jobs.length > 1 ? () => open('First road challenge') : undefined}
         change={(id) => {
           const next = maps.findIndex(m => sceneId(m) === id)
@@ -352,29 +362,29 @@ function App() {
         <section className="row page-title">
           <div>
             <h2>
-              {n.name} <span className="event-label">{n.event}</span>
+              {n.name} <span className="event-label">{tr(n.event)}</span>
             </h2>
             {geographic ? (
               <div className="audit-link">
                 <button onClick={() => open('Street test')}><GitFork /> {tr('Street test')}</button>
                 <button onClick={() => open('Route audit')}><Route /> {tr('Route audit')}</button>
               </div>
-            ) : <p>Fictional network · Classroom simulation</p>}
+            ) : <p>{tx("Fictional network · Classroom simulation")}</p>}
           </div>
           <div className="tools">
-            <button className="outline export-data" onClick={()=>download(n,cfg,plans)}><Download/>{tr('Export CSV')}</button>
+            <button className="outline export-data" onClick={()=>download(n,cfg,plans,hi)}><Download/>{tr('Export CSV')}</button>
             {geographic && <button className="live-entry" onClick={()=>open('Live drill')}><Play/>{tr('Live drill')}</button>}
             <label className="outline pick scenario-picker">
               <SceneIcon />
               <span>{tr('Change scenario')}</span>
               <select
-                aria-label="Scenario"
+                aria-label={tr('Scenario')}
                 value={region}
                 onChange={(e) => reset(Number(e.target.value))}
               >
                 {maps.map((v, i) => (
                   <option key={i} value={i}>
-                    {v.name} · {v.event}
+                    {v.name} · {tr(v.event)}
                   </option>
                 ))}
               </select>
@@ -382,8 +392,8 @@ function App() {
             </label>
             <button
               className="outline"
-              title="Reset scenario"
-              aria-label="Reset scenario"
+              title={tr('Reset scenario')}
+              aria-label={tr('Reset scenario')}
               onClick={() => reset()}
             >
               <RotateCcw />
@@ -397,7 +407,7 @@ function App() {
             </button>
           </div>
         </section>
-        <section className="stats" aria-label="Scenario metrics">
+        <section className="stats" aria-label={tr('Scenario metrics')}>
           <div>
             <div>
               {hi?'बंद सड़कें':'Blocked roads'}
@@ -426,14 +436,14 @@ function App() {
           </div>
         </section>
 
-        <AccessMeter n={n} plan={plan} t={t} isolated={snap.isolated} status={status} />
+        <AccessMeter n={n} plan={plan} t={t} isolated={snap.isolated} status={tr(status)} />
         <div className="workspace" id="recovery-map">
           <section className={'card map-card' + (expanded ? ' expanded' : '')}>
             {expanded && (
               <div className="full-meta">
-                <b>{n.name} · Simulation</b>
+                <b>{n.name} {tx("· Simulation")}</b>
                 <span>
-                  {number(snap.isolated)} isolated · {count} blocked
+                  {number(snap.isolated)} {tx("isolated ·")} {count} {tx("blocked")}
                 </span>
               </div>
             )}
@@ -454,17 +464,17 @@ function App() {
                   ))}
                 </div>
               ) : (
-                <h2>Road network</h2>
+                <h2>{tx("Road network")}</h2>
               )}
               <div className="map-tools">
                 <label className="pick trace">
                   <Route size={16} />
                   <select
-                    aria-label="Trace hospital route"
+                    aria-label={tr('Trace hospital route')}
                     value={site}
                     onChange={(e) => select(Number(e.target.value))}
                   >
-                    <option value={0}>Trace route</option>
+                    <option value={0}>{tx("Trace route")}</option>
                     {n.nodes.slice(1).map((v, i) => (
                       <option key={i} value={i + 1}>
                         {v.name}
@@ -515,27 +525,27 @@ function App() {
             <div className="legend">
               <span>
                 <i className="sample closed" />
-                Blocked
+                {tx("Blocked")}
               </span>
               <span>
                 <i className="sample open" />
-                Open
+                {tx("Open")}
               </span>
               <span>
                 <i className="sample fixed" />
-                {winterDrill ? 'Cleared' : 'Repaired'}
+                {tr(winterDrill ? 'Cleared' : 'Repaired')}
               </span>
               <span>
                 <i className="sample isolated" />
-                Isolated
+                {tx("Isolated")}
               </span>
               <span>
                 <i className="sample slower" />
-                Detour
+                {tx("Detour")}
               </span>
               <span>
                 <i className="sample normal" />
-                Connected
+                {tx("Connected")}
               </span>
             </div>
             <div className="playbar">
@@ -557,14 +567,14 @@ function App() {
                 )}
               </button>
               <button
-                title="Previous repair"
+                title={tr('Previous repair')}
                 disabled={!t}
                 onClick={() => jump(plan.timeline.filter((s) => s.at < t).at(-1)?.at || 0)}
               >
                 <StepBack />
               </button>
               <button
-                title="Next repair"
+                title={tr('Next repair')}
                 disabled={done}
                 onClick={() => jump(plan.timeline.find((s) => s.at > t)?.at ?? 0)}
               >
@@ -575,7 +585,7 @@ function App() {
                   <i key={event.at} style={{ left: (event.at / plan.finish) * 100 + '%' }} />
                 ))}
                 <input
-                  aria-label="Simulation hour"
+                  aria-label={tr('Simulation hour')}
                   type="range"
                   max={plan.finish || 1}
                   min={0}
@@ -596,7 +606,7 @@ function App() {
               </div>
               <button
                 className="speed"
-                title="Change playback speed"
+                title={tr('Change playback speed')}
                 onClick={() => speedTo(speed === 4 ? 1 : speed * 2)}
               >
                 {speed}×
@@ -606,16 +616,16 @@ function App() {
 
           <aside className="card plan">
             <div className="row">
-              <h2>{winterDrill ? 'Snow clearance' : 'Restoration plan'}</h2>
+              <h2>{tr(winterDrill ? 'Snow clearance' : 'Restoration plan')}</h2>
               <label className="pick crew">
                 <select
-                  aria-label="Crews"
+                  aria-label={tr('Crews')}
                   value={crew}
                   onChange={(e) => update({ ...cfg, crews: Number(e.target.value) })}
                 >
                   {[1, 2, 3].map((i) => (
                     <option key={i} value={i}>
-                      {i} {i === 1 ? 'crew' : 'crews'}
+                      {i} {hi?'दल':i === 1 ? 'crew' : 'crews'}
                     </option>
                   ))}
                 </select>
@@ -632,14 +642,14 @@ function App() {
                     jump(0)
                   }}
                 >
-                  {p.strategy}
+                  {tr(p.strategy)}
                 </button>
               ))}
             </div>
             <div className="row total">
-              <span>Isolation across plan</span>
+              <span>{tx("Isolation across plan")}</span>
               <span>
-                <b>{number(plan.isolation)}</b> person-hours
+                <b>{number(plan.isolation)}</b> {tx("person-hours")}
               </span>
             </div>
             <div className="jobs">
@@ -652,7 +662,7 @@ function App() {
                     ? 'Together +' + number(v.restored)
                     : 'Shared completion'
                   : v.restored
-                    ? '+' + number(v.restored) + ' reconnected'
+                    ? '+' + number(v.restored) + tr(' reconnected')
                     : v.extra < stateAt(plan, j.end - 0.01).extra
                       ? 'Shorter hospital trips'
                       : 'No new connections'
@@ -692,9 +702,9 @@ function App() {
               {plan.jobs.length === 0 && (
                 <div className="empty">
                   <Check />
-                  All roads are open.
+                  {tx("All roads are open.")}
                   <br />
-                  Select a road to simulate a closure.
+                  {tx("Select a road to simulate a closure.")}
                 </div>
               )}
             </div>
@@ -702,10 +712,10 @@ function App() {
               <div className="plan-actions">
                 <button className="outline plan-builder" onClick={() => open('Build my plan')}>
                   <ListOrdered />
-                  {order ? 'Edit my plan' : 'Build my plan'}
+                  {tr(order ? 'Edit my plan' : 'Build my plan')}
                 </button>
                 {plan.jobs.length > 1 && <button className="outline plan-builder" onClick={() => open('First road challenge')}>
-                  <Flag /> Challenge
+                  <Flag /> {tx("Challenge")}
                 </button>}
               </div>
             )}
@@ -722,26 +732,26 @@ function App() {
         />
         <Models n={n} cfg={cfg} plans={plans} run={()=>navigate('Operations',area(n))}/>
         <footer>
-          <span>Classroom simulation only · No live traffic or emergency data</span>
+          <span>{tx("Classroom simulation only · No live traffic or emergency data")}</span>
           <span>ReLink · PBL-2</span>
         </footer>
       </main>}
       {notice && (
         <div role="alert">
-          {notice}
-          <button title="Dismiss" onClick={() => tell('')}>
+          {tr(notice)}
+          <button title={tr('Dismiss')} onClick={() => tell('')}>
             <X />
           </button>
         </div>
       )}
       {modal && (
         <Surface title={modal} close={() => open(null)} label={tr(modal)}>
-          {modal === 'Operations' ? (
-            <Operations key={routeRevision} region={place} onRegion={setPlace} n={n} cfg={cfg} onSimulator={(common)=>{
+          {modal==='Guided exercise'?<Tour exit={()=>navigate('Home')} take={s=>navigate('Operations','Kalpa','',s)}/>:modal === 'Operations' ? (
+            <Operations guided={guided} lab={()=>navigate('Experiments')} key={routeRevision} region={place} onRegion={setPlace} n={n} cfg={cfg} onSimulator={(common)=>{
               navigate('Simulator',area(n));update(common,true);changeStrategy(0);select(0)
             }}/>
           ) : modal === 'History' ? (
-            <HistoryLab run={()=>navigate('Operations',area(n))}/>
+            <><button className="text" onClick={()=>navigate('Experiments')}>← {tr('Research lab')}</button><HistoryLab run={()=>navigate('Operations',area(n))}/></>
           ) : modal === 'Live drill' ? (
             <LiveDrill operations={()=>navigate('Operations',area(n))} n={n} cfg={cfg} original={plan} hour={t}/>
           ) : modal === 'First road challenge' ? (
@@ -775,11 +785,13 @@ function App() {
               }}
             />
           ) : modal === 'Experiments' ? (<>
+            <h2 className="lab-title">{tr('Research lab')}</h2>
             <div className="research-links">
               <button onClick={()=>navigate('History')}>{hi?'हिमाचल की घटनाएँ':'Himachal history'}</button>
               <button onClick={()=>navigate('Operations',place,'Compare')}>{hi?'प्रतीक्षा की तुलना':'Fairness'}</button>
               <button onClick={()=>navigate('Operations',place,'Risk')}>{hi?'जोखिम विश्लेषण':'Uncertainty'}</button>
-              <a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(recorded)} download="operations-results.csv">Operations CSV ↓</a>
+              <a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(recorded)} download="operations-results.csv">{tx("Operations CSV ↓")}</a>
+              <a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(stressStudy)} download="field-results.csv">{hi?'कठिन परिस्थितियाँ CSV':'Stress study CSV'} ↓</a>
             </div>
             <RecordedStudy/>
             <Experiments n={n} cfg={cfg} order={order} strategy={strategy}
@@ -816,8 +828,10 @@ function App() {
   )
 }
 function RecordedStudy() {
+  const tx=useCopy()
   const hi=useHindi()
-  const [policy,pick]=useState('Shortest repair')
+  const [baseline,pick]=useRemember('research.baseline',readPref('baseline',4,1,11,true))
+  useEffect(()=>savePref('baseline',baseline,true),[baseline])
   // The bundled study has a fixed schema with no embedded commas. User CSVs have separate validators.
   const results=useMemo(()=>{
     const [header,...lines]=recorded.trim().split(/\r?\n/)
@@ -827,6 +841,8 @@ function RecordedStudy() {
       return Object.fromEntries(names.map((name,i)=>[name,cells[i]]))
     })
   },[])
+  const options=[...new Set(results.map(v=>v.policy))]
+  const policy=options[baseline]??'Shortest repair'
   const reference=results.filter(row=>row.policy==='Least isolation')
   const counts=[0,0,0,0]
   for(const a of reference) {
@@ -841,17 +857,17 @@ function RecordedStudy() {
   return <details className="recorded">
     <summary>{hi?'कार्य योजना के परिणाम':'Operations benchmarks'} · {reference.length} {hi?'स्थितियाँ':'exercises'}</summary>
     <label>{hi?'न्यूनतम प्रतीक्षा की तुलना':'Compare least isolation with'}
-      <select value={policy} onChange={e=>pick(e.target.value)}>
-        {[...new Set(results.map(v=>v.policy))].slice(1).map(v=><option key={v} value={v}>{translate(v,hi)}</option>)}
+      <select value={policy} onChange={e=>pick(options.indexOf(e.target.value))}>
+        {options.slice(1).map(v=><option key={v} value={v}>{translate(v,hi)}</option>)}
       </select>
     </label>
     <p>{(hi?['कम','समान','अधिक','टकराव']:['Lower isolation','Equal','Higher','Constraint conflict']).map((k,i)=>k+' '+counts[i]).join(' · ')}</p>
-    <p>{hi?'दर्ज खोज समय':'Recorded search'} {extent('search_ms')} ms · {extent('rss_after_bytes',1048576)} MiB RSS.
+    <p>{hi?'दर्ज खोज समय':'Recorded search'} {extent('search_ms')} {tx("ms ·")} {extent('rss_after_bytes',1048576)} MiB RSS.
       {hi?' यह पूरे प्रोग्राम की मेमोरी है।':' Memory covers the whole process after search. Both plans use the same inputs. A conflict on either side removes the pair from scoring. Reference search includes the comparison lists.'}</p>
   </details>
 }
 function Surface({title,label,children,close}:{title:NonNullable<Modal>;label:string;children:React.ReactNode;close:()=>void}){
   if(title==='Edit scenario'||title==='Build my plan') return <Dialog title={label} close={close}>{children}</Dialog>
-  return <main className={'work-view '+paths[title]}>{title!=='History' && <h1 className="sr-title">{title}</h1>}{children}</main>
+  return <main className={'work-view '+paths[title]}>{title!=='History' && <h1 className="sr-title">{label}</h1>}{children}</main>
 }
 createRoot(document.getElementById('root')!).render(<App />)

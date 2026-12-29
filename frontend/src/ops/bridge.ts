@@ -1,6 +1,6 @@
 import type {Config,Network,Plan} from '../engine'
 import {engine} from './dispatch'
-import {graph,setup,type Setup} from './model'
+import {graph,setup,policies,type Setup} from './model'
 
 export function duration(raw:number,hi=false) {
   const minutes=Math.round(raw),h=Math.floor(minutes/60),m=minutes%60
@@ -31,4 +31,14 @@ export function commonInputs(n:Network,s:Setup):Config|undefined {
   const mask=s.roads.reduce((v,r,i)=>r.state?v|(1<<i):v,0)
   if(!n.times[mask]) return
   return {mask,crews,hours:s.roads.map(r=>r.mode/60)}
+}
+
+export function comparePolicy(active:number,preferred?:number) {
+  if(preferred!==undefined && preferred!==active && Number.isInteger(preferred) && preferred>=0 && preferred<policies.length) return preferred
+  return active===0?1:0
+}
+
+export function minutes(value:number|null,hi=false) {
+  if(value===null) return '—'
+  return (Number.isInteger(value)?'':'≈ ')+duration(value,hi)
 }
