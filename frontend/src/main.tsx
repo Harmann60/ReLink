@@ -3,11 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import {
   Menu,
-  BookOpen,
   Flag,
-  FlaskConical,
   Download,
-  ChartNoAxesColumn,
   ChevronDown,
   UsersRound,
   Route,
@@ -69,7 +66,7 @@ import { LiveDrill } from './live/LiveDrill'
 import { Challenge } from './Challenge'
 import { useOptimizer, AccessMeter } from './Optimizer'
 import {Moon,Sun} from 'lucide-react'
-import {Hindi,translate} from './locale'
+import {Hindi,translate,useHindi} from './locale'
 import {Models} from './Models'
 import {HistoryLab,Provenance} from './Evidence'
 import {area,href,paths,readRoute,sceneId,type View} from './navigation'
@@ -332,8 +329,8 @@ function App() {
             {([['Simulator','Simulator'],['Operations','Operations'],['Live drill','Live drill'],['Compare plans','Compare'],
               ['Experiments','Research lab'],['How it works','Methodology']] as const).map(([key,label])=>
               key==='Live drill' && !geographic?null:<button key={key}
-              className={key===view?'active':''} aria-current={key===view?'page':undefined}
-              onClick={()=>navigate(key,key==='Simulator'?area(n):place)}>{tr(label)}</button>)}
+              className={key===view||(view==='History'&&key==='Experiments')?'active':''} aria-current={key===view?'page':undefined}
+              onClick={()=>navigate(key,key==='Simulator'||key==='Live drill'?area(n):place)}>{tr(label)}</button>)}
           </nav>
           <div className="preferences">
             <button lang={hi?'en':'hi'} onClick={()=>setHindi(!hi)}>{hi?'English':'हिन्दी'}</button>
@@ -784,6 +781,7 @@ function App() {
               <button onClick={()=>navigate('Operations',place,'Risk')}>{hi?'जोखिम विश्लेषण':'Uncertainty'}</button>
               <a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(recorded)} download="operations-results.csv">Operations CSV ↓</a>
             </div>
+            <RecordedStudy/>
             <Experiments n={n} cfg={cfg} order={order} strategy={strategy}
               useOrder={(crews, ids) => {
                 open(null)
@@ -816,6 +814,41 @@ function App() {
       )}
     </div></Hindi.Provider>
   )
+}
+function RecordedStudy() {
+  const hi=useHindi()
+  const [policy,pick]=useState('Shortest repair')
+  // The bundled study has a fixed schema with no embedded commas. User CSVs have separate validators.
+  const results=useMemo(()=>{
+    const [header,...lines]=recorded.trim().split(/\r?\n/)
+    const names=header.split(',')
+    return lines.map(line=>{
+      const cells=line.split(',')
+      return Object.fromEntries(names.map((name,i)=>[name,cells[i]]))
+    })
+  },[])
+  const reference=results.filter(row=>row.policy==='Least isolation')
+  const counts=[0,0,0,0]
+  for(const a of reference) {
+    const b=results.find(v=>v.policy===policy && v.region===a.region && v.case===a.case)!
+    const diff=Number(a.isolation_ph)-Number(b.isolation_ph)
+    counts[a.feasible!=='true'||b.feasible!=='true'?3:diff<0?0:diff>0?2:1]++
+  }
+  const extent=(k:string,factor=1)=>{
+    const data=reference.map(r=>Number(r[k])/factor)
+    return Math.min(...data).toFixed(2)+'–'+Math.max(...data).toFixed(2)
+  }
+  return <details className="recorded">
+    <summary>{hi?'कार्य योजना के परिणाम':'Operations benchmarks'} · {reference.length} {hi?'स्थितियाँ':'exercises'}</summary>
+    <label>{hi?'न्यूनतम प्रतीक्षा की तुलना':'Compare least isolation with'}
+      <select value={policy} onChange={e=>pick(e.target.value)}>
+        {[...new Set(results.map(v=>v.policy))].slice(1).map(v=><option key={v} value={v}>{translate(v,hi)}</option>)}
+      </select>
+    </label>
+    <p>{(hi?['कम','समान','अधिक','टकराव']:['Lower isolation','Equal','Higher','Constraint conflict']).map((k,i)=>k+' '+counts[i]).join(' · ')}</p>
+    <p>{hi?'दर्ज खोज समय':'Recorded search'} {extent('search_ms')} ms · {extent('rss_after_bytes',1048576)} MiB RSS.
+      {hi?' यह पूरे प्रोग्राम की मेमोरी है।':' Memory covers the whole process after search. Both plans use the same inputs. A conflict on either side removes the pair from scoring. Reference search includes the comparison lists.'}</p>
+  </details>
 }
 function Surface({title,label,children,close}:{title:NonNullable<Modal>;label:string;children:React.ReactNode;close:()=>void}){
   if(title==='Edit scenario'||title==='Build my plan') return <Dialog title={label} close={close}>{children}</Dialog>

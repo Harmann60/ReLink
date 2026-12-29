@@ -95,6 +95,9 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
       const center=m.latLngToContainerPoint(xy)
       return L.bounds(center.subtract([12,12]),center.add([12,12]))
     })
+    const size=m.getSize()
+    // Keep labels clear of zoom, fit and measurement controls, including the phone layout.
+    reserved.push(L.bounds([0,0],[55,88]),L.bounds([size.x-116,0],[size.x,100]))
     const rank=(i:number)=>i===node?0:s.sites[i]===s.service?1:2
     coords.map((_,i)=>i).sort((a,b)=>rank(a)-rank(b)).forEach(i=>{
       const xy=coords[i]
@@ -107,7 +110,6 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
       if(i!==node && !facility && !(s.people[i] && (m.getSize().x>520 || m.getZoom()>=13))) return
       const label=i===node?g.names[i]+' · '+(f.minutes[i]<0?(hi?'संपर्क नहीं':'isolated'):f.minutes[i]+' min'):text
       const center=m.latLngToContainerPoint(xy),width=label.length*3.7+8
-      const size=m.getSize()
       for(const direction of ['top','bottom','right','left'] as const) {
         const dx=direction==='right'?1:direction==='left'?-1:0
         const dy=direction==='top'?-1:direction==='bottom'?1:0
@@ -121,6 +123,7 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
       }
       marker.bindTooltip(label)
     })
+    const markers=new Map<string,number>()
     if(crews) s.crews.forEach((u,k)=>{
       if(u.share) return
       const j=p.jobs.filter(job=>owner(s,job.crew)===k && job.depart<=t).at(-1)
@@ -138,8 +141,12 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
           point(j.enter===job.a?job.line:job.line.slice().reverse(),
             progress(s.crews[j.crew],j,j.arrive,t)/Math.max(1,j.use-j.drive-s.roads[j.road].inspection))
       }
-      L.marker(xy,{interactive:false,zIndexOffset:500,icon:L.divIcon({className:'ops-truck',html:'C'+((j?.crew??k)+1),
-        iconSize:[28,21],iconAnchor:[14,27]})}).addTo(layer)
+      const here=m.latLngToContainerPoint(xy).round().toString()
+      const overlap=markers.get(here)??0
+      markers.set(here,overlap+1)
+      const driver=j?.crew??s.crews.findIndex((c,i)=>c.enabled && owner(s,i)===k)
+      L.marker(xy,{interactive:false,zIndexOffset:500,icon:L.divIcon({className:'ops-truck',html:'C'+(driver+1),
+        iconSize:[28,21],iconAnchor:[14,27+overlap*22]})}).addTo(layer)
     })
     return ()=>{layer.remove()}
   },[s,g,p,t,road,node,select,focus,fit,context,crews,measure,zoom,hi])

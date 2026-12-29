@@ -93,7 +93,8 @@ export function Operations({region,n,cfg,onRegion,onSimulator}:{region:string;on
   const [hold,chooseHold]=useState('')
   const [context,background]=useState(true),[crews,markers]=useState(true)
   const [full,expand]=useState(false),[stopped,stop]=useState(false)
-  const [notice,say]=useState(''),[stamp,stampAt]=useState(()=>new Date().toISOString())
+  const [notice,say]=useState(()=>JSON.stringify(session)===JSON.stringify(initial())?'':hi?
+    'सहेजी योजना खुली है। मूल इनपुट के लिए फिर शुरू करें।':'Resumed a local draft. Use Reset exercise for the original inputs.'),[stamp,stampAt]=useState(()=>new Date().toISOString())
   const [known,remember]=useState(saved),[online,connect]=useState(navigator.onLine)
   const {study,previous,error,count}=useStudy(session,stopped),p=study?.plan
   const compatible=start===0?commonInputs(n,s):undefined
