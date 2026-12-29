@@ -1,4 +1,4 @@
-[![ReLink · Kalpa, Himachal Pradesh. A road recovery exercise.](docs/images/relink.jpg)](docs/WORKSPACE-REVIEW.md)
+[![ReLink · Kalpa, Himachal Pradesh. A road recovery exercise.](docs/images/relink.jpg)](docs/FIELD-READINESS.md)
 
 [**Open ReLink**](https://relink-red.vercel.app/) · [Illustrated guide](https://relink-red.vercel.app/guide.html) · [Download the offline simulator](https://raw.githubusercontent.com/Harmann60/ReLink/main/ReLink.html) · [Photo credits](#map-data-and-limitations)
 
@@ -11,9 +11,31 @@ Snow has blocked four roads near Kalpa. One crew is available. A two-hour job lo
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The mapped drills use real road geometry. The disruptions, hospital access points, population weights and durations are simulated. Do not use these results for emergency dispatch.
 
+## A two-minute demonstration
+
+Use the review build or open [ReLink.html](ReLink.html) offline. Select **Guided exercise** under the Kalpa headline. Choose one of the two jobs the snowplough can reach, watch the hospital route return, then compare the Chungling emergency and a breakdown. **Take control** opens the current scenario in a separate Operations draft. Regular drafts stay available. The tour waits for the decision and starts paused when reduced motion is enabled.
+
+![A live calculation showing the change in Chungling’s wait and the extra isolation elsewhere](docs/images/guided.jpg)
+
+| Kalpa exercise | Finish | Chungling waits | Person-hours |
+|---|---:|---:|---:|
+| Simulator, immediate arrival | 12 h | 12 h | 43,780.0 |
+| Operations, least isolation | 15 h | 15 h | 52,855.2 |
+| Operations, emergency first | 15 h 25 min | 5 h 20 min | 76,271.7 |
+
+The same four clearances include four hours at Kalpa bends. The extra three hours in the middle row are 20 minutes of driving, 40 minutes of inspection and two hours of crew rest. The emergency plan gives Chungling access 9 h 40 min earlier at a cost of 23,416.5 more person-hours across the network. [Check all 24 orders independently](scripts/independent_kalpa.py).
+
+## Evidence for review
+
+- [Research draft](docs/PAPER.md) · [Implementation report and before/after screenshots](docs/FIELD-READINESS.md)
+- [Nigulsari evidence ledger](docs/NIGULSARI.md) · [Pilot workbook](docs/validation/ReLink-Pilot.xlsx) · [Engineer interview and evaluation method](docs/validation/README.md)
+- [Raw stress study](docs/field-results.csv) · [Scenario definitions](frontend/scripts/field-review.ts) · [Reproduction check](scripts/check_field_results.py)
+
+Across 20 deliberately varied scenarios, least isolation beat shortest repair in 13 feasible pairs and tied in three. Four pairs were excluded for infeasibility. Against gain per hour, the counts were two wins, thirteen ties and five exclusions. The search considers those baselines and is judged on its own objective. These are internal consistency checks. The data do not establish real-world impact.
+
 ## Try the Kinnaur exercise
 
-[Technical report](docs/WORKSPACE-REVIEW.md) · [Earlier interface walkthrough](docs/images/walkthrough.mp4) · [Operations handbook](docs/OPERATIONS.md) · [Evidence and map sources](docs/SOURCES.md) · [Field review kit](docs/validation/README.md)
+[Technical report](docs/FIELD-READINESS.md) · [Earlier interface walkthrough](docs/images/walkthrough.mp4) · [Operations handbook](docs/OPERATIONS.md) · [Evidence and map sources](docs/SOURCES.md) · [Field review kit](docs/validation/README.md)
 
 Start on Kalpa and choose **Operations** in the top menu. Nako and Chitkul have their own photographs and road exercises. Choose Sangla, Pooh or Pune in the exercise menu. These are separate local models. All photos are credited [below](#map-data-and-limitations).
 
@@ -33,7 +55,7 @@ The Operations model adds crew travel, starting points, shifts, resources, inspe
 | Operations | Press **Setup** if the editor is closed. Select a road, test another first choice, then compare waits. Pause during a job and choose a stop before pressing **Replan**. |
 | Live drill | Add a new closure during playback or explore an alternative hospital. This exercise uses its own clock. |
 | Compare | Compare the introductory plans and replay the hour of the largest gap. Operations has its own **Compare** tab for constrained schedules. |
-| Research lab | Expand **Operations benchmarks**, choose a reference policy and download raw results. Open **Himachal history** to examine a report before seeing the next observation. |
+| Research lab | Use **Fairness** or **Uncertainty** to open a linked Operations view. Return with **Research lab**. Expand **Operations benchmarks**, choose a reference policy and download raw results. Open **Himachal history** to examine a report before seeing the next observation. |
 | Methodology | Check the assumptions behind the 12-hour and 15-hour results and inspect the source register. |
 
 The address bar preserves the workspace and common scenario inputs. Operations also restores drafts in the current tab. Use **Files → Report JSON** to move a complete Operations exercise between devices. Location links alone do not contain private edits or incident logs.
@@ -312,7 +334,7 @@ flowchart TD
 | Python solver | [FastAPI endpoints](backend/api.py), [NetworkX routing](backend/network.py), [offline data compiler](backend/build_data.py) |
 | Deployment | [Vercel routing](vercel.json) for the Vite frontend and Python API |
 
-The [workspace review](docs/WORKSPACE-REVIEW.md) follows one exercise from a photo to a road decision. It includes the algorithm, failure cases, project evidence and browser review. The new entry points are [navigation](frontend/src/navigation.ts), [scenario reconciliation](frontend/src/ops/bridge.ts), [operations](frontend/src/ops/Operations.tsx), [historical records](frontend/src/Evidence.tsx), [incident import](frontend/src/incident.ts) and [language support](frontend/src/locale.tsx).
+The [workspace review](docs/FIELD-READINESS.md) follows one exercise from a photo to a road decision. It includes the algorithm, failure cases, project evidence and browser review. The new entry points are [navigation](frontend/src/navigation.ts), [scenario reconciliation](frontend/src/ops/bridge.ts), [operations](frontend/src/ops/Operations.tsx), [historical records](frontend/src/Evidence.tsx), [incident import](frontend/src/incident.ts) and [language support](frontend/src/locale.tsx).
 
 ## Testing and rebuilding
 
@@ -322,6 +344,7 @@ From the repository root, with the virtual environment active and frontend depen
 python -m unittest discover -s tests -v
 npm --prefix frontend test
 python scripts/check_results.py
+python scripts/check_field_results.py
 python scripts/check_challenge.py
 python scripts/check_live.py
 python scripts/check_operations.py
