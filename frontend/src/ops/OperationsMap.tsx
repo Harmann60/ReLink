@@ -98,7 +98,7 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
       return L.bounds(center.subtract([12,12]),center.add([12,12]))
     })
     const size=m.getSize()
-    target.current!.querySelectorAll<HTMLElement>('.leaflet-control,.ops-fit').forEach(el=>{
+    target.current!.parentElement!.querySelectorAll<HTMLElement>('.leaflet-control,.ops-fit').forEach(el=>{
       const box=el.getBoundingClientRect(),host=target.current!.getBoundingClientRect()
       reserved.push(L.bounds([box.left-host.left-4,box.top-host.top-4],[box.right-host.left+4,box.bottom-host.top+4]))
     })

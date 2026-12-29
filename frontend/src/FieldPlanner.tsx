@@ -84,7 +84,7 @@ export function FieldPlanner({ n, cfg, settings: s, save, manual }: Props) {
   return <>
     <div className="field-nav" role="group" aria-label="Field study">
       {['Dispatch', 'Prerequisites', 'Stress test'].map(v =>
-        <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}
+        <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{tx(v)}</button>)}
     </div>
     <div className="dlg-content field" key={view}>
       <div className="field-controls">
@@ -108,7 +108,7 @@ export function FieldPlanner({ n, cfg, settings: s, save, manual }: Props) {
       {view === 'Dispatch' ? <>
         <div className="field-select">
           <select aria-label="Dispatch priority" value={policy} onChange={e => setPolicy(+e.target.value)}>
-            {plans.map((_, i) => <option key={i} value={i}>{names[i]}</option>)}
+            {plans.map((_, i) => <option key={i} value={i}>{tx(names[i])}</option>)}
           </select>
           {trial > 0 && <button className="text" onClick={() => setTrial(0)}>{tx("Trial")} {trial} {tx("· Return to estimates")}</button>}
           <span>{n.name} · {ids.length} {tx("simulated closures")}</span>
@@ -117,10 +117,10 @@ export function FieldPlanner({ n, cfg, settings: s, save, manual }: Props) {
           plan={plans[policy]} s={s} minutes={trial ? study.trials[trial-1].minutes : cfg.hours.map(h => h * 60)} />
         <div className="field-table priority-results">
           <table>
-            <caption>{trial ? 'Trial ' + trial : 'Estimated durations'} {tx("· Priority comparison")}</caption>
+            <caption>{trial ? 'Trial ' + trial : tx('Estimated durations')} {tx("· Priority comparison")}</caption>
             <thead><tr><th>{tx("Priority")}</th><th>{tx("Isolation")}</th><th>{tx("Detours")}</th><th>{tx("Finish")}</th><th>{tx("Driving")}</th></tr></thead>
             <tbody>{plans.map((p, i) => <tr key={i} className={i === policy ? 'current' : ''}>
-              <td>{names[i]}</td>
+              <td>{tx(names[i])}</td>
               <td>{p.isolation === null ? '—' : hours(p.isolation)}</td>
               <td>{p.delay === null ? '—' : hours(p.delay)}</td>
               <td>{p.finish === null ? 'Stalled' : duration(p.finish)}</td>
@@ -206,7 +206,7 @@ function Replay({ n, cfg, plan, s, minutes }: {
     <div className="field-summary" aria-live="polite">
       <span><b>{plan.isolation === null ? '—' : hours(plan.isolation)}</b> {tx("person-hours isolated")}</span>
       <span><b>{plan.drive} {tx("min")}</b> {tx("crew travel")}</span>
-      <span><b>{plan.finish === null ? 'Stalled' : duration(plan.finish)}</b> {plan.finish === null ? 'dispatch' : 'total time'}</span>
+      <span><b>{plan.finish === null ? 'Stalled' : duration(plan.finish)}</b> {tx(plan.finish === null ? 'Dispatch' : 'total time')}</span>
     </div>
     <div className="dispatch-grid">
       <div>
@@ -240,7 +240,7 @@ function Replay({ n, cfg, plan, s, minutes }: {
             onMouseEnter={() => highlight(j.road)} onMouseLeave={() => highlight(-1)}
             onFocus={() => highlight(j.road)} onBlur={() => highlight(-1)}
             className={state === 'Repairing' || state === 'Driving' ? 'on-duty' : ''}>
-            <span className="dispatch-name"><b>C{j.crew + 1} · {n.roads[j.road].name}</b><span>{state}</span></span>
+            <span className="dispatch-name"><b>C{j.crew + 1} · {n.roads[j.road].name}</b><span>{tx(state)}</span></span>
             <small>{clock(j.depart)} · {j.start - j.depart} {tx("min drive to")} {n.nodes[j.entry].name}</small>
             <small>{tx("Repair")} {clock(j.start)} – {clock(j.end)}</small>
           </button>
@@ -271,7 +271,7 @@ function Stress({ study, settings, edit, openTrial }: {
       <tbody>{study.plans.map((_, i) => {
         const times = study.trials.flatMap(t => t.scores[i] ? [t.scores[i]![0]] : []).sort((a,b) => a-b)
         const m = Math.floor(times.length / 2)
-        return <tr key={i}><td>{names[i]}</td><td>{best.filter(run => run.includes(i)).length}</td>
+        return <tr key={i}><td>{tx(names[i])}</td><td>{best.filter(run => run.includes(i)).length}</td>
           <td>{32 - times.length}</td><td>{times.length ? hours((times[m] + times[Math.floor((times.length-1)/2)]) / 2) : '—'}</td></tr>
       })}</tbody>
     </table></div>

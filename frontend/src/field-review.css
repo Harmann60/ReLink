@@ -127,3 +127,11 @@
 :lang(hi) .ops .ops-stats {font-size:14px}
 :lang(hi) .ops .ops-stats b {letter-spacing:0}
 @media(prefers-reduced-motion:reduce){.guided * {transition:none!important}}
+@media screen {
+ [data-theme=dark] .meter {background:var(--tint);color:var(--ink)}
+ [data-theme=dark] .meter-line span,[data-theme=dark] footer {color:var(--muted)}
+ [data-theme=dark] :is(.ops,.model-check) th {background:var(--tint);color:var(--ink)}
+ [data-theme=dark] :is(.ops,.model-check) .ops-here th {background:var(--wash)}
+ [data-theme=dark] .guided .ops-fit {color:#102338;background:#fff}
+ [data-theme=dark] .guided .ops-fit[aria-pressed=true] {color:#fff;background:#102338}
+}

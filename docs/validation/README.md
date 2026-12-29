@@ -2,6 +2,8 @@
 
 Use this kit for a retrospective tabletop exercise. No field review has been conducted. Do not collect patient details, live team locations or personal contacts. Ask permission before taking notes or retaining records. Agree who can see them and when they will be deleted.
 
+- [Pilot workbook](ReLink-Pilot.xlsx) with blank closure, equipment and incident records, usability scoring and model validation
+- [Technical limitations](limitations.md)
 - [One-page proposal](proposal.md)
 - [Road closure worksheet](closures.csv)
 - [Equipment inventory](equipment.csv)

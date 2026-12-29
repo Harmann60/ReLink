@@ -5,6 +5,8 @@ export const useHindi=()=>useContext(Hindi)
 
 const hi:Record<string,string>={
   ...copy,
+  'Prerequisites':'पूर्व शर्तें','Stress test':'कठिन परिस्थितियाँ','Field plan':'दल योजना','ReLink order':'ReLink क्रम',
+  'Estimated durations':'अनुमानित अवधि','Queued':'प्रतीक्षा में','Repairing':'मरम्मत जारी','total time':'कुल समय',
   'People on detours':'लंबे मार्ग पर लोग','ReLink sample simulation':'ReLink अभ्यास',
   'Isolation (person-hours)':'कुल प्रतीक्षा (व्यक्ति-घंटे)','Detours (person-minutes x hours)':'लंबे मार्ग (व्यक्ति-मिनट × घंटे)',
   'Baseline access restored (h)':'मूल पहुँच बहाल (घं)','Repairs complete (h)':'सभी मरम्मत पूरी (घं)',
