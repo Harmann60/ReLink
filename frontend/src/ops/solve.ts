@@ -1,5 +1,5 @@
 import { type Setup, type Graph, policies } from './model'
-import { closed, engine, type Checkpoint, type Plan } from './dispatch'
+import { closed, engine, owner, type Checkpoint, type Plan } from './dispatch'
 
 function random(seed:number) {
   return ()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
@@ -30,7 +30,7 @@ export function solve(g:Graph,s:Setup,past?:Checkpoint,progress=(count:number)=>
   const sort=(metric:(i:number)=>number)=>pool.slice().sort((a,b)=>metric(a)-metric(b))
   const nearest=(i:number)=>Math.min(...s.crews.flatMap((c,k)=>{
     if(!c.enabled) return []
-    const {minutes}=reach(mask,past?.jobs.filter(j=>j.crew===k).at(-1)?.exit??c.home)
+    const {minutes}=reach(mask,past?.jobs.filter(j=>owner(s,j.crew)===owner(s,k)).at(-1)?.exit??s.crews[owner(s,k)].home)
     return [minutes[g.roads[i].a],minutes[g.roads[i].b]].filter(x=>x>=0)
   }),1e9)
   const greedy:number[]=[]
@@ -97,7 +97,15 @@ export function solve(g:Graph,s:Setup,past?:Checkpoint,progress=(count:number)=>
   const runtime=performance.now()-start
   const complete=exact && !timedOut
   const outcomes=risk(g,s,plan,plans[4],past)
-  return {plans,plan,count:seen.size,runtime,complete,timedOut,method:exact?'Priority enumeration':'Greedy + pair swaps',
+  // Hold all other parameters fixed. Compare representative lists, without claiming a second full search.
+  const offset=past?.jobs.length??0
+  const sensitivity=(['low','mode','high'] as const).map(bound=>{
+    const durations=s.roads.map(r=>r[bound])
+    const candidates=[plan,...first.values()].map(v=>simulate(v.order,durations))
+    const pick=candidates.reduce((best,v)=>better(v,best,s,s.policy)?v:best)
+    return {bound,first:pick.jobs[offset]?.road??-1,isolation:pick.isolation,conflicts:pick.faults.length}
+  })
+  return {sensitivity,plans,plan,count:seen.size,runtime,complete,timedOut,method:exact?'Priority enumeration':'Greedy + pair swaps',
     first:[...first.values()],frontier,outcomes,score:quantify(plan,s,s.policy),policy:policies[s.policy]}
 }
 export type Study=ReturnType<typeof solve>
@@ -105,6 +113,11 @@ export type Study=ReturnType<typeof solve>
 export function risk(g:Graph,s:Setup,plan:Plan,base:Plan,past?:Checkpoint) {
   const rng=random(s.seed), {simulate}=engine(g,s,past)
   const times:number[]=[], isolation:number[]=[]
+  const waits=g.names.map(()=>[] as number[])
+  const changed=random(s.seed^0x71e84), offset=past?.jobs.length??0
+  const available=s.roads.flatMap((r,i)=>!r.state && !past?.jobs.some(j=>j.arrive>past.at && j.path.includes(i))?[i]:[])
+  const cases=new Map<number,ReturnType<typeof engine>>()
+  let extraClosures=0,stable=0,started=0
   let meets=0,wins=0,paired=0,violations=0
   for(let k=0;k<s.trials;k++) {
     const storm=rng()*100<s.storm
@@ -115,9 +128,21 @@ export function risk(g:Graph,s:Setup,plan:Plan,base:Plan,past?:Checkpoint) {
       return Math.ceil(draw*(storm?1.5:1))
     })
     const down=s.crews.map(()=>rng()*100<s.failure?120:0)
-    const p=simulate(plan.order,duration,down), q=simulate(base.order,duration,down)
+    const extra=available.length && changed()*100<s.secondary ? available[Math.floor(changed()*available.length)] : -1
+    if(extra>=0){
+      extraClosures++
+      if(!cases.has(extra)) cases.set(extra,engine(g,{...s,roads:s.roads.map((r,i)=>i===extra?{...r,state:1}:r)},past))
+    }
+    const run=extra>=0?cases.get(extra)!.simulate:simulate
+    const trial=(order:number[])=>run(extra>=0?[...order,extra]:order,duration,down)
+    const p=trial(plan.order),q=trial(base.order)
+    if(p.jobs[offset]) {
+      started++
+      if(p.jobs[offset].road===plan.jobs[offset]?.road) stable++
+    }
     if(p.faults.length) violations++
     if(!p.unfinished) {
+      p.waits.forEach((value,i)=>waits[i].push(value))
       times.push(p.end); isolation.push(p.isolation)
       if(p.end<=s.finishBy && !p.faults.length) meets++
       if(!q.unfinished) { paired++; if(p.isolation<=q.isolation) wins++ }
@@ -125,7 +150,10 @@ export function risk(g:Graph,s:Setup,plan:Plan,base:Plan,past?:Checkpoint) {
   }
   times.sort((a,b)=>a-b)
   const n=times.length
-  return {trials:s.trials,completed:n,meets,violations,paired,wins,mean:n?sum(times)/n:null,
+  return {extraClosures,started,stable,community:waits.map(a=>{
+    a.sort((x,y)=>x-y)
+    return {median:n?(a[Math.floor((n-1)/2)]+a[Math.floor(n/2)])/2:null,p90:a[Math.ceil(.9*n)-1]??null,max:a.at(-1)??null}
+  }),trials:s.trials,completed:n,meets,violations,paired,wins,mean:n?sum(times)/n:null,
     median:n?(times[Math.floor((n-1)/2)]+times[Math.floor(n/2)])/2:null,p90:times[Math.ceil(.9*n)-1]??null,
     worst:times.at(-1)??null,meanIsolation:n?sum(isolation)/n:null,worstIsolation:n?Math.max(...isolation):null}
 }

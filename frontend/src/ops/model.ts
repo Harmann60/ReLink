@@ -7,7 +7,7 @@ import { snowDrill } from '../winter'
 
 export const equipment = ['Any', 'Snowplough', 'Excavator', 'Bulldozer', 'Wheel loader', 'Dump truck', 'Other']
 export const services = ['Hospital', 'PHC', 'Ambulance', 'Fire station', 'Shelter', 'Police', 'Food centre', 'Fuel', 'Relief depot', 'Transit']
-export const states = ['Open', 'Blocked', 'Unsafe', 'Unknown']
+export const states = ['Open', 'Blocked', 'Unsafe', 'Unknown', 'Service only']
 export const hazards = ['Snow', 'Landslide', 'Flood', 'Other']
 export const policies = ['Least isolation', 'Emergency first', 'Shortest worst wait', 'Largest first',
   'Shortest repair', 'Critical link', 'Balanced', 'Custom', 'Manual', 'Nearest crew', 'Gain per hour', 'Random']
@@ -55,14 +55,14 @@ export interface Closure {
   inspection: number; hazard: number; medicalBan: boolean; machineBan: boolean
 }
 export interface Unit {
-  enabled: boolean; home: number; machine: number; speed: number; shift: number; rest: number
+  share: boolean; enabled: boolean; home: number; machine: number; speed: number; shift: number; rest: number
   fuel: number; delay: number; rate: number
 }
 export interface Setup {
   region: string; roads: Closure[]; crews: Unit[]; people: number[]; sites: number[]
   service: number; urgent: number; critical: number; lock: number; deadline: number; maxWait: number
   budget: number; weather: number; seed: number; trials: number; failure: number; storm: number
-  finishBy: number; uniform: boolean; weights: number[]; policy: number; manual: number[]
+  secondary: number; finishBy: number; uniform: boolean; weights: number[]; policy: number; manual: number[]
 }
 export function setup(region: string, input?: {n:Network;cfg:Config}): Setup {
   const g = graph(region)
@@ -77,14 +77,14 @@ export function setup(region: string, input?: {n:Network;cfg:Config}): Setup {
     region, people, sites:g.names.map((_,i)=>i===0 ? 0 : -1),
     roads:g.roads.map((_,i)=>{
       const mode = cfg ? cfg.hours[i]*60 : 45+30*(i%4)
-      return {state: cfg ? Number(!!(cfg.mask & (1<<i))) : Number(i<5), low:Math.floor(mode*.7),mode,
+      return {state: cfg ? Number(!!(cfg.mask & (1<<i))) : Number(i<5), low:Math.floor(mode*7/10),mode,
         high:Math.ceil(mode*1.5),machine:snow ? 1 : 2,after:-1,inspection:10,
         hazard:snow ? 0 : region==='Pune' ? 2 : 1,medicalBan:false,machineBan:false}
     }),
-    crews:[0,1,2].map(i=>({enabled:i<(cfg?.crews ?? 1),home:0,machine:snow?1:2,
+    crews:[0,1,2].map(i=>({share:false,enabled:i<(cfg?.crews ?? 1),home:0,machine:snow?1:2,
       speed:100,shift:480,rest:120,fuel:3600,delay:0,rate:0})),
     service:0,urgent:region==='Kalpa'?5:2,critical:0,lock:-1,deadline:0,maxWait:0,budget:0,weather:100,
-    seed:42,trials:64,failure:10,storm:20,finishBy:720,uniform:false,weights:[50,25,25],
+    secondary:0,seed:42,trials:64,failure:10,storm:20,finishBy:720,uniform:false,weights:[50,25,25],
     policy:0,manual:g.roads.map((_,i)=>i),
   }
 }

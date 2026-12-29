@@ -1,12 +1,10 @@
+import recorded from '../../docs/operations-results.csv?raw'
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useMemo, useRef } from 'react'
 import {
   Menu,
-  BookOpen,
   Flag,
-  FlaskConical,
   Download,
-  ChartNoAxesColumn,
   ChevronDown,
   UsersRound,
   Route,
@@ -67,12 +65,18 @@ import './field.css'
 import { LiveDrill } from './live/LiveDrill'
 import { Challenge } from './Challenge'
 import { useOptimizer, AccessMeter } from './Optimizer'
+import {Moon,Sun} from 'lucide-react'
+import {Hindi,translate,useHindi} from './locale'
+import {Models} from './Models'
+import {HistoryLab,Provenance} from './Evidence'
+import {area,href,paths,readRoute,sceneId,type View} from './navigation'
+import './workspace.css'
 
 const networks: Network[] = data.map(validateNetwork)
 const winter = snowDrill(networks.find(n => n.id === 'kalpa')!)
 const maps = [...networks, winter]
-const sceneId = (n: Network) => n.preset ?? n.id
-type Modal = 'Operations' | 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
+const entry=readRoute(location.hash,maps)
+type Modal = 'History' | 'Operations' | 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
 
 function Brand() {
   return (
@@ -118,21 +122,37 @@ function Benefit({ plans, onCompare, study }: { plans: Plan[]; onCompare: () => 
 }
 
 function App() {
-  const [region, setRegion] = useState(maps.indexOf(winter))
+  const [region, setRegion] = useState(entry.region)
+  const [view,setView]=useState<View>(entry.view)
+  const [hi,setHindi]=useState(()=>{try{return localStorage.getItem('relink.lang')==='hi'}catch{return false}})
+  const [night,darken]=useState(()=>{try{return localStorage.getItem('relink.theme')==='dark'}catch{return false}})
+  const tr=(v:string)=>translate(v,hi)
+  useEffect(()=>{
+    document.documentElement.lang=hi?'hi':'en'
+    document.documentElement.dataset.theme=night?'dark':'light'
+    try{
+      localStorage.setItem('relink.lang',hi?'hi':'en')
+      localStorage.setItem('relink.theme',night?'dark':'light')
+    }catch{ /* Some offline contexts disallow storage. */ }
+  },[hi,night])
   const [street, setStreet] = useState(true)
   const geographic = ['pune', 'kalpa'].includes(maps[region].id)
   const View = geographic && street ? StreetMap : MapView
   const n = maps[region]
   const winterDrill = n.preset === 'snow'
-  const [cfg, setCfg] = useState(() => initial(n))
+  const [cfg, setCfg] = useState(entry.cfg)
   const [field, setField] = useState<Settings | null>(null)
   const fieldSettings = useMemo(() => field ?? defaults(n, cfg), [n, cfg, field])
   const [strategy, changeStrategy] = useState(0)
   const [t, seek] = useState(0)
   const [playing, play] = useState(false)
   const [speed, speedTo] = useState(1)
-  const [place, setPlace] = useState('Kalpa')
-  const [modal, setModal] = useState<Modal>(null)
+  const [routeRevision,refresh]=useState(0)
+  const [place, setPlace] = useState(entry.place)
+  const [editor, setEditor]=useState<Modal>(null)
+  const modal=editor??(view==='Home'||view==='Simulator'?null:view)
+  const showSimulator=view==='Simulator'
+  const home=view==='Home'
   const [hot, highlight] = useState(-1)
   const [notice, tell] = useState('')
   const [order, setOrder] = useState<number[] | null>(null)
@@ -210,7 +230,11 @@ function App() {
   }
   function open(id: Modal) {
     play(false)
-    setModal(id)
+    if(id===null) {
+      if(editor) setEditor(null)
+      else navigate('Simulator',area(n))
+    } else if(id==='Build my plan'||id==='Edit scenario') setEditor(id)
+    else navigate(id)
     highlight(-1)
   }
   function update(c: Config, clear = false) {
@@ -256,17 +280,45 @@ function App() {
     const id = setTimeout(() => tell(''), 4500)
     return () => clearTimeout(id)
   }, [notice])
+  function navigate(target:View,locationName=place,tab='') {
+    play(false);setMenuOpen(false);setEditor(null);setFocus(false);setPlace(locationName)
+    if(expanded) closeMap()
+    const hash=href(target,n,cfg,locationName)+(tab?'&tab='+tab:'')
+    if(location.hash!==hash) history.pushState(null,'',hash)
+    setView(target)
+    window.scrollTo(0,0)
+  }
+  useEffect(()=>{
+    function restore(){
+      const next=readRoute(location.hash,maps)
+      refresh(k=>k+1);setView(next.view);setPlace(next.place);setEditor(null);setMenuOpen(false)
+      setFocus(false);play(false)
+      if(next.region!==region||JSON.stringify(next.cfg)!==JSON.stringify(cfg)){
+        setRegion(next.region);update(next.cfg,true);changeStrategy(0);select(0)
+      }
+      window.scrollTo(0,0)
+    }
+    window.addEventListener('hashchange',restore)
+    return ()=>window.removeEventListener('hashchange',restore)
+  },[region,cfg])
+  useEffect(()=>{
+    const tab=view==='Operations'?location.hash.match(/&tab=(Compare|Files|Risk)$/)?.[0]:''
+    const url=href(view,n,cfg,place)+(tab??'')
+    if(location.hash!==url) history.replaceState(null,'',url)
+    document.title='ReLink · '+(home?'Road recovery':view)+' · '+n.name
+  },[view,n,cfg,place])
   function scrollToMap() {
     document.getElementById('recovery-map')?.scrollIntoView({ block: 'start' })
   }
   const recovery = { n, plan, t, site, jump, select }
   return (
-    <div className={focus ? 'focus-mode' : 'dashboard'}>
+    <Hindi.Provider value={hi}>
+    <div data-view={view} className={focus ? 'focus-mode' : 'dashboard'}>
       <header>
         <div className="wrap nav" onBlur={event => {
           if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false)
         }}>
-          <Brand />
+          <button className="word" onClick={()=>navigate('Home',['Nako','Chitkul'].includes(place)?place:area(n))} aria-label="ReLink"><Brand /></button>
           <button className="menu-button" aria-controls="main-menu" aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'} ref={menuButton}
             onClick={() => setMenuOpen(!menuOpen)}>
@@ -274,43 +326,29 @@ function App() {
           </button>
           <nav id="main-menu" aria-label="Main" className={menuOpen ? 'is-open' : ''}
             onClick={() => setMenuOpen(false)}>
-            <button className="active" onClick={scrollToMap}>
-              <MapIcon />
-              Simulator
-            </button>
-            <button onClick={() => open('Operations')}>Operations</button>
-            {geographic && <button onClick={() => open('Live drill')}>Live drill</button>}
-            <button onClick={() => open('Compare plans')}>
-              <ChartNoAxesColumn />
-              Comparison
-            </button>
-            <button onClick={() => open('Experiments')}>
-              <FlaskConical />
-              Experiments
-            </button>
-            <button onClick={() => open('How it works')}>
-              <BookOpen />
-              How it works
-            </button>
+            {([['Simulator','Simulator'],['Operations','Operations'],['Live drill','Live drill'],['Compare plans','Compare'],
+              ['Experiments','Research lab'],['How it works','Methodology']] as const).map(([key,label])=>
+              key==='Live drill' && !geographic?null:<button key={key}
+              className={key===view||(view==='History'&&key==='Experiments')?'active':''} aria-current={key===view?'page':undefined}
+              onClick={()=>navigate(key,key==='Simulator'||key==='Live drill'?area(n):place)}>{tr(label)}</button>)}
           </nav>
-          <button className="outline" onClick={() => { setMenuOpen(false); download(n, cfg, plans) }}>
-            <Download />
-            Export CSV
-          </button>
+          <div className="preferences">
+            <button lang={hi?'en':'hi'} onClick={()=>setHindi(!hi)}>{hi?'English':'हिन्दी'}</button>
+            <button onClick={()=>darken(!night)} aria-label={night?'Light theme':'Dark theme'}>{night?<Sun/>:<Moon/>}</button>
+          </div>
         </div>
       </header>
 
-      <Masthead place={place} choose={setPlace} operations={() => open('Operations')} n={n} mask={cfg.mask} map={scrollToMap} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
+      {home && <Masthead place={place} choose={setPlace} operations={() => open('Operations')} n={n} mask={cfg.mask} count={cfg.crews} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
         challenge={plan.jobs.length > 1 ? () => open('First road challenge') : undefined}
         change={(id) => {
           const next = maps.findIndex(m => sceneId(m) === id)
           if (next >= 0 && next !== region) reset(next)
         }}
-        start={() => document.getElementById('simulator')?.scrollIntoView({
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        })}
-      />
-      <main className="wrap" id="simulator">
+        start={()=>navigate('Simulator',area(n))}
+      />}
+      {showSimulator && <main className="wrap" id="simulator">
+        <h1 className="sr-title">{tr("Simulator")}</h1>
         <section className="row page-title">
           <div>
             <h2>
@@ -318,16 +356,17 @@ function App() {
             </h2>
             {geographic ? (
               <div className="audit-link">
-                <button onClick={() => open('Street test')}><GitFork /> Street test</button>
-                <button onClick={() => open('Route audit')}><Route /> Route audit</button>
+                <button onClick={() => open('Street test')}><GitFork /> {tr('Street test')}</button>
+                <button onClick={() => open('Route audit')}><Route /> {tr('Route audit')}</button>
               </div>
             ) : <p>Fictional network · Classroom simulation</p>}
           </div>
           <div className="tools">
-            {geographic && <button className="live-entry" onClick={()=>open('Live drill')}><Play/>Live drill</button>}
+            <button className="outline export-data" onClick={()=>download(n,cfg,plans)}><Download/>{tr('Export CSV')}</button>
+            {geographic && <button className="live-entry" onClick={()=>open('Live drill')}><Play/>{tr('Live drill')}</button>}
             <label className="outline pick scenario-picker">
               <SceneIcon />
-              <span>Change scenario</span>
+              <span>{tr('Change scenario')}</span>
               <select
                 aria-label="Scenario"
                 value={region}
@@ -350,18 +389,18 @@ function App() {
               <RotateCcw />
             </button>
             <button className="open-field" onClick={() => open('Field planner')}>
-              <Truck /> Field planner
+              <Truck /> {tr('Field planner')}
             </button>
             <button className="primary" onClick={() => open('Edit scenario')}>
               <SlidersHorizontal />
-              Edit scenario
+              {tr('Edit scenario')}
             </button>
           </div>
         </section>
         <section className="stats" aria-label="Scenario metrics">
           <div>
             <div>
-              Blocked roads
+              {hi?'बंद सड़कें':'Blocked roads'}
               <b>
                 {count} <small>/ {n.roads.length}</small>
               </b>
@@ -369,17 +408,17 @@ function App() {
           </div>
           <div>
             <div>
-              People isolated<b>{number(snap.isolated)}</b>
+              {hi?'संपर्क से कटे लोग':'People isolated'}<b>{number(snap.isolated)}</b>
             </div>
           </div>
           <div>
             <div>
-              People on detours<b>{number(snap.detour)}</b>
+              {hi?'लंबे रास्ते पर लोग':'People on detours'}<b>{number(snap.detour)}</b>
             </div>
           </div>
           <div>
             <div>
-              {winterDrill ? 'Clearing time left' : 'Repairs remaining'}
+              {hi?'शेष समय':winterDrill ? 'Clearing time left' : 'Repairs remaining'}
               <b>
                 {Number((plan.finish - t).toFixed(2))} <small>h</small>
               </b>
@@ -410,7 +449,7 @@ function App() {
                         setStreet(i === 0)
                       }}
                     >
-                      {label}
+                      {tr(label)}
                     </button>
                   ))}
                 </div>
@@ -681,11 +720,12 @@ function App() {
             scrollToMap()
           }}
         />
+        <Models n={n} cfg={cfg} plans={plans} run={()=>navigate('Operations',area(n))}/>
         <footer>
           <span>Classroom simulation only · No live traffic or emergency data</span>
           <span>ReLink · PBL-2</span>
         </footer>
-      </main>
+      </main>}
       {notice && (
         <div role="alert">
           {notice}
@@ -695,11 +735,15 @@ function App() {
         </div>
       )}
       {modal && (
-        <Dialog title={modal} close={() => open(null)}>
+        <Surface title={modal} close={() => open(null)} label={tr(modal)}>
           {modal === 'Operations' ? (
-            <Operations region={place} n={n} cfg={cfg} />
+            <Operations key={routeRevision} region={place} onRegion={setPlace} n={n} cfg={cfg} onSimulator={(common)=>{
+              navigate('Simulator',area(n));update(common,true);changeStrategy(0);select(0)
+            }}/>
+          ) : modal === 'History' ? (
+            <HistoryLab run={()=>navigate('Operations',area(n))}/>
           ) : modal === 'Live drill' ? (
-            <LiveDrill n={n} cfg={cfg} original={plan} hour={t}/>
+            <LiveDrill operations={()=>navigate('Operations',area(n))} n={n} cfg={cfg} original={plan} hour={t}/>
           ) : modal === 'First road challenge' ? (
             <Challenge n={n} cfg={cfg} />
           ) : modal === 'Street test' ? (
@@ -730,7 +774,14 @@ function App() {
                 update(d)
               }}
             />
-          ) : modal === 'Experiments' ? (
+          ) : modal === 'Experiments' ? (<>
+            <div className="research-links">
+              <button onClick={()=>navigate('History')}>{hi?'हिमाचल की घटनाएँ':'Himachal history'}</button>
+              <button onClick={()=>navigate('Operations',place,'Compare')}>{hi?'प्रतीक्षा की तुलना':'Fairness'}</button>
+              <button onClick={()=>navigate('Operations',place,'Risk')}>{hi?'जोखिम विश्लेषण':'Uncertainty'}</button>
+              <a href={'data:text/csv;charset=utf-8,'+encodeURIComponent(recorded)} download="operations-results.csv">Operations CSV ↓</a>
+            </div>
+            <RecordedStudy/>
             <Experiments n={n} cfg={cfg} order={order} strategy={strategy}
               useOrder={(crews, ids) => {
                 open(null)
@@ -749,8 +800,8 @@ function App() {
                 requestAnimationFrame(scrollToMap)
               }}
             />
-          ) : modal === 'How it works' ? (
-            <Method />
+          </>) : modal === 'How it works' ? (
+            <><Models n={n} cfg={cfg} plans={plans} run={()=>navigate('Operations',area(n))}/><Provenance/><Method /></>
           ) : (
             <Compare plans={plans} n={n} currentTime={t} replay={(policy, hour) => {
               open(null)
@@ -759,9 +810,48 @@ function App() {
               requestAnimationFrame(scrollToMap)
             }} />
           )}
-        </Dialog>
+        </Surface>
       )}
-    </div>
+    </div></Hindi.Provider>
   )
+}
+function RecordedStudy() {
+  const hi=useHindi()
+  const [policy,pick]=useState('Shortest repair')
+  // The bundled study has a fixed schema with no embedded commas. User CSVs have separate validators.
+  const results=useMemo(()=>{
+    const [header,...lines]=recorded.trim().split(/\r?\n/)
+    const names=header.split(',')
+    return lines.map(line=>{
+      const cells=line.split(',')
+      return Object.fromEntries(names.map((name,i)=>[name,cells[i]]))
+    })
+  },[])
+  const reference=results.filter(row=>row.policy==='Least isolation')
+  const counts=[0,0,0,0]
+  for(const a of reference) {
+    const b=results.find(v=>v.policy===policy && v.region===a.region && v.case===a.case)!
+    const diff=Number(a.isolation_ph)-Number(b.isolation_ph)
+    counts[a.feasible!=='true'||b.feasible!=='true'?3:diff<0?0:diff>0?2:1]++
+  }
+  const extent=(k:string,factor=1)=>{
+    const data=reference.map(r=>Number(r[k])/factor)
+    return Math.min(...data).toFixed(2)+'–'+Math.max(...data).toFixed(2)
+  }
+  return <details className="recorded">
+    <summary>{hi?'कार्य योजना के परिणाम':'Operations benchmarks'} · {reference.length} {hi?'स्थितियाँ':'exercises'}</summary>
+    <label>{hi?'न्यूनतम प्रतीक्षा की तुलना':'Compare least isolation with'}
+      <select value={policy} onChange={e=>pick(e.target.value)}>
+        {[...new Set(results.map(v=>v.policy))].slice(1).map(v=><option key={v} value={v}>{translate(v,hi)}</option>)}
+      </select>
+    </label>
+    <p>{(hi?['कम','समान','अधिक','टकराव']:['Lower isolation','Equal','Higher','Constraint conflict']).map((k,i)=>k+' '+counts[i]).join(' · ')}</p>
+    <p>{hi?'दर्ज खोज समय':'Recorded search'} {extent('search_ms')} ms · {extent('rss_after_bytes',1048576)} MiB RSS.
+      {hi?' यह पूरे प्रोग्राम की मेमोरी है।':' Memory covers the whole process after search. Both plans use the same inputs. A conflict on either side removes the pair from scoring. Reference search includes the comparison lists.'}</p>
+  </details>
+}
+function Surface({title,label,children,close}:{title:NonNullable<Modal>;label:string;children:React.ReactNode;close:()=>void}){
+  if(title==='Edit scenario'||title==='Build my plan') return <Dialog title={label} close={close}>{children}</Dialog>
+  return <main className={'work-view '+paths[title]}>{title!=='History' && <h1 className="sr-title">{title}</h1>}{children}</main>
 }
 createRoot(document.getElementById('root')!).render(<App />)

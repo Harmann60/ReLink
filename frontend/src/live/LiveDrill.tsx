@@ -1,3 +1,4 @@
+import {useHindi,useText} from '../locale'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Pause, Play, Printer, RotateCcw, StepForward } from 'lucide-react'
 import { type Config, type Network, type Plan } from '../engine'
@@ -20,7 +21,8 @@ function verdict(yours: Forecast, best: Forecast) {
   return 'Your plan finishes '+(yours.finish-best.finish)+' h later.'
 }
 
-export function LiveDrill({ n,cfg,original,hour }: { n:Network; cfg:Config; original:Plan; hour:number }) {
+export function LiveDrill({ n,cfg,original,hour,operations }: { operations:()=>void; n:Network; cfg:Config; original:Plan; hour:number }) {
+  const hi=useHindi(),tr=useText()
   const [s, set] = useState(()=>start(n,cfg,original,hour))
   const [time, seek] = useState(hour)
   const [playing, play] = useState(false)
@@ -117,7 +119,7 @@ export function LiveDrill({ n,cfg,original,hour }: { n:Network; cfg:Config; orig
     <div className="live-stage">
       <div className="live-bar">
         <div><b>{s.area.name}</b><small>Simulated · {cfg.crews} {cfg.crews===1?'crew':'crews'}</small></div>
-        <div className="live-layers">{layers.map(l=><button key={l} aria-pressed={l===layer} onClick={()=>show(l)}>{l}</button>)}</div>
+        <div className="live-layers">{layers.map(l=><button key={l} aria-pressed={l===layer} onClick={()=>show(l)}>{tr(l)}</button>)}</div>
       </div>
       <LiveMap n={n} area={s.area} mask={mask} hospitals={s.hospitals} access={access} layer={layer}
         angle={angle} focus={site} working={working} highlight={open.includes(selected)?selected:-1}
@@ -146,32 +148,37 @@ export function LiveDrill({ n,cfg,original,hour }: { n:Network; cfg:Config; orig
         <button aria-label="Next completion" disabled={time>=plan.finish} onClick={()=>{play(false);seek(next)}}><StepForward/></button>
       </div>
       <div className="live-actions">
-        <button onClick={()=>reset(start(n,cfg,original,hour))}><RotateCcw/>Reset drill</button>
-        <button onClick={()=>{play(false);window.print()}}><Printer/>Print / PDF</button>
+        <button onClick={()=>reset(start(n,cfg,original,hour))}><RotateCcw/>{hi?'फिर शुरू करें':'Reset drill'}</button>
+        <button onClick={()=>{play(false);window.print()}}><Printer/>{hi?'प्रिंट / पीडीएफ':'Print / PDF'}</button>
       </div>
     </div>
     <div className="live-sheet">
-      <div className="live-nav">{panels.map(p=><button key={p} aria-pressed={panel===p} onClick={()=>tab(p)}>{p}</button>)}</div>
+      <div className="live-nav">{panels.map(p=><button key={p} aria-pressed={panel===p} onClick={()=>tab(p)}>{tr(p)}</button>)}</div>
       <div className="live-body" key={panel}>
         {stage>=0 && panel==='Dispatch' && <div className="live-case"><b>{floods[stage].when} · Pune</b><p>{floods[stage].observed}</p>
           <button onClick={()=>stage<2?replay(stage+1):tab('History')}>{stage<2?'Next historical stage →':'Review sources'}</button></div>}
         {panel==='Dispatch' && <>
-          <h3>New road closure</h3>
+          <h3>{hi?'नई सड़क बाधा':'New road closure'}</h3>
           <div className="live-incident">
             <select aria-label="Open road" value={road} disabled={!open.length} onChange={e=>choose(+e.target.value)}>
               {!open.length && <option value={-1}>All roads closed</option>}
               {open.map(i=><option key={i} value={i}>{name(i)} · {cfg.hours[i]} h base</option>)}
             </select>
-            <button className="primary" disabled={!canClose(road)} onClick={()=>close(road)}>Close road</button>
+            <button className="primary" disabled={!canClose(road)} onClick={()=>close(road)}>{hi?'सड़क बंद करें':'Close road'}</button>
           </div>
           {!canClose(road) && <p>Wait for a repair to finish before adding a closure.</p>}
           <div role="status">{message}</div>
+          <details className="resource-drill"><summary>{hi?'मशीन, मौसम और आपात बदलाव':'Equipment, weather and emergency changes'}</summary>
+            <p>{hi?'अलग कार्य योजना में समय रोकें और फिर योजना बनाएँ। इस अभ्यास की घटनाएँ वहाँ नहीं जाएँगी।':
+              'For equipment failures, extra crews or emergencies, open Operations. Advance to the event and choose Replan. Operations uses a separate clock. Leaving clears this drill.'}</p>
+            <button className="text" onClick={operations}>{tr('Operations')} →</button>
+          </details>
           <div className="live-line"><h3>{manual?'Your plan':'ReLink plan'}</h3>
             {manual?<button className="text" onClick={()=>{
               const next=dispatch(n,cfg,snap)
               apply(snap,'Returned to ReLink · '+next.ids.length+' pending')
             }}>Use ReLink</button>:
-            jobs.filter(j=>j.start>=time).length+plan.skipped.length>1 && <button className="text" onClick={beginManual}>Build my order</button>}
+            jobs.filter(j=>j.start>=time).length+plan.skipped.length>1 && <button className="text" onClick={beginManual}>{hi?'अपना क्रम बनाएँ':'Build my order'}</button>}
           </div>
           {manual && <p className="live-difference">{verdict(plan,engine.best)} {time>s.at && jobs.filter(j=>j.start>=time).length+plan.skipped.length>1 && <button className="text" onClick={beginManual}>Edit remaining jobs</button>}</p>}
           {manual && time===s.at && <div className="live-order">
@@ -206,7 +213,7 @@ export function LiveDrill({ n,cfg,original,hour }: { n:Network; cfg:Config; orig
           {s.log.length>1 && <button className="text" onClick={()=>tab('History')}>Review incident log</button>}
         </>}
         {panel==='Access' && <>
-          <h3>Hospital routes</h3>
+          <h3>{hi?'अस्पताल के मार्ग':'Hospital routes'}</h3>
           <p>Check a site to operate a simulated hospital. Select a community to trace its fastest available route.</p>
           {s.area.sites.map(i=><div key={i} className="live-site">
             <input type="checkbox" aria-label={'Hospital at '+n.nodes[i].name} checked={head(i)}

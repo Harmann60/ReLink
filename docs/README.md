@@ -2,9 +2,13 @@
 
 Start with the [illustrated guide](https://relink-red.vercel.app/guide.html) for the Kinnaur and Pune walkthroughs. The [project README](../README.md) has setup commands, API examples and a code map. This page connects each research question to its original experiment.
 
+## Workspace review
+
+Read the [current technical report](WORKSPACE-REVIEW.md) for the time comparison, emergency trade-off, browser checks, limitations and remaining work.
+
 ## Review Operations
 
-Follow the [five-minute exercise](OPERATIONS.md#a-five-minute-exercise), then check the [evidence register](SOURCES.md), [360 results](operations-results.csv), [verification notes](REVIEW.md) and [field pilot materials](validation/README.md). The [captioned demo](images/walkthrough.mp4) shows a change of priority and a checkpoint.
+Follow the [five-minute exercise](OPERATIONS.md#a-five-minute-exercise), then check the [evidence register](SOURCES.md), [360 results](operations-results.csv), [previous review](REVIEW.md) and [field pilot materials](validation/README.md). The [earlier captioned demo](images/walkthrough.mp4) shows a change of priority and a checkpoint.
 
 ## Choose a study
 

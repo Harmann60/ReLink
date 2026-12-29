@@ -45,11 +45,11 @@ Overlay white navigation and a white headline on the scene. Use orange for prima
 
 ## Typography
 
-Use Inter Variable with tabular numerals so values stay aligned as the clock advances. Use Mukta Bold for headings, with the place name as the largest type on the page. Scale the name with the viewport and keep community names legible at mobile widths.
+Use Inter Variable with tabular numerals so values stay aligned as the clock advances. Use Mukta Bold for headings, with the recovery decision as the largest type on the page. Scale the name with the viewport and keep community names legible at mobile widths.
 
 ## Layout
 
-Keep the three scenario choices along the bottom of the landscape. Use the real corridor shapes for the map shortcut. The first road challenge pairs a dark schematic with a light decision panel. Show the recommendation only after a choice. Stack the panels on phones and keep the scoring explanation beside the result. Place the queue beside the map on desktop and below it on narrow screens. Keep playback controls beside the timeline. Give the map the full viewport during presentation mode. In Live drill, keep a shared time control under the geographic map. Use a white dispatch sheet next to the map on wide screens and stack it below on phones. In terrain view draw the elevation mesh with a dark backdrop. The printable plan uses a light map, direct labels and a chronological list of jobs.
+Group locations and drills at the foot of the landscape. Separate the two models with an explicit comparison. Use a compact workspace header, a collapsible editor, the map with its timeline and a decision inspector. Use the real corridor shapes for the map shortcut. The first road challenge pairs a dark schematic with a light decision panel. Show the recommendation only after a choice. Stack the panels on phones and keep the scoring explanation beside the result. Place the queue beside the map on desktop and below it on narrow screens. Keep playback controls beside the timeline. Give the map the full viewport during presentation mode. In Live drill, keep a shared time control under the geographic map. Use a white dispatch sheet next to the map on wide screens and stack it below on phones. In terrain view draw the elevation mesh with a dark backdrop. The printable plan uses a light map, direct labels and a chronological list of jobs.
 
 ## Elevation & Depth
 
