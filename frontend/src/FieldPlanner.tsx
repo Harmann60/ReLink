@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronRight, Download, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import { closed, impact, type Config, type Network } from './engine'
@@ -62,6 +63,7 @@ function useFieldVerification(body: ReturnType<typeof fieldRequest>, study: Fiel
 }
 
 export function FieldPlanner({ n, cfg, settings: s, save, manual }: Props) {
+  const tx=useCopy()
   const [view, setView] = useState('Dispatch')
   const [policy, setPolicy] = useState(0)
   const [trial, setTrial] = useState(0)
@@ -82,93 +84,89 @@ export function FieldPlanner({ n, cfg, settings: s, save, manual }: Props) {
   return <>
     <div className="field-nav" role="group" aria-label="Field study">
       {['Dispatch', 'Prerequisites', 'Stress test'].map(v =>
-        <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}
+        <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{tx(v)}</button>)}
     </div>
     <div className="dlg-content field" key={view}>
       <div className="field-controls">
-        <label>Staging point<select aria-label="Staging point" value={s.depot} onChange={e => edit({ depot: +e.target.value })}>
+        <label>{tx("Staging point")}<select aria-label="Staging point" value={s.depot} onChange={e => edit({ depot: +e.target.value })}>
           {n.nodes.map((v, i) => <option key={i} value={i}>{v.name}</option>)}
         </select></label>
-        <label>Crews<select aria-label="Field crews" value={s.crews} onChange={e => {
+        <label>{tx("Crews")}<select aria-label="Field crews" value={s.crews} onChange={e => {
           const crews = +e.target.value
           edit({ crews, kits: s.crews === s.kits ? crews : Math.min(s.kits, crews) })
         }}>
           {[1, 2, 3].map(c => <option key={c}>{c}</option>)}
         </select></label>
-        <label>Equipment sets<select aria-label="Equipment sets" value={s.kits} onChange={e => edit({ kits: +e.target.value })}>
+        <label>{tx("Equipment sets")}<select aria-label="Equipment sets" value={s.kits} onChange={e => edit({ kits: +e.target.value })}>
           {[1, 2, 3].slice(0, s.crews).map(c => <option key={c}>{c}</option>)}
         </select></label>
-        <label>Daily shift<select aria-label="Daily shift" value={s.shift} onChange={e => edit({ shift: +e.target.value })}>
-          <option value={8}>8 hours</option><option value={12}>12 hours</option>
-          <option value={0}>Continuous</option>
+        <label>{tx("Daily shift")}<select aria-label="Daily shift" value={s.shift} onChange={e => edit({ shift: +e.target.value })}>
+          <option value={8}>{tx("8 hours")}</option><option value={12}>{tx("12 hours")}</option>
+          <option value={0}>{tx("Continuous")}</option>
         </select></label>
       </div>
       {view === 'Dispatch' ? <>
         <div className="field-select">
           <select aria-label="Dispatch priority" value={policy} onChange={e => setPolicy(+e.target.value)}>
-            {plans.map((_, i) => <option key={i} value={i}>{names[i]}</option>)}
+            {plans.map((_, i) => <option key={i} value={i}>{tx(names[i])}</option>)}
           </select>
-          {trial > 0 && <button className="text" onClick={() => setTrial(0)}>Trial {trial} · Return to estimates</button>}
-          <span>{n.name} · {ids.length} simulated closures</span>
+          {trial > 0 && <button className="text" onClick={() => setTrial(0)}>{tx("Trial")} {trial} {tx("· Return to estimates")}</button>}
+          <span>{n.name} · {ids.length} {tx("simulated closures")}</span>
         </div>
         <Replay key={policy + '/' + trial + '/' + JSON.stringify(s)} n={n} cfg={cfg}
           plan={plans[policy]} s={s} minutes={trial ? study.trials[trial-1].minutes : cfg.hours.map(h => h * 60)} />
         <div className="field-table priority-results">
           <table>
-            <caption>{trial ? 'Trial ' + trial : 'Estimated durations'} · Priority comparison</caption>
-            <thead><tr><th>Priority</th><th>Isolation</th><th>Detours</th><th>Finish</th><th>Driving</th></tr></thead>
+            <caption>{trial ? 'Trial ' + trial : tx('Estimated durations')} {tx("· Priority comparison")}</caption>
+            <thead><tr><th>{tx("Priority")}</th><th>{tx("Isolation")}</th><th>{tx("Detours")}</th><th>{tx("Finish")}</th><th>{tx("Driving")}</th></tr></thead>
             <tbody>{plans.map((p, i) => <tr key={i} className={i === policy ? 'current' : ''}>
-              <td>{names[i]}</td>
+              <td>{tx(names[i])}</td>
               <td>{p.isolation === null ? '—' : hours(p.isolation)}</td>
               <td>{p.delay === null ? '—' : hours(p.delay)}</td>
               <td>{p.finish === null ? 'Stalled' : duration(p.finish)}</td>
-              <td>{p.drive} min</td>
+              <td>{p.drive} {tx("min")}</td>
             </tr>)}</tbody>
           </table>
         </div>
-        <p>Isolation in person-hours · Detours in person-minutes × hours</p>
+        <p>{tx("Isolation in person-hours · Detours in person-minutes × hours")}</p>
         <details className="field-notes">
-          <summary>How dispatch works</summary>
-          <p>All crews leave from the staging point and finish each repair at the opposite end of the road.
-            A crew takes one equipment set for travel and work. Each job must fit in the remaining shift.
-            The next shift starts every 24 hours. The clock starts at zero and skips idle nights during playback.</p>
-          <p>The first eligible road gets the closest available crew. ReLink order uses the original priority
-            under these rules. Field plan searches every priority order for the least isolation, then detour
-            burden, finish time and driving time. Repair and travel times are simulated estimates.</p>
+          <summary>{tx("How dispatch works")}</summary>
+          <p>{tx("All crews leave from the staging point and finish each repair at the opposite end of the road. A crew takes one equipment set for travel and work. Each job must fit in the remaining shift. The next shift starts every 24 hours. The clock starts at zero and skips idle nights during playback.")}</p>
+          <p>{tx("The first eligible road gets the closest available crew. ReLink order uses the original priority under these rules. Field plan searches every priority order for the least isolation, then detour burden, finish time and driving time. Repair and travel times are simulated estimates.")}</p>
         </details>
       </> : view === 'Prerequisites' ? <>
-        <h3>Which repair has to finish first?</h3>
-        <p>Crews need an open path to at least one end of each road. Add extra dependencies below.
-          Circular requirements can leave work unfinished.</p>
+        <h3>{tx("Which repair has to finish first?")}</h3>
+        <p>{tx("Crews need an open path to at least one end of each road. Add extra dependencies below. Circular requirements can leave work unfinished.")}</p>
         <div className="prereqs">
           {ids.map(i => <label key={i}><span>{code(i)} · {n.roads[i].name}</span>
             <select aria-label={'Before ' + n.roads[i].name} value={s.requires[i]} onChange={e =>
               edit({ requires: s.requires.map((v, j) => i === j ? +e.target.value : v) })}>
-              <option value={-1}>No prerequisite</option>
+              <option value={-1}>{tx("No prerequisite")}</option>
               {ids.filter(j => j !== i).map(j => <option key={j} value={j}>{n.roads[j].name}</option>)}
             </select>
           </label>)}
         </div>
-        {!ids.length && <p>All roads are open. Close a road in the simulator to plan a repair.</p>}
+        {!ids.length && <p>{tx("All roads are open. Close a road in the simulator to plan a repair.")}</p>}
         <Blockers n={n} plan={study.plans[0]} s={s} />
-        <button className="primary" onClick={() => openTrial(0, 0)}>Review dispatch <ChevronRight /></button>
+        <button className="primary" onClick={() => openTrial(0, 0)}>{tx("Review dispatch")} <ChevronRight /></button>
       </> : <Stress study={study} settings={s} edit={edit} openTrial={openTrial} />}
     </div>
     <div className="row dlg-actions field-footer">
       <small>{verify}</small>
       <button className="text" onClick={() => { save(defaults(n, cfg)); setTrial(0); setPolicy(0) }}>
-        <RotateCcw /> Reset rules</button>
+        <RotateCcw /> {tx("Reset rules")}</button>
       <button className="primary" onClick={() =>
         saveCsv(encodeCsv(fieldRows(n, cfg, s, study)), 'ReLink-' + n.id + '-field.csv')}>
-        <Download /> Field CSV</button>
+        <Download /> {tx("Field CSV")}</button>
     </div>
   </>
 }
 
 function Blockers({ n, plan, s }: { n: Network; plan: FieldPlan; s: Settings }) {
+  const tx=useCopy()
   if (!plan.blocked.length) return null
   return <div className="blocked-note" role="status">
-    <strong>Dispatch stalled · {plan.blocked.length} unfinished</strong>
+    <strong>{tx("Dispatch stalled ·")} {plan.blocked.length} {tx("unfinished")}</strong>
     {plan.blocked.map(({ road, reason }) => <p key={road}>{n.roads[road].name} — {
       reason === 'shift' ? 'travel and work exceed a full shift' :
       reason === 'unreachable' ? 'neither endpoint is reachable' :
@@ -179,6 +177,7 @@ function Blockers({ n, plan, s }: { n: Network; plan: FieldPlan; s: Settings }) 
 function Replay({ n, cfg, plan, s, minutes }: {
   n: Network; cfg: Config; plan: FieldPlan; s: Settings; minutes: number[]
 }) {
+  const tx=useCopy()
   const [t, seek] = useState(0)
   const [playing, play] = useState(false)
   const [hot, highlight] = useState(-1)
@@ -205,9 +204,9 @@ function Replay({ n, cfg, plan, s, minutes }: {
   return <>
     <Blockers n={n} plan={plan} s={s} />
     <div className="field-summary" aria-live="polite">
-      <span><b>{plan.isolation === null ? '—' : hours(plan.isolation)}</b> person-hours isolated</span>
-      <span><b>{plan.drive} min</b> crew travel</span>
-      <span><b>{plan.finish === null ? 'Stalled' : duration(plan.finish)}</b> {plan.finish === null ? 'dispatch' : 'total time'}</span>
+      <span><b>{plan.isolation === null ? '—' : hours(plan.isolation)}</b> {tx("person-hours isolated")}</span>
+      <span><b>{plan.drive} {tx("min")}</b> {tx("crew travel")}</span>
+      <span><b>{plan.finish === null ? 'Stalled' : duration(plan.finish)}</b> {tx(plan.finish === null ? 'Dispatch' : 'total time')}</span>
     </div>
     <div className="dispatch-grid">
       <div>
@@ -226,14 +225,14 @@ function Replay({ n, cfg, plan, s, minutes }: {
             <b>{clock(t)}</b>
           </div>
         </div>
-        <p className="dispatch-caption"><b>{number(snap.isolated)} isolated</b> · {closed(n, mask).length} closed
+        <p className="dispatch-caption"><b>{number(snap.isolated)} {tx("isolated")}</b> · {closed(n, mask).length} {tx("closed")}
           {t < stop && !active && ' · Waiting for next shift'}</p>
         {site > 0 && <p>{n.nodes[site].name} · {n.times[mask]![site] < 0 ?
           'No hospital route' : n.times[mask]![site] + ' min to hospital'}</p>}
         {info >= 0 && <p>{n.roads[info].name} · {mask & (1 << info) ? 'Closed' : 'Open'}</p>}
       </div>
       <div className="field-queue">
-        <h3>Dispatch log</h3>
+        <h3>{tx("Dispatch log")}</h3>
         {!jobs.length && <p>{plan.blocked.length ? 'No crew can start.' : 'All roads are open.'}</p>}
         {jobs.map(j => {
           const state = t >= j.end ? 'Open' : t >= j.start ? 'Repairing' : t >= j.depart ? 'Driving' : 'Queued'
@@ -241,9 +240,9 @@ function Replay({ n, cfg, plan, s, minutes }: {
             onMouseEnter={() => highlight(j.road)} onMouseLeave={() => highlight(-1)}
             onFocus={() => highlight(j.road)} onBlur={() => highlight(-1)}
             className={state === 'Repairing' || state === 'Driving' ? 'on-duty' : ''}>
-            <span className="dispatch-name"><b>C{j.crew + 1} · {n.roads[j.road].name}</b><span>{state}</span></span>
-            <small>{clock(j.depart)} · {j.start - j.depart} min drive to {n.nodes[j.entry].name}</small>
-            <small>Repair {clock(j.start)} – {clock(j.end)}</small>
+            <span className="dispatch-name"><b>C{j.crew + 1} · {n.roads[j.road].name}</b><span>{tx(state)}</span></span>
+            <small>{clock(j.depart)} · {j.start - j.depart} {tx("min drive to")} {n.nodes[j.entry].name}</small>
+            <small>{tx("Repair")} {clock(j.start)} – {clock(j.end)}</small>
           </button>
         })}
       </div>
@@ -255,35 +254,34 @@ function Stress({ study, settings, edit, openTrial }: {
   study: FieldStudy; settings: Settings; edit: (s: Partial<Settings>) => void
   openTrial: (trial: number, policy: number) => void
 }) {
+  const tx=useCopy()
   const best = study.trials.map(winners)
   return <>
-    <h3>How often does the ranking change?</h3>
-    <p>Each of 32 simulated trials varies repair times within the selected range.
-      Every plan faces the same durations and keeps its initial priorities.</p>
+    <h3>{tx("How often does the ranking change?")}</h3>
+    <p>{tx("Each of 32 simulated trials varies repair times within the selected range. Every plan faces the same durations and keeps its initial priorities.")}</p>
     <div className="stress-controls">
-      <label>Variation<select aria-label="Variation" value={settings.spread} onChange={e => edit({ spread: +e.target.value })}>
+      <label>{tx("Variation")}<select aria-label="Variation" value={settings.spread} onChange={e => edit({ spread: +e.target.value })}>
         {[0, 10, 25, 50].map(p => <option key={p} value={p}>±{p}%</option>)}
       </select></label>
-      <label>Seed<input type="number" value={settings.seed} min="0" max="999999" onChange={e =>
+      <label>{tx("Seed")}<input type="number" value={settings.seed} min="0" max="999999" onChange={e =>
         edit({ seed: Math.max(0, Math.min(999999, Math.floor(+e.target.value))) })} /></label>
     </div>
     <div className="field-table"><table>
-      <thead><tr><th>Priority</th><th>Best or tied</th><th>Stalled</th><th>Median isolation</th></tr></thead>
+      <thead><tr><th>{tx("Priority")}</th><th>{tx("Best or tied")}</th><th>{tx("Stalled")}</th><th>{tx("Median isolation")}</th></tr></thead>
       <tbody>{study.plans.map((_, i) => {
         const times = study.trials.flatMap(t => t.scores[i] ? [t.scores[i]![0]] : []).sort((a,b) => a-b)
         const m = Math.floor(times.length / 2)
-        return <tr key={i}><td>{names[i]}</td><td>{best.filter(run => run.includes(i)).length}</td>
+        return <tr key={i}><td>{tx(names[i])}</td><td>{best.filter(run => run.includes(i)).length}</td>
           <td>{32 - times.length}</td><td>{times.length ? hours((times[m] + times[Math.floor((times.length-1)/2)]) / 2) : '—'}</td></tr>
       })}</tbody>
     </table></div>
-    <p>Median person-hours include completed plans only. Ties count for each winner.
-      Detours, finish time and crew travel break ties in that order.</p>
-    <h3>Replay a trial</h3>
+    <p>{tx("Median person-hours include completed plans only. Ties count for each winner. Detours, finish time and crew travel break ties in that order.")}</p>
+    <h3>{tx("Replay a trial")}</h3>
     <div className="trial-grid">
       {best.map((v, i) => <button key={i} className={!v.length ? 'stalled' : v.includes(0) ? '' : 'changed'}
         aria-label={'Trial ' + (i + 1) + ', ' + (v.length ? v.map(j => names[j]).join(' and ') + ' best' : 'all stalled')}
         onClick={() => openTrial(i + 1, v[0] ?? 0)}>{i + 1}{!v.length ? '!' : v.includes(0) ? '' : '*'}</button>)}
     </div>
-    <p>* Another priority beats the field plan. &nbsp; ! All plans stall. Select a trial to replay it and switch priorities.</p>
+    <p>{tx("* Another priority beats the field plan. ! All plans stall. Select a trial to replay it and switch priorities.")}</p>
   </>
 }

@@ -26,7 +26,7 @@
 .ops-plot {position:relative;min-width:0;isolation:isolate;overflow:hidden;}
 .ops-pair {grid-template-columns:1fr 1fr;}
 .ops-map {width:100%;height:100%;position:absolute;inset:0;background:#edf1ef;z-index:0;}
-.ops .ops-fit {position:absolute;top:12px;right:12px;padding:0 12px;background:white;border:1px solid #b3c5ce;border-radius:4px;}
+:is(.ops,.guided) .ops-fit {position:absolute;min-height:38px;color:#102338;top:12px;right:12px;padding:0 12px;background:white;border:1px solid #b3c5ce;border-radius:4px;}
 .ops-pin span,.ops-truck {display:grid;place-items:center;height:100%;color:white;font-weight:750;border:2px solid white;border-radius:50%;font-size:16px;line-height:1;}
 .ops-truck {background:#192c42;color:white;font-size:12px;border-radius:3px;}
 .ops-label {box-shadow:none;padding:2px 4px; font-weight:600;color:var(--ink);}

@@ -1,3 +1,5 @@
+import {translate} from './locale'
+import {useText as useCopy} from './locale'
 import { villages } from './villages'
 import { useState, useEffect, useRef, type ReactNode } from 'react'
 import { X, Check, Minus, Plus } from 'lucide-react'
@@ -51,6 +53,7 @@ export function Editor({
   config: Config
   apply: (config: Config) => void
 }) {
+  const tx=useCopy()
   const [d, set] = useState(config)
   const count = closed(n, d.mask).length
   function change(i: number, add: number) {
@@ -64,9 +67,9 @@ export function Editor({
           : 'Check roads to close them at hour zero. Set the repair duration for each closure.'}</p>
         <div className="row caption">
           <span>
-            {count} of {n.limit} closures selected
+            {count} {tx("of")} {n.limit} {tx("closures selected")}
           </span>
-          <button onClick={() => set({ ...d, mask: 0 })}>Clear all</button>
+          <button onClick={() => set({ ...d, mask: 0 })}>{tx("Clear all")}</button>
         </div>
         {n.roads.map((r, i) => {
           const on = !!(d.mask & (1 << i))
@@ -109,10 +112,10 @@ export function Editor({
       </div>
       <div className="row dlg-actions">
         <button className="text" onClick={() => set(initial(n))}>
-          Restore defaults
+          {tx("Restore defaults")}
         </button>
         <button className="primary" onClick={() => apply(d)}>
-          <Check size={16} /> Apply changes
+          <Check size={16} /> {tx("Apply changes")}
         </button>
       </div>
     </>
@@ -120,101 +123,77 @@ export function Editor({
 }
 
 export function Method() {
+  const tx=useCopy()
   return (
     <div className="dlg-content prose">
       <p><a className="illustrated-guide" href={location.protocol === 'file:'
         ? 'https://relink-red.vercel.app/guide.html' : './guide.html'}
         target="_blank" rel="noreferrer">
-        Open the illustrated guide{location.protocol === 'file:' ? ' online' : ''} ↗
+        {tx("Open the illustrated guide")}{location.protocol === 'file:' ? ' online' : ''} ↗
       </a></p>
       <p>
-        ReLink compares schedules for restoring access to one hospital. Pune Central shows ten
-        routes from OpenStreetMap via OSRM. Kinnaur shows seven corridors from OpenStreetMap in
-        Himachal Pradesh. Each route acts as one two-way link. Crossings and shared streets do not
-        create additional connections. The hospital point, populations, closures and travel and
-        repair times are simulated. Other networks are fictional. This is a classroom model for
-        research, unsuitable for emergency use.
+        {tx("ReLink compares schedules for restoring access to one hospital. Pune Central shows ten routes from OpenStreetMap via OSRM. Kinnaur shows seven corridors from OpenStreetMap in Himachal Pradesh. Each route acts as one two-way link. Crossings and shared streets do not create additional connections. The hospital point, populations, closures and travel and repair times are simulated. Other networks are fictional. This is a classroom model for research, unsuitable for emergency use.")}
       </p>
       <details className="field-photo">
-        <summary>Team field photo</summary>
-        <div>Reserved for a photograph taken by the ReLink team</div>
+        <summary>{tx("Team field photo")}</summary>
+        <div>{tx("Reserved for a photograph taken by the ReLink team")}</div>
       </details>
-      <h3>Follow a community</h3>
+      <h3>{tx("Follow a community")}</h3>
       <p>
-        Select a location or choose Trace route. Blue shows a shortest available route. On either
-        street map, a truck shows how much of a repair is complete. Its position is illustrative.
-        Road access changes only after the entire repair. Click a road to change the starting
-        closures and reset the clock.
+        {tx("Select a location or choose Trace route. Blue shows a shortest available route. On either street map, a truck shows how much of a repair is complete. Its position is illustrative. Road access changes only after the entire repair. Click a road to change the starting closures and reset the clock.")}
       </p>
-      <h3>Test your own priorities</h3>
+      <h3>{tx("Test your own priorities")}</h3>
       <p>
-        Choose Build my plan and reorder the roads. Use my plan adds your schedule to the comparison
-        and CSV. Editing closures keeps your remaining priorities and adds newly blocked roads at
-        the end. Reset or change the scenario to clear your plan.
+        {tx("Choose Build my plan and reorder the roads. Use my plan adds your schedule to the comparison and CSV. Editing closures keeps your remaining priorities and adds newly blocked roads at the end. Reset or change the scenario to clear your plan.")}
       </p>
-      <h3>Try the proposal example</h3>
+      <h3>{tx("Try the proposal example")}</h3>
       <p>
-        Select <b>Two roads</b> with one crew. Road X takes four hours and serves 3,000 residents.
-        Road Y takes two and serves 500. Both schedules finish at hour six.
+        {tx("Select")} <b>{tx("Two roads")}</b> {tx("with one crew. Road X takes four hours and serves 3,000 residents. Road Y takes two and serves 500. Both schedules finish at hour six.")}
       </p>
       <div className="calc">
-        Y first · 500 × 2 + 3,000 × 6 = <b>19,000</b>
-        <br />X first · 3,000 × 4 + 500 × 6 = <b>15,000</b>
+        {tx("Y first · 500 × 2 + 3,000 × 6 =")} <b>19,000</b>
+        <br />{tx("X first · 3,000 × 4 + 500 × 6 =")} <b>15,000</b>
       </div>
-      <h3>What the numbers mean</h3>
+      <h3>{tx("What the numbers mean")}</h3>
       <p>
-        <b>Isolation</b> counts people without a route multiplied by hours until a route returns.
-        One hundred people isolated for two hours incur 200 person-hours.
+        <b>{tx("Isolation")}</b> {tx("counts people without a route multiplied by hours until a route returns. One hundred people isolated for two hours incur 200 person-hours.")}
       </p>
       <p>
-        <b>Detour burden</b> applies to people with a slower route. It sums extra hospital travel
-        minutes × residents × hours in each state. This measures exposure to longer journeys,
-        without assuming actual trips.
+        <b>{tx("Detour burden")}</b> {tx("applies to people with a slower route. It sums extra hospital travel minutes × residents × hours in each state. This measures exposure to longer journeys, without assuming actual trips.")}
       </p>
-      <h3>Three scheduling rules</h3>
+      <h3>{tx("Three scheduling rules")}</h3>
       <p>
-        <b>ReLink</b> evaluates every repair order for up to seven closures. It minimizes isolation,
-        then detour burden, then the last repair time. On a tie, it keeps the shortest-first
-        schedule if that is optimal.
+        <b>ReLink</b> {tx("evaluates every repair order for up to seven closures. It minimizes isolation, then detour burden, then the last repair time. On a tie, it keeps the shortest-first schedule if that is optimal.")}
       </p>
       <p>
-        <b>Shortest first</b> ranks repairs by duration. <b>Largest first</b> ranks each road by the
-        residents it would reconnect alone at hour zero, breaking ties by shorter repairs.
+        <b>{tx("Shortest first")}</b> {tx("ranks repairs by duration.")} <b>{tx("Largest first")}</b> {tx("ranks each road by the residents it would reconnect alone at hour zero, breaking ties by shorter repairs.")}
       </p>
-      <h3>Compare crew counts</h3>
+      <h3>{tx("Compare crew counts")}</h3>
       <p>
-        Experiments runs all three crew counts locally with your current closures and repair
-        estimates. Longest wait ends when every populated community has a hospital route, even if
-        some still face detours. Benchmarks uses a separate fixed set of simulated cases.
+        {tx("Experiments runs all three crew counts locally with your current closures and repair estimates. Longest wait ends when every populated community has a hospital route, even if some still face detours. Benchmarks uses a separate fixed set of simulated cases.")}
       </p>
-      <h3>Photography</h3>
-      <p>The photographs show each region. The emergencies and falling snow are simulated.
-        Images were resized and converted to WebP. Their original licences apply.</p>
+      <h3>{tx("Photography")}</h3>
+      <p>{tx("The photographs show each region. The emergencies and falling snow are simulated. Images were resized and converted to WebP. Their original licences apply.")}</p>
       <ul className="sources">
         {villages.map(v=><li key={v.name}><a href={'https://commons.wikimedia.org/wiki/File:'+v.file}
           target="_blank" rel="noreferrer">{v.title}</a> · {v.author} · <a href={'https://creativecommons.org/licenses/'+v.path+'/'}
-          target="_blank" rel="noreferrer">{v.license}</a> · resized WebP, responsive crop</li>)}
+          target="_blank" rel="noreferrer">{v.license}</a> {tx("· resized WebP, responsive crop")}</li>)}
         <li><a href="https://commons.wikimedia.org/wiki/File:Kinnaur_Kailash.jpg" target="_blank" rel="noreferrer">Kinnaur Kailash</a> · Motohiro Sunouchi (snotch) · Public domain</li>
         <li><a href="https://commons.wikimedia.org/wiki/File:Kinnaur_way.JPG" target="_blank" rel="noreferrer">Kinnaur way</a> · Anusharma · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a></li>
         <li><a href="https://commons.wikimedia.org/wiki/File:Evening_on_confluence_of_Mula-Mutha_river_banks,_Bund_Garden,_Pune.jpg" target="_blank" rel="noreferrer">Evening on confluence of Mula-Mutha river banks, Bund Garden, Pune</a> · RTmhasvai · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></li>
       </ul>
-      <h3>Model assumptions</h3>
+      <h3>{tx("Model assumptions")}</h3>
       <p>
-        Roads run both ways. All crews can reach all sites immediately, work independently and start
-        the next job as soon as available. Repairs cannot be interrupted. Multiple jobs finishing
-        together count as a single restoration event. A repair can reconnect nobody until a second
-        link opens.
+        {tx("Roads run both ways. All crews can reach all sites immediately, work independently and start the next job as soon as available. Repairs cannot be interrupted. Multiple jobs finishing together count as a single restoration event. A repair can reconnect nobody until a second link opens.")}
       </p>
       <p>
-        NetworkX computes shortest paths for each allowed closure set. The browser uses those
-        results to compare schedules locally. The main drill does not use live traffic or elevation to estimate travel time.
-        In Live drill, the terrain view shows elevation for context. No crews are dispatched.
+        {tx("NetworkX computes shortest paths for each allowed closure set. The browser uses those results to compare schedules locally. The main drill does not use live traffic or elevation to estimate travel time. In Live drill, the terrain view shows elevation for context. No crews are dispatched.")}
       </p>
     </div>
   )
 }
 
-export function createCsv(n: Network, cfg: Config, plans: Plan[]) {
+export function createCsv(n: Network, cfg: Config, plans: Plan[],hi=false) {
   const rows: (string | number)[][] = [
     [
       'ReLink sample simulation',
@@ -289,7 +268,7 @@ export function createCsv(n: Network, cfg: Config, plans: Plan[]) {
       rows.push([plan.strategy, v.name, first.at, usual.at, v.population])
     })
   }
-  return encodeCsv(rows)
+  return encodeCsv(hi?rows.map(row=>row.map(v=>typeof v==='string'?translate(v,true):v)):rows)
 }
 
 export function encodeCsv(rows: (string | number)[][]) {
@@ -298,8 +277,8 @@ export function encodeCsv(rows: (string | number)[][]) {
     .join('\r\n')
 }
 
-export function download(n: Network, cfg: Config, plans: Plan[]) {
-  saveCsv(createCsv(n, cfg, plans), 'ReLink-' + n.name.replaceAll(' ', '-') + (n.preset ? '-' + n.preset : '') + '.csv')
+export function download(n: Network, cfg: Config, plans: Plan[],hi=false) {
+  saveCsv(createCsv(n, cfg, plans,hi), 'ReLink-' + n.name.replaceAll(' ', '-') + (n.preset ? '-' + n.preset : '') + '.csv')
 }
 
 export function saveCsv(csv: string, filename: string) {

@@ -2,7 +2,8 @@ import {useLayoutEffect, useRef, useState} from 'react'
 import L from 'leaflet'
 import {addBackdrop} from '../StreetMap'
 import {type Graph, type Line, type Setup, states, services, lengthKm} from './model'
-import {useHindi} from '../locale'
+import {duration} from './bridge'
+import {useHindi,useText} from '../locale'
 import {owner, progress, frameAt, inProgress, type Plan, routes, trace} from './dispatch'
 
 function point(line:Line,part:number):L.LatLngTuple {
@@ -21,7 +22,7 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
 }) {
   const target=useRef<HTMLDivElement>(null),map=useRef<L.Map|null>(null)
   const [fit,reset]=useState(0),[zoom,redraw]=useState(0)
-  const hi=useHindi()
+  const hi=useHindi(),tr=useText()
   const [measure,mark]=useState<L.LatLng[]|null>(null)
   useLayoutEffect(()=>{mark(null)},[g])
   useLayoutEffect(()=>{
@@ -88,14 +89,19 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
       L.polyline(line,{weight:i===road?13:9,color:i===road?'#ffbf59':'white',opacity:1,interactive:false}).addTo(layer)
       L.polyline(line,{weight:5,color,dashArray:dash,opacity:1,interactive:false}).addTo(layer)
       if(route.includes(i)) L.polyline(line,{weight:3,color:'#3156ce',interactive:false}).addTo(layer)
-      L.polyline(line,{opacity:0,weight:18,interactive:!measure}).bindTooltip(r.name+' · '+label+' · '+r.length.toFixed(2)+' km')
+      L.polyline(line,{opacity:0,weight:18,interactive:!measure}).bindTooltip(r.name+' · '+tr(label)+' · '+r.length.toFixed(2)+' km')
         .on('click',()=>select(i)).addTo(layer)
     })
+    // Reserve native control space and the current facility markers before assigning labels.
     const reserved=coords.map(xy=>{
       const center=m.latLngToContainerPoint(xy)
       return L.bounds(center.subtract([12,12]),center.add([12,12]))
     })
     const size=m.getSize()
+    target.current!.parentElement!.querySelectorAll<HTMLElement>('.leaflet-control,.ops-fit').forEach(el=>{
+      const box=el.getBoundingClientRect(),host=target.current!.getBoundingClientRect()
+      reserved.push(L.bounds([box.left-host.left-4,box.top-host.top-4],[box.right-host.left+4,box.bottom-host.top+4]))
+    })
     // Keep labels clear of zoom, fit and measurement controls, including the phone layout.
     reserved.push(L.bounds([0,0],[55,88]),L.bounds([size.x-116,0],[size.x,100]))
     const rank=(i:number)=>i===node?0:s.sites[i]===s.service?1:2
@@ -103,12 +109,12 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
       const xy=coords[i]
       const facility=s.sites[i]===s.service
       const symbol=facility?'✚':f.minutes[i]<0?'×':'•'
-      const text=facility?services[s.service]:g.names[i]
+      const text=facility?tr(services[s.service]):g.names[i]
       const marker=L.marker(xy,{interactive:!measure,title:g.names[i],icon:L.divIcon({className:'ops-pin',
         html:'<span style="background:'+(facility?'#1453aa':f.minutes[i]<0?'#9b2918':'#146553')+'">'+symbol+'</span>',
         iconSize:[22,22]})}).on('click',()=>focus(i)).addTo(layer)
       if(i!==node && !facility && !(s.people[i] && (m.getSize().x>520 || m.getZoom()>=13))) return
-      const label=i===node?g.names[i]+' · '+(f.minutes[i]<0?(hi?'संपर्क नहीं':'isolated'):f.minutes[i]+' min'):text
+      const label=i===node?g.names[i]+' · '+(f.minutes[i]<0?(hi?'संपर्क नहीं':'isolated'):duration(f.minutes[i],hi)):text
       const center=m.latLngToContainerPoint(xy),width=label.length*3.7+8
       for(const direction of ['top','bottom','right','left'] as const) {
         const dx=direction==='right'?1:direction==='left'?-1:0
@@ -151,7 +157,7 @@ export function OperationsMap({g,s,p,t,road,select,node,focus,context=true,crews
     return ()=>{layer.remove()}
   },[s,g,p,t,road,node,select,focus,fit,context,crews,measure,zoom,hi])
   return <div className="ops-plot">
-    <div className="ops-map" ref={target} aria-label={g.region+' simulated access map'}/>
+    <div className="ops-map" ref={target} aria-label={g.region+(hi?' पहुँच का अभ्यास नक्शा':' simulated access map')}/>
     <button className="ops-fit" onClick={()=>reset(fit+1)}>{hi?'पूरा नक्शा':'Fit roads'}</button>
     <button className="ops-fit ruler" aria-pressed={!!measure} onClick={()=>mark(measure?null:[])}>
       {measure? (hi?'बंद करें':'End ruler'):(hi?'दूरी':'Measure')}</button>

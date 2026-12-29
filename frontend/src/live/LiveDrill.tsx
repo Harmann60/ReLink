@@ -1,3 +1,5 @@
+import {useText as useCopy} from '../locale'
+import {useRemember} from '../remember'
 import {useHindi,useText} from '../locale'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Pause, Play, Printer, RotateCcw, StepForward } from 'lucide-react'
@@ -22,18 +24,20 @@ function verdict(yours: Forecast, best: Forecast) {
 }
 
 export function LiveDrill({ n,cfg,original,hour,operations }: { operations:()=>void; n:Network; cfg:Config; original:Plan; hour:number }) {
+  const tx=useCopy()
   const hi=useHindi(),tr=useText()
-  const [s, set] = useState(()=>start(n,cfg,original,hour))
-  const [time, seek] = useState(hour)
+  const key=JSON.stringify([n.id,n.preset,cfg,original.jobs,hour])
+  const [s, set] = useRemember(key+'live/LiveDrill.tsx.s',()=>start(n,cfg,original,hour))
+  const [time, seek] = useRemember(key+'live/LiveDrill.tsx.time',hour)
   const [playing, play] = useState(false)
-  const [panel, select] = useState<Panel>('Dispatch')
-  const [layer, show] = useState<Layer>('Roads')
-  const [angle, rotate] = useState(-18)
-  const [focus, trace] = useState(-1)
-  const [selected, choose] = useState(-1)
-  const [manual, prioritise] = useState<number[] | null>(null)
+  const [panel, select] = useRemember<Panel>(key+'live/LiveDrill.tsx.panel','Dispatch')
+  const [layer, show] = useRemember<Layer>(key+'live/LiveDrill.tsx.layer','Roads')
+  const [angle, rotate] = useRemember(key+'live/LiveDrill.tsx.angle',-18)
+  const [focus, trace] = useRemember(key+'live/LiveDrill.tsx.focus',-1)
+  const [selected, choose] = useRemember(key+'live/LiveDrill.tsx.selected',-1)
+  const [manual, prioritise] = useRemember<number[] | null>(key+'live/LiveDrill.tsx.manual',null)
   const [preview, inspect] = useState<Area>()
-  const [stage, record] = useState(-1)
+  const [stage, record] = useRemember(key+'live/LiveDrill.tsx.stage',-1)
   const [message, tell] = useState('')
   const engine = useMemo(()=>dispatch(n,cfg,s),[n,cfg,s])
   const plan = useMemo(()=>manual?engine.manual(manual):engine.best,[manual,engine])
@@ -118,7 +122,7 @@ export function LiveDrill({ n,cfg,original,hour,operations }: { operations:()=>v
   return <div className="live-room">
     <div className="live-stage">
       <div className="live-bar">
-        <div><b>{s.area.name}</b><small>Simulated · {cfg.crews} {cfg.crews===1?'crew':'crews'}</small></div>
+        <div><b>{s.area.name}</b><small>{tx("Simulated ·")} {cfg.crews} {tx(cfg.crews===1?'crew':'crews')}</small></div>
         <div className="live-layers">{layers.map(l=><button key={l} aria-pressed={l===layer} onClick={()=>show(l)}>{tr(l)}</button>)}</div>
       </div>
       <LiveMap n={n} area={s.area} mask={mask} hospitals={s.hospitals} access={access} layer={layer}
@@ -129,14 +133,14 @@ export function LiveDrill({ n,cfg,original,hour,operations }: { operations:()=>v
           choose(i)
           tell(name(i)+' selected. Confirm the closure below.')
         }} onSite={i=>{tab('Access');show(layer);trace(i)}} />
-      {layer==='3D terrain' ? <label className="live-rotate">Rotate terrain<input type="range" min="-180" max="180" value={angle}
+      {layer==='3D terrain' ? <label className="live-rotate">{tx("Rotate terrain")}<input type="range" min="-180" max="180" value={angle}
         onChange={e=>rotate(+e.target.value)} />{angle}°</label> :
-        <div className="live-key">{layer==='Heatmap'?<><span>≤10 min</span><span>11–20</span><span>21+</span><span>Cut off</span></>:
-          <><span>Connected</span><span>Under repair</span><span>Cut off</span></>}</div>}
+        <div className="live-key">{layer==='Heatmap'?<><span>{tx("≤10 min")}</span><span>11–20</span><span>21+</span><span>{tx("Cut off")}</span></>:
+          <><span>{tx("Connected")}</span><span>{tx("Under repair")}</span><span>{tx("Cut off")}</span></>}</div>}
       <div className="live-count">
-        <div><small>People isolated</small><b>{number(access.isolated)}</b></div>
-        <div><small>Blocked roads</small><b>{s.area.roads.length-open.length} / {s.area.roads.length}</b></div>
-        <div><small>Isolation so far</small><b>{number(snap.loss)} <small>person-h</small></b></div>
+        <div><small>{tx("People isolated")}</small><b>{number(access.isolated)}</b></div>
+        <div><small>{tx("Blocked roads")}</small><b>{s.area.roads.length-open.length} / {s.area.roads.length}</b></div>
+        <div><small>{tx("Isolation so far")}</small><b>{number(snap.loss)} <small>{tx("person-h")}</small></b></div>
       </div>
       <div className="live-transport">
         <button className="live-play" aria-label={playing?'Pause drill':'Play drill'} disabled={time>=plan.finish}
@@ -155,32 +159,32 @@ export function LiveDrill({ n,cfg,original,hour,operations }: { operations:()=>v
     <div className="live-sheet">
       <div className="live-nav">{panels.map(p=><button key={p} aria-pressed={panel===p} onClick={()=>tab(p)}>{tr(p)}</button>)}</div>
       <div className="live-body" key={panel}>
-        {stage>=0 && panel==='Dispatch' && <div className="live-case"><b>{floods[stage].when} · Pune</b><p>{floods[stage].observed}</p>
+        {stage>=0 && panel==='Dispatch' && <div className="live-case"><b>{floods[stage].when} {tx("· Pune")}</b><p>{floods[stage].observed}</p>
           <button onClick={()=>stage<2?replay(stage+1):tab('History')}>{stage<2?'Next historical stage →':'Review sources'}</button></div>}
         {panel==='Dispatch' && <>
           <h3>{hi?'नई सड़क बाधा':'New road closure'}</h3>
           <div className="live-incident">
             <select aria-label="Open road" value={road} disabled={!open.length} onChange={e=>choose(+e.target.value)}>
-              {!open.length && <option value={-1}>All roads closed</option>}
-              {open.map(i=><option key={i} value={i}>{name(i)} · {cfg.hours[i]} h base</option>)}
+              {!open.length && <option value={-1}>{tx("All roads closed")}</option>}
+              {open.map(i=><option key={i} value={i}>{name(i)} · {cfg.hours[i]} {tx("h base")}</option>)}
             </select>
             <button className="primary" disabled={!canClose(road)} onClick={()=>close(road)}>{hi?'सड़क बंद करें':'Close road'}</button>
           </div>
-          {!canClose(road) && <p>Wait for a repair to finish before adding a closure.</p>}
+          {!canClose(road) && <p>{tx("Wait for a repair to finish before adding a closure.")}</p>}
           <div role="status">{message}</div>
           <details className="resource-drill"><summary>{hi?'मशीन, मौसम और आपात बदलाव':'Equipment, weather and emergency changes'}</summary>
             <p>{hi?'अलग कार्य योजना में समय रोकें और फिर योजना बनाएँ। इस अभ्यास की घटनाएँ वहाँ नहीं जाएँगी।':
-              'For equipment failures, extra crews or emergencies, open Operations. Advance to the event and choose Replan. Operations uses a separate clock. Leaving clears this drill.'}</p>
+              'For equipment failures, extra crews or emergencies, open Operations. Advance to the event and choose Replan. Operations uses a separate clock. Return to the same exercise to resume.'}</p>
             <button className="text" onClick={operations}>{tr('Operations')} →</button>
           </details>
-          <div className="live-line"><h3>{manual?'Your plan':'ReLink plan'}</h3>
+          <div className="live-line"><h3>{hi?(manual?'आपकी योजना':'ReLink योजना'):manual?'Your plan':'ReLink plan'}</h3>
             {manual?<button className="text" onClick={()=>{
               const next=dispatch(n,cfg,snap)
               apply(snap,'Returned to ReLink · '+next.ids.length+' pending')
-            }}>Use ReLink</button>:
+            }}>{tx("Use ReLink")}</button>:
             jobs.filter(j=>j.start>=time).length+plan.skipped.length>1 && <button className="text" onClick={beginManual}>{hi?'अपना क्रम बनाएँ':'Build my order'}</button>}
           </div>
-          {manual && <p className="live-difference">{verdict(plan,engine.best)} {time>s.at && jobs.filter(j=>j.start>=time).length+plan.skipped.length>1 && <button className="text" onClick={beginManual}>Edit remaining jobs</button>}</p>}
+          {manual && <p className="live-difference">{verdict(plan,engine.best)} {time>s.at && jobs.filter(j=>j.start>=time).length+plan.skipped.length>1 && <button className="text" onClick={beginManual}>{tx("Edit remaining jobs")}</button>}</p>}
           {manual && time===s.at && <div className="live-order">
             {manual.map((id,i)=><div key={id}><span>{i+1} · {name(id)}</span>
               <button aria-label={'Move '+name(id)+' up'} disabled={!i} onClick={()=>move(manual,i,-1)}><ArrowUp/></button>
@@ -192,29 +196,29 @@ export function LiveDrill({ n,cfg,original,hour,operations }: { operations:()=>v
             <i style={{width:Math.max(0,(time-j.start)/(j.end-j.start))*100+'%'}}/>
           </button>)}
           {!jobs.length && <p>{plan.skipped.length?'No further repairs fit the available resources.':'All roads in this area are open.'}</p>}
-          {!!plan.skipped.length && <p>Unfunded or out of fuel · {plan.skipped.map(name).join(', ')}</p>}
-          <div className="live-tally"><b>{number(loss)} person-hours</b> projected through hour {until}<br/>
-            ₹{number(s.spent+plan.cost)} · {number(s.used+plan.litres)} L · +{s.slowdown}% assumed delay</div>
+          {!!plan.skipped.length && <p>{tx("Unfunded or out of fuel ·")} {plan.skipped.map(name).join(', ')}</p>}
+          <div className="live-tally"><b>{number(loss)} {tx("person-hours")}</b> {tx("projected through hour")} {until}<br/>
+            ₹{number(s.spent+plan.cost)} · {number(s.used+plan.litres)} L · +{s.slowdown}{tx("% assumed delay")}</div>
           {first && <details open>
-            <summary>Why {name(first.road)} at {first.start} h?</summary>
-            <p>ReLink projects {number(firstGain)} people still isolated at hour {first.end}, when this job ends.
+            <summary>{tx("Why")} {name(first.road)} {tx("at")} {first.start} h?</summary>
+            <p>{tx("ReLink projects")} {number(firstGain)} {tx("people still isolated at hour")} {first.end}{tx(", when this job ends.")}
               {different && (different[1].loss!==engine.best.loss ?
-                ' Starting with '+name(different[0])+' instead adds '+number(different[1].loss-engine.best.loss)+' person-hours.' :
+                hi?' '+name(different[0])+' से शुरू करने पर '+number(different[1].loss-engine.best.loss)+' व्यक्ति-घंटे बढ़ेंगे।':' Starting with '+name(different[0])+' instead adds '+number(different[1].loss-engine.best.loss)+' person-hours.' :
                 !compare(different[1],engine.best)?' '+name(different[0])+' ties for best.':
                 ' '+name(different[0])+' ties on isolation. '+verdict(different[1],engine.best))}</p>
             {engine.alternatives.length>1 && <>
-              <small>Best total person-hours by first available job</small>
+              <small>{tx("Best total person-hours by first available job")}</small>
               {engine.alternatives.map(([id,choice])=><div key={id} className="live-alternative">
                 <span>{name(id)}</span><b>{number(s.loss+choice.loss)}</b>
               </div>)}
             </>}
-            <p>At hour {s.at}, compare every order of {pending.length} waiting jobs. Keep {workingCount} started jobs fixed. Lower isolation wins, then lower detour burden, fewer deferred roads and earlier finish.</p>
+            <p>{tx("At hour")} {s.at}{tx(", compare every order of")} {pending.length} {tx("waiting jobs. Keep")} {workingCount} {tx("started jobs fixed. Lower isolation wins, then lower detour burden, fewer deferred roads and earlier finish.")}</p>
           </details>}
-          {s.log.length>1 && <button className="text" onClick={()=>tab('History')}>Review incident log</button>}
+          {s.log.length>1 && <button className="text" onClick={()=>tab('History')}>{tx("Review incident log")}</button>}
         </>}
         {panel==='Access' && <>
           <h3>{hi?'अस्पताल के मार्ग':'Hospital routes'}</h3>
-          <p>Check a site to operate a simulated hospital. Select a community to trace its fastest available route.</p>
+          <p>{tx("Check a site to operate a simulated hospital. Select a community to trace its fastest available route.")}</p>
           {s.area.sites.map(i=><div key={i} className="live-site">
             <input type="checkbox" aria-label={'Hospital at '+n.nodes[i].name} checked={head(i)}
               disabled={head(i)&&s.hospitals.length===1} onChange={()=>{
@@ -229,7 +233,7 @@ export function LiveDrill({ n,cfg,original,hour,operations }: { operations:()=>v
           <AreaPicker n={n} preview={inspect} generate={area=>reset(setArea(snap,area,cfg.mask))}/>
         </>}
         {panel==='Settings' && <><Conditions n={n} s={snap} crews={cfg.crews} apply={apply}/>
-          <p role="status">Current plan · ₹{number(s.spent+plan.cost)} · {number(s.used+plan.litres)} L · +{s.slowdown}% · {plan.skipped.length} deferred</p></>}
+          <p role="status">{tx("Current plan · ₹")}{number(s.spent+plan.cost)} · {number(s.used+plan.litres)} L · +{s.slowdown}% · {plan.skipped.length} {tx("deferred")}</p></>}
         {panel==='Reports' && <Reports n={n} area={s.area} selected={road} canClose={canClose} accept={item=>close(item.road,'Reviewed '+item.cause.toLowerCase())}/>}
         {panel==='History' && <History n={n} s={s} stage={stage} replay={replay}/>}
       </div>

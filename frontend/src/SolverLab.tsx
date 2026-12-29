@@ -1,3 +1,5 @@
+import {useText as useCopy} from './locale'
+import {useRemember} from './remember'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { LadderReplay } from './LadderReplay'
 import { Download, Play } from 'lucide-react'
@@ -11,13 +13,14 @@ import {
 } from './solverStudy'
 
 function Runtime({ crews, choose }: { crews: number; choose: (id: string) => void }) {
+  const tx=useCopy()
   const rows = scaleRuns(crews)
   const peak = Math.max(...rows.flatMap(row => [row.exact.elapsedMs, row.fast.elapsedMs]))
   return <>
-    <h3>Runtime by number of closures</h3>
-    <p>Simulated ladders · median of {repeats} recorded runs in milliseconds</p>
+    <h3>{tx("Runtime by number of closures")}</h3>
+    <p>{tx("Simulated ladders · median of")} {repeats} {tx("recorded runs in milliseconds")}</p>
     <div className="runtime">
-      <div className="plot-key"><span>Closures</span><span>Lookahead</span><span>Event search</span></div>
+      <div className="plot-key"><span>{tx("Closures")}</span><span>{tx("Lookahead")}</span><span>{tx("Event search")}</span></div>
       {rows.map(({ network, closures, fast, exact }) => (
         <button key={network} onClick={() => choose(network)} aria-label={'Inspect ' + closures + ' closures'}>
           <b>{closures}</b>
@@ -30,7 +33,7 @@ function Runtime({ crews, choose }: { crews: number; choose: (id: string) => voi
         </button>
       ))}
     </div>
-    <p>* Search stopped at its limit. The time shown covers the partial search.</p>
+    <p>{tx("* Search stopped at its limit. The time shown covers the partial search.")}</p>
   </>
 }
 
@@ -47,8 +50,9 @@ interface Props {
 }
 
 export function SolverLab({ n, cfg, study, useOrder }: Props) {
-  const [id, setId] = useState('scale-10')
-  const [crews, setCrews] = useState(2)
+  const tx=useCopy()
+  const [id, setId] = useRemember('SolverLab.tsx.id','scale-10')
+  const [crews, setCrews] = useRemember('SolverLab.tsx.crews',2)
   const [live, setLive] = useState<Comparison>()
   const [status, setStatus] = useState('')
   const pending = useRef<AbortController | null>(null)
@@ -113,14 +117,14 @@ export function SolverLab({ n, cfg, study, useOrder }: Props) {
     <div className="dlg-content study lab">
       <div className="study-controls">
         <select aria-label="Solver network" value={id} onChange={e => choose(e.target.value)}>
-          <option value={n.id}>Current drill · {n.preset ? n.event : n.name}</option>
+          <option value={n.id}>{tx("Current drill ·")} {n.preset ? n.event : n.name}</option>
           {scaleRuns(crews).map(row => <option key={row.network} value={row.network}>{row.name}</option>)}
         </select>
         <select aria-label="Solver crews" value={crews} onChange={e => choose(id, Number(e.target.value))}>
           {workforce.map(c => <option key={c} value={c}>{c} {c === 1 ? 'crew' : 'crews'}</option>)}
         </select>
       </div>
-      <p>{source} · {current ? 'Simulated drill' : 'Synthetic network'} · {result.roads} roads</p>
+      <p>{source} · {current ? 'Simulated drill' : 'Synthetic network'} · {result.roads} {tx("roads")}</p>
       <div className="score-line" aria-live="polite">
         <b>{gap === null ? 'Optimality unknown' : gap === 0 ? 'Lookahead matches optimal isolation' :
           number(gap) + ' extra person-hours with lookahead'}</b>
@@ -129,31 +133,31 @@ export function SolverLab({ n, cfg, study, useOrder }: Props) {
           ' limit' : optimum?.isolation ? (100 * gap / optimum.isolation).toFixed(2) + '% isolation gap' : 'Zero reference isolation'}</span>
       </div>
       <table>
-        <thead><tr><th>Method</th><th>Isolation</th><th>Finish</th><th>Time (ms)</th></tr></thead>
+        <thead><tr><th>{tx("Method")}</th><th>{tx("Isolation")}</th><th>{tx("Finish")}</th><th>{tx("Time (ms)")}</th></tr></thead>
         <tbody>
           <Score label="Lookahead" scores={fast} />
           {exact && <Score label="Event search" scores={exact.status === 'optimal' ? exact : undefined} elapsed={exact.elapsedMs} />}
           {oracle && <Score label="Exhaustive" scores={oracle} />}
         </tbody>
       </table>
-      <p>Isolation counts person-hours without hospital access. Lookahead tests the next two repairs together. Event search reuses earlier results until it proves the optimum or reaches a limit.</p>
+      <p>{tx("Isolation counts person-hours without hospital access. Lookahead tests the next two repairs together. Event search reuses earlier results until it proves the optimum or reaches a limit.")}</p>
       {!current && <LadderReplay key={id + '-' + crews + source} result={result} />}
-      <details><summary>Repair orders and detours</summary>
+      <details><summary>{tx("Repair orders and detours")}</summary>
         {orders.map(([name, plan]) => {
           return plan && <p key={name}><b>{name}</b> · {plan.order.map(code).join(' → ') || 'No repairs'}
-            <br />Detour burden {number(plan.delay)} person-minutes × hours</p>
+            <br />{tx("Detour burden")} {number(plan.delay)} {tx("person-minutes × hours")}</p>
         })}
       </details>
       {current && fast.order.length > 0 &&
-        <button className="text use-fast" onClick={() => useOrder(crews, fast.order)}>Use lookahead as my plan</button>}
+        <button className="text use-fast" onClick={() => useOrder(crews, fast.order)}>{tx("Use lookahead as my plan")}</button>}
       {status && <p role="status">{status}</p>}
       <Runtime crews={crews} choose={choose} />
     </div>
     <div className="row dlg-actions study-actions">
       <button className="text" onClick={() => saveCsv(encodeCsv(searchRows(result, source + ' · ' + (current && n.preset ? n.event : sample.source),
-        current ? cfg.hours : undefined)), 'ReLink-search-' + id + '.csv')}><Download /> Solver CSV</button>
+        current ? cfg.hours : undefined)), 'ReLink-search-' + id + '.csv')}><Download /> {tx("Solver CSV")}</button>
       {online ? <button className="primary" disabled={running} onClick={run}>
-        <Play />{running ? 'Running…' : 'Run on server'}</button> : <small>Offline study</small>}
+        <Play />{running ? 'Running…' : 'Run on server'}</button> : <small>{tx("Offline study")}</small>}
     </div>
   </>
 }

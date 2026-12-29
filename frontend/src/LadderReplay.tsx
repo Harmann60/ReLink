@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useEffect, useMemo, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { schedule } from './engine'
@@ -5,6 +6,7 @@ import { number, code } from './MapView'
 import { connectivity, ladders, type Comparison } from './solverStudy'
 
 export function LadderReplay({ result }: { result: Comparison }) {
+  const tx=useCopy()
   const graph = ladders[result.network]
   const { order, finish } = result.fast
   const [hour, seek] = useState(0)
@@ -25,7 +27,7 @@ export function LadderReplay({ result }: { result: Comparison }) {
   const x = (id: number) => 18 + graph.nodes[id].x * (556 / (graph.nodes.length / 2 - 1))
   const y = (id: number) => 17 + graph.nodes[id].y * 59
   return <section className="ladder" aria-label="Lookahead schedule replay">
-    <div className="row"><b>{number(isolated)} isolated</b><span>
+    <div className="row"><b>{number(isolated)} {tx("isolated")}</b><span>
       {working.length ? 'Repairing ' + working.map(code).join(', ') : 'Repairs complete'}</span></div>
     <svg viewBox="0 0 592 93" role="img" aria-label={'Hospital connected to ' +
       (reached.size - 1) + ' of ' + (graph.nodes.length - 1) + ' communities at hour ' + hour}>
@@ -39,10 +41,10 @@ export function LadderReplay({ result }: { result: Comparison }) {
       })}
       {graph.nodes.map((node, i) => i === 0 ? (
         <g key={i}><rect x="5" y="4" width="26" height="26" rx="5" fill="white" />
-          <path d="M18 9v16M10 17h16" stroke="#057366" strokeWidth="5" /><title>Hospital</title></g>
+          <path d="M18 9v16M10 17h16" stroke="#057366" strokeWidth="5" /><title>{tx("Hospital")}</title></g>
       ) : <circle key={i} cx={x(i)} cy={y(i)} r={8} fill={reached.has(i) ? '#76ebbf' : '#ff9382'}
         stroke="#112f33" strokeWidth={3}>
-        <title>{node.name} · {number(node.population)} people · {reached.has(i) ? 'Connected' : 'Isolated'}</title>
+        <title>{node.name} · {number(node.population)} {tx("people ·")} {reached.has(i) ? 'Connected' : 'Isolated'}</title>
       </circle>)}
     </svg>
     <div className="row">
