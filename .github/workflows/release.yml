@@ -15,7 +15,8 @@ jobs:
     if: >-
       github.repository == 'Harmann60/ReLink' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'push' && github.event.created && github.ref == 'refs/heads/publish/relink-v0.1.0'))
+      (github.event_name == 'push' && github.ref == 'refs/heads/publish/relink-v0.1.0' &&
+      (github.event.created || startsWith(github.event.head_commit.message, '[publish v0.1.0]'))))
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

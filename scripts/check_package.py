@@ -23,7 +23,9 @@ for attempt in range(25):
     try:
         networks = api('networks')
         break
-    except URLError:
+    # A published Docker port can accept and reset the connection until
+    # Uvicorn has bound the socket. Retry only the initial readiness probe.
+    except (URLError, ConnectionError, TimeoutError):
         if attempt == 24:
             raise
         time.sleep(1)
