@@ -43,4 +43,4 @@ This test opens an isolated poll, casts one vote and closes the poll. Use a test
 
 Update the frontend and API versions together, add `packaging/vX.Y.Z.md` with the release notes and confirm the tests pass. After review and merge, start **Publish ReLink** from Actions on main. The workflow reads the version from the app, checks for an existing tag, runs both test suites and checks the built container before publishing. It never merges a PR or deploys a website.
 
-The first publication also supports creation of the dedicated branch `publish/relink-v0.1.0` while the packaging changes are under review. The application source for that run is pinned to the merged terrain commit. Subsequent pushes to that branch do not publish. For a new package the owner can review its visibility in GitHub Packages settings.
+The package owner can review access in GitHub Packages settings. Pull requests, pushes and tags do not start a publication. Only an explicit workflow run from main can publish.

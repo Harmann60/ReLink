@@ -13,7 +13,9 @@ Snow has blocked four roads near Kalpa. One crew is available. A two-hour job lo
 
 ## Downloads and packages
 
-Use the [classroom ZIP from GitHub Releases](https://github.com/Harmann60/ReLink/releases) for the film, simulator and voting server in one download. For a quick offline simulation, choose the single HTML file. To host the complete demo with Docker, see [container and classroom setup](docs/RELEASES.md).
+[**Classroom edition v0.1.0**](https://github.com/Harmann60/ReLink/releases/tag/v0.1.0) · [Download the classroom ZIP](https://github.com/Harmann60/ReLink/releases/download/v0.1.0/ReLink-v0.1.0-classroom.zip) · [Standalone HTML](https://github.com/Harmann60/ReLink/releases/download/v0.1.0/ReLink-v0.1.0.html)
+
+Extract the ZIP and open **ReLink.html** for the film, simulation and offline vote. The standalone file runs the simulator without the film. To host the voting server with Docker, see [GitHub Packages](https://github.com/Harmann60/ReLink/pkgs/container/relink) and the [setup guide](docs/RELEASES.md).
 
 ## Present to a class
 
