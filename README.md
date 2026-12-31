@@ -41,6 +41,10 @@ The same four clearances include four hours at Kalpa bends. The extra three hour
 
 ## Evidence for review
 
+Open **Research lab → Validation** in the review build or this branch’s offline file. Read six reports about the September 2023 Nigulsari landslide and record what was known at each publication time. Then try **Compare repair orders** to freeze a forecast and test it against a separate completion log. The built-in comparison uses synthetic Kalpa data. The Nigulsari reports cannot establish how an alternative repair schedule would have performed.
+
+[Walk through both exercises and the JSON templates](docs/validation/REPLAY.md)
+
 - [Research draft](docs/PAPER.md) · [Implementation report and before/after screenshots](docs/FIELD-READINESS.md)
 - [Nigulsari evidence ledger](docs/NIGULSARI.md) · [Pilot workbook](docs/validation/ReLink-Pilot.xlsx) · [Engineer interview and evaluation method](docs/validation/README.md)
 - [Raw stress study](docs/field-results.csv) · [Scenario definitions](frontend/scripts/field-review.ts) · [Reproduction check](scripts/check_field_results.py)
@@ -69,7 +73,7 @@ The Operations model adds crew travel, starting points, shifts, resources, inspe
 | Operations | Press **Setup** if the editor is closed. Select a road, test another first choice, then compare waits. Pause during a job and choose a stop before pressing **Replan**. |
 | Live drill | Add a new closure during playback or explore an alternative hospital. This exercise uses its own clock. |
 | Compare | Compare the introductory plans and replay the hour of the largest gap. Operations has its own **Compare** tab for constrained schedules. |
-| Research lab | Use **Fairness** or **Uncertainty** to open a linked Operations view. Return with **Research lab**. Expand **Operations benchmarks**, choose a reference policy and download raw results. Open **Himachal history** to examine a report before seeing the next observation. |
+| Research lab | Use **Fairness** or **Uncertainty** to open a linked Operations view. Return with **Research lab**. Expand **Operations benchmarks**, choose a reference policy and download raw results. Use **Himachal history** for a retrospective walkthrough or **Validation** for the timed evidence exercise and repair-order comparisons. |
 | Methodology | Check the assumptions behind the 12-hour and 15-hour results and inspect the source register. |
 
 The address bar preserves the workspace and common scenario inputs. Operations also restores drafts in the current tab. Use **Files → Report JSON** to move a complete Operations exercise between devices. Location links alone do not contain private edits or incident logs.
@@ -375,9 +379,12 @@ For optional browser tests, use an environment that already has Python Playwrigh
 ```bash
 python scripts/check_workspaces.py
 python scripts/check_workspaces.py --offline
+python scripts/check_validation.py
 ```
 
-The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 100 frontend tests, 44 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 122 frontend tests, 52 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+
+GitHub counts the source files by language. [The repository rule](.gitattributes) marks only the generated root `ReLink.html` as a build product. The file bundles the app, fonts, photographs and maps for offline use. Keep it in sync with the build.
 
 To build the simulator and the self-contained guide without changing any scenario data, run the commands below. Open `frontend/dist/guide.html` directly or visit [the local guide](http://127.0.0.1:8000/guide.html) with FastAPI running. Without a local guide build, the Python service redirects that path to the hosted guide.
 

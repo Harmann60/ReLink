@@ -9,7 +9,7 @@ from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREENS = [(1440, 900), (1366, 768), (820, 1024), (390, 844)]
-ROUTES = ("", "simulator", "operations", "live", "compare", "research", "history",
+ROUTES = ("", "simulator", "operations", "live", "compare", "research", "history", "validation",
           "methodology", "challenge", "field", "streets", "routes")
 
 

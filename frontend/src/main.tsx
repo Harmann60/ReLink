@@ -76,6 +76,7 @@ import {Moon,Sun} from 'lucide-react'
 import {Hindi,translate,useHindi} from './locale'
 import {Models} from './Models'
 import {HistoryLab,Provenance} from './Evidence'
+import {Validation} from './validation/Validation'
 import {area,href,paths,readRoute,sceneId,type View} from './navigation'
 import './workspace.css'
 import './field-review.css'
@@ -88,7 +89,7 @@ function requestedLayer(region:number) {
   return maps[region].id==='kalpa' && params.get('map')==='terrain' ? 2 : 0
 }
 const entry=readRoute(location.hash,maps)
-type Modal = 'Guided exercise' | 'History' | 'Operations' | 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
+type Modal = 'Guided exercise' | 'Validation' | 'History' | 'Operations' | 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
 
 function Brand() {
   return (
@@ -354,7 +355,7 @@ function App() {
             {([['Simulator','Simulator'],['Operations','Operations'],['Live drill','Live drill'],['Compare plans','Compare'],
               ['Experiments','Research lab'],['How it works','Methodology']] as const).map(([key,label])=>
               key==='Live drill' && !geographic?null:<button key={key}
-              className={key===view||(view==='History'&&key==='Experiments')?'active':''} aria-current={key===view?'page':undefined}
+              className={key===view||((view==='History'||view==='Validation')&&key==='Experiments')?'active':''} aria-current={key===view?'page':undefined}
               onClick={()=>navigate(key,key==='Simulator'||key==='Live drill'?area(n):place)}>{tr(label)}</button>)}
           </nav>
           <div className="preferences">
@@ -765,6 +766,8 @@ function App() {
             <Operations guided={guided} lab={()=>navigate('Experiments')} key={routeRevision} region={place} onRegion={setPlace} n={n} cfg={cfg} onSimulator={(common)=>{
               navigate('Simulator',area(n));update(common,true);changeStrategy(0);select(0)
             }}/>
+          ) : modal === 'Validation' ? (
+            <Validation back={()=>navigate('Experiments')}/>
           ) : modal === 'History' ? (
             <><button className="text" onClick={()=>navigate('Experiments')}>← {tr('Research lab')}</button><HistoryLab run={()=>navigate('Operations',area(n))}/></>
           ) : modal === 'Live drill' ? (
@@ -802,6 +805,7 @@ function App() {
           ) : modal === 'Experiments' ? (<>
             <h2 className="lab-title">{tr('Research lab')}</h2>
             <div className="research-links">
+              <button onClick={()=>navigate('Validation')}>{tr('Validation')}</button>
               <button onClick={()=>navigate('History')}>{hi?'हिमाचल की घटनाएँ':'Himachal history'}</button>
               <button onClick={()=>navigate('Operations',place,'Compare')}>{hi?'प्रतीक्षा की तुलना':'Fairness'}</button>
               <button onClick={()=>navigate('Operations',place,'Risk')}>{hi?'जोखिम विश्लेषण':'Uncertainty'}</button>
@@ -883,6 +887,6 @@ function RecordedStudy() {
 }
 function Surface({title,label,children,close}:{title:NonNullable<Modal>;label:string;children:React.ReactNode;close:()=>void}){
   if(title==='Edit scenario'||title==='Build my plan') return <Dialog title={label} close={close}>{children}</Dialog>
-  return <main className={'work-view '+paths[title]}>{title!=='History' && <h1 className="sr-title">{label}</h1>}{children}</main>
+  return <main className={'work-view '+paths[title]}>{title!=='History' && title!=='Validation' && <h1 className="sr-title">{label}</h1>}{children}</main>
 }
 createRoot(document.getElementById('root')!).render(<App />)

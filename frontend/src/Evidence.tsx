@@ -6,35 +6,7 @@ import {snowSource,rainSource} from './live/events'
 import {readIncident,type Incident} from './incident'
 import {type Setup} from './ops/model'
 
-export const records=[
-  {title:'Nigulsari · NH-5',date:'8–18 Sep 2023',hazard:'Landslide',steps:[
-    {time:'8 Sep · 13:10 IST',fact:'The highway is reported blocked near Nigulsari. The disruption cuts road access towards Kinnaur and Spiti.',
-      hi:'निगुलसरी के पास राष्ट्रीय राजमार्ग बंद होने की खबर है। किन्नौर और स्पीति की ओर संपर्क प्रभावित है।',
-      source:'Telangana Today · ANI',link:'https://telanganatoday.com/himachal-pradesh-national-highway-5-blocked-due-to-landslide-near-nigulsari-in-kinnaur'},
-    {time:'8 Sep · 16:42 IST',fact:'The Tribune reports subsidence, stranded trucks and falling stones delaying machinery. The road had been stopped the previous night.',
-      hi:'सड़क धँसी, ट्रक फँसे और पत्थर गिरने से मशीनों का काम प्रभावित हुआ। पिछली रात से यातायात बंद था।',
-      source:'The Tribune',link:'https://www.tribuneindia.com/news/himachal/vehicular-movement-on-kunnaur-spiti-road-stopped-after-150-meters-road-sinks-near-negulsari-542468/'},
-    {time:'16 Sep · 12:50 IST',fact:'Some produce trucks have used the longer route through Sumdo, Kaza and Gramphu. There is no verified ambulance travel time.',
-      hi:'कुछ मालवाहक वाहन सुमदो, काज़ा और ग्राम्फू के लंबे रास्ते से गए। एम्बुलेंस के लिए यात्रा का समय अज्ञात है।',
-      source:'The Tribune',link:'https://www.tribuneindia.com/news/himachal/trucks-use-gramphu-road-to-transport-apple-peas-544867/amp'},
-    {time:'17 Sep · morning',fact:'Pedestrians can cross. This does not establish that a vehicle can pass.',
-      hi:'पैदल मार्ग खुला। वाहनों के लिए रास्ता खुलने की पुष्टि नहीं हुई।',
-      source:'Hindustan Times · PTI, retrospective',link:'https://www.hindustantimes.com/cities/nh-5-in-himachal-pradesh-reopens-10-days-after-being-blocked-due-to-landslide-101694946939938.html'},
-    {time:'17 Sep · by 16:21 IST',fact:'One-way traffic has resumed. Vehicle classes, capacity and time of full two-way release remain unknown.',
-      hi:'एकतरफ़ा यातायात शुरू हुआ। वाहन श्रेणी और पूर्ण बहाली का समय अज्ञात है।',
-      source:'Hindustan Times · PTI',link:'https://www.hindustantimes.com/cities/nh-5-in-himachal-pradesh-reopens-10-days-after-being-blocked-due-to-landslide-101694946939938.html'},
-    {time:'18 Sep · 11:26 IST',fact:'A later account places vehicle release around 13:00 on 17 September. Outbound produce moved before inbound supplies. Passing space was still limited.',
-      hi:'बाद की रिपोर्ट के अनुसार 17 सितंबर को लगभग दोपहर एक बजे पहले फल ले जा रहे वाहन निकले, फिर आपूर्ति वाले वाहन आए। रास्ता संकरा था।',
-      source:'The Tribune',link:'https://www.tribuneindia.com/news/himachal/road-connectivity-to-kinnaur-via-nh-5-restored-after-10-days-545298'}]},
-  {title:'Khab Sangam · Kinnaur',date:'25 Dec 2024',hazard:'Snow',steps:[
-    {time:'25 Dec · 19:07 IST',fact:'A statewide update reports 226 road closures after snow and names Khab Sangam among the affected stretches. The count covers all Himachal Pradesh.',
-      hi:'बर्फ़ के बाद पूरे हिमाचल में 226 सड़कें बंद होने की खबर है। खाब संगम भी प्रभावित है।',
-      source:'The Tribune',link:'https://www.tribuneindia.com/news/himachal/snowfall-in-himachal-leads-to-closure-of-226-roads/'}]},
-  {title:'Boh and Tatwani · Kangra',date:'12 Jul 2021',hazard:'Flash flood',steps:[
-    {time:'12 Jul · 19:00 IST',fact:'People are reported stranded. Three rescue teams mobilised from Nurpur. A landslide delayed access. No road ID or road-clearing fleet is documented here.',
-      hi:'लोगों के फँसने की सूचना मिली। नूरपुर से तीन बचाव दल रवाना हुए। भूस्खलन से पहुँच में देरी हुई।',
-      source:'NDRF press note',link:'https://ndrf.gov.in/en/pressrelease/ndrf-conducted-sar-operation-after-flash-flood-kangra-district-himachal-pradesh.html'}]}
-]
+import {records} from './validation/history'
 export function HistoryLab({run}:{run:()=>void}) {
   const tx=useCopy()
   const hi=useHindi()

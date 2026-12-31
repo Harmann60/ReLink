@@ -64,7 +64,7 @@ const hi:Record<string,string>={
   'Mean wait':'औसत प्रतीक्षा',Emergency:'आपातस्थिति','Worst wait':'सबसे लंबी प्रतीक्षा','Compare against':'इससे तुलना करें',
   'Extra closure %':'नई रुकावट %','Share Crew 1’s machine':'दल 1 की मशीन साझा करें',
   'Reset exercise':'फिर शुरू करें','Fit roads':'सभी मार्ग','Full map':'पूरा नक्शा','Show panel':'विवरण दिखाएँ',
-  Play:'चलाएँ',Pause:'रोकें',Replay:'फिर देखें','Print / PDF':'प्रिंट / पीडीएफ',Settings:'सेटिंग',History:'इतिहास',
+  Play:'चलाएँ',Pause:'रोकें',Replay:'फिर देखें','Print / PDF':'प्रिंट / पीडीएफ',Settings:'सेटिंग',History:'इतिहास',Validation:'सत्यापन',
   Dispatch:'कार्य क्रम',Access:'पहुँच',Reports:'रिपोर्ट',Heatmap:'पहुँच मानचित्र','3D terrain':'3D भूभाग',
   'Schedule CSV':'समय सारिणी CSV','Report JSON':'रिपोर्ट JSON',
   'Save locally':'स्थानीय रूप से सहेजें','Restore local save':'सहेजी योजना खोलें','Road CSV':'सड़क CSV',
