@@ -62,3 +62,11 @@ appendFileSync(
     notices(['@fontsource-variable/inter', '@fontsource/mukta']).replaceAll('-->', '-- >') +
     '\n-->\n',
 )
+
+// qrcode-generator declares MIT and ships its copyright in the source header.
+const mit = readFileSync('node_modules/react/LICENSE', 'utf8')
+const qr = mit.slice(mit.indexOf('Permission is hereby granted'))
+if (!qr.startsWith('Permission')) throw new Error('Missing MIT text')
+appendFileSync('dist/index.html', '\n<!-- qrcode-generator · Copyright (c) 2009 Kazuhiko Arase · MIT\n'+qr+'\n-->\n')
+appendFileSync('dist/vote.html','\n<!-- Third-party notices\n'+
+  notices(['react','react-dom','scheduler','@fontsource-variable/inter','@fontsource/mukta']).replaceAll('-->', '-- >')+'\n-->\n')

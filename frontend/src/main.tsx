@@ -51,6 +51,7 @@ import { Editor, Dialog, Method, download } from './Details'
 import { Experiments } from './Experiments'
 import { StreetMap } from './StreetMap'
 import { Operations } from './ops/Operations'
+import { Presentation } from './presentation/Presentation'
 import {Tour} from './Tour'
 import type {Session} from './ops/session'
 import { Masthead } from './Masthead'
@@ -159,7 +160,7 @@ function App() {
   const [routeRevision,refresh]=useState(0)
   const [place, setPlace] = useState(entry.place)
   const [editor, setEditor]=useState<Modal>(null)
-  const modal=editor??(view==='Home'||view==='Simulator'?null:view)
+  const modal=editor??(view==='Home'||view==='Simulator'||view==='Presentation'?null:view)
   const showSimulator=view==='Simulator'
   const home=view==='Home'
   const [hot, highlight] = useState(-1)
@@ -321,6 +322,12 @@ function App() {
     document.getElementById('recovery-map')?.scrollIntoView({ block: 'start' })
   }
   const recovery = { n, plan, t, site, jump, select }
+  if(view==='Presentation') return <Hindi.Provider value={hi}>
+    <Presentation n={winter} exit={()=>navigate('Home')} run={()=>{
+      reset(maps.indexOf(winter))
+      navigate('Simulator','Kalpa')
+    }}/>
+  </Hindi.Provider>
   return (
     <Hindi.Provider value={hi}>
     <div data-view={view} className={focus ? 'focus-mode' : 'dashboard'}>
@@ -349,7 +356,7 @@ function App() {
         </div>
       </header>
 
-      {home && <Masthead tour={()=>navigate('Guided exercise')} place={place} choose={setPlace} operations={() => open('Operations')} n={n} mask={cfg.mask} count={cfg.crews} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
+      {home && <Masthead present={()=>navigate('Presentation')} tour={()=>navigate('Guided exercise')} place={place} choose={setPlace} operations={() => open('Operations')} n={n} mask={cfg.mask} count={cfg.crews} scene={sceneId(n)} isolated={number(plan.timeline[0].isolated)}
         challenge={plan.jobs.length > 1 ? () => open('First road challenge') : undefined}
         change={(id) => {
           const next = maps.findIndex(m => sceneId(m) === id)
