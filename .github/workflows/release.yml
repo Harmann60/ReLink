@@ -1,0 +1,87 @@
+name: Publish ReLink
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: relink-publication
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'Harmann60/ReLink' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+    env:
+      IMAGE: ghcr.io/harmann60/relink
+      SOURCE_SHA: ${{ github.sha }}
+    steps:
+      - name: Check out the merged application
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          path: app
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify version and refuse existing tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(python -c 'import json; print("v" + json.load(open("app/frontend/package.json"))["version"])')
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s "app/packaging/$tag.md"
+          test "$(git -C app rev-parse HEAD)" = "$SOURCE_SHA"
+          tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$tags"; then
+            echo "Tag $tag already exists. No changes made."
+            exit 1
+          fi
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+      - name: Test the reference engine
+        working-directory: app
+        run: |
+          python -m pip install -r requirements.txt
+          python -c 'import os; from backend.api import app; assert "v"+app.version == os.environ["TAG"]'
+          python -m unittest discover -s tests
+      - name: Test and build the simulator, guide and ballot
+        working-directory: app/frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Assemble classroom downloads and verify checksums
+        run: |
+          python app/scripts/package_classroom.py --source app --output release
+          (cd release && sha256sum -c SHA256SUMS.txt)
+      - name: Build and exercise the exact container to be published
+        run: |
+          set -euo pipefail
+          docker build -f app/packaging/Dockerfile -t "$IMAGE:$TAG" \
+            --label "org.opencontainers.image.revision=$SOURCE_SHA" \
+            --label "org.opencontainers.image.version=$TAG" "release/ReLink-$TAG"
+          docker run --detach --name relink-check -p 127.0.0.1:8086:8000 "$IMAGE:$TAG"
+          trap 'docker logs relink-check; docker rm -f relink-check' EXIT
+          python app/scripts/check_package.py 8086
+      - name: Publish the container and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          docker push "$IMAGE:$TAG"
+          gh release create "$TAG" --target "$SOURCE_SHA" --title "ReLink $TAG · Classroom edition" \
+            --notes-file "app/packaging/$TAG.md" "release/ReLink-$TAG-classroom.zip" \
+            "release/ReLink-$TAG.html" release/SHA256SUMS.txt

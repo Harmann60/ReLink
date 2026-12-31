@@ -11,6 +11,12 @@ Snow has blocked four roads near Kalpa. One crew is available. A two-hour job lo
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The mapped drills use real road geometry. The disruptions, hospital access points, population weights and durations are simulated. Do not use these results for emergency dispatch.
 
+## Downloads and packages
+
+[**Classroom edition v0.1.0**](https://github.com/Harmann60/ReLink/releases/tag/v0.1.0) · [Download the classroom ZIP](https://github.com/Harmann60/ReLink/releases/download/v0.1.0/ReLink-v0.1.0-classroom.zip) · [Standalone HTML](https://github.com/Harmann60/ReLink/releases/download/v0.1.0/ReLink-v0.1.0.html)
+
+Extract the ZIP and open **ReLink.html** for the film, simulation and offline vote. The standalone file runs the simulator without the film. To host the voting server with Docker, see [GitHub Packages](https://github.com/Harmann60/ReLink/pkgs/container/relink) and the [setup guide](docs/RELEASES.md).
+
 ## Present to a class
 
 On the Kalpa screen, choose **Present**. The opening film pauses at 0:42 for a phone vote or show of hands. Close the vote to compare the shortest-repair rule and ReLink on synchronised maps. Continue the film or open the simulator. [Run the presentation on Wi-Fi or offline](docs/PRESENTATION.md). The phone vote needs the included local server or a configured shared database on Vercel.
