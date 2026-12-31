@@ -9,7 +9,7 @@ In the classroom download, extract the entire folder and open **ReLink.html** in
 1. Open **Present**, enter fullscreen and press play if needed. Sound and English captions are available through the video controls. Reduced motion leaves the opening paused. **Skip to vote** also works without a video.
 2. At about 42 seconds the film pauses before the explanation. Ask which road should reopen first. Give the audience time to choose. With **Show of hands**, enter the two counts or use the plus and minus controls.
 3. Select **Compare plans**. At hour three the maps show how many people have regained hospital access. Move the shared clock to hours five, eight and twelve to see how both schedules unfold.
-4. Choose **Continue film** for the explanation. **Open simulator** starts the standard Kalpa snowfall scenario. **New vote** starts a fresh count. **Exit** returns home.
+4. Choose **Continue film** for the explanation. **Open simulator** starts the Kalpa snowfall scenario in **3D terrain**. Choose **Follow C1** and press Play to [replay the first three hours](TERRAIN.md). **New vote** starts a fresh count. **Exit** returns home.
 
 ## Phone voting on one Wi-Fi network
 

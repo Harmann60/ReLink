@@ -8,6 +8,7 @@ import { number } from '../MapView'
 import { active, block, checkpoint, compare, dispatch, maskAt, start, whole, type Area, type Drill, type Forecast } from './dispatch'
 import { Conditions, AreaPicker, History, Reports } from './Controls'
 import { floods, setArea } from './events'
+import { Valley } from '../terrain/Terrain'
 import { LiveMap, type Layer } from './LiveMap'
 import { Brief } from './Brief'
 import './live.css'
@@ -119,20 +120,28 @@ export function LiveDrill({ n,cfg,original,hour,operations }: { operations:()=>v
   const firstGain = first ? engine.access(maskAt(s,engine.best,first.end)).isolated : 0
   const [different] = engine.alternatives.filter(([i])=>i!==first?.road)
   const head = (index:number)=>s.hospitals.includes(index)
+  function pickRoad(i:number){
+    if(mask & (1<<i)) return tell(name(i)+' is already closed.')
+    if(panel!=='Dispatch') tab('Dispatch')
+    choose(i)
+    tell(name(i)+' selected. Confirm the closure below.')
+  }
+  function pickSite(i:number){tab('Access');show(layer);trace(i)}
   return <div className="live-room">
     <div className="live-stage">
       <div className="live-bar">
         <div><b>{s.area.name}</b><small>{tx("Simulated ·")} {cfg.crews} {tx(cfg.crews===1?'crew':'crews')}</small></div>
         <div className="live-layers">{layers.map(l=><button key={l} aria-pressed={l===layer} onClick={()=>show(l)}>{tr(l)}</button>)}</div>
       </div>
-      <LiveMap n={n} area={s.area} mask={mask} hospitals={s.hospitals} access={access} layer={layer}
-        angle={angle} focus={site} working={working} highlight={open.includes(selected)?selected:-1}
-        preview={preview} onRoad={i=>{
-          if(mask & (1<<i)) return tell(name(i)+' is already closed.')
-          if (panel!=='Dispatch') tab('Dispatch')
-          choose(i)
-          tell(name(i)+' selected. Confirm the closure below.')
-        }} onSite={i=>{tab('Access');show(layer);trace(i)}} />
+      {layer==='3D terrain' ?
+        <Valley n={n} mask={mask} initial={s.committed.reduce((m,j)=>m | (1<<j.road),s.mask)}
+          jobs={plan.jobs} hour={time} playing={playing} tick={375} area={preview??s.area} hospitals={s.hospitals}
+          focus={site} route={access.via[site]??[]} minutes={access.minutes} baseline={engine.access(0).minutes}
+          hot={open.includes(selected)?selected:-1} onRoad={preview?undefined:pickRoad} onSite={preview?undefined:pickSite}
+          angle={angle} rotate={rotate}/> :
+        <LiveMap n={n} area={s.area} mask={mask} hospitals={s.hospitals} access={access} layer={layer}
+          focus={site} working={working} highlight={open.includes(selected)?selected:-1}
+          preview={preview} onRoad={pickRoad} onSite={pickSite}/>}
       {layer==='3D terrain' ? <label className="live-rotate">{tx("Rotate terrain")}<input type="range" min="-180" max="180" value={angle}
         onChange={e=>rotate(+e.target.value)} />{angle}°</label> :
         <div className="live-key">{layer==='Heatmap'?<><span>{tx("≤10 min")}</span><span>11–20</span><span>21+</span><span>{tx("Cut off")}</span></>:

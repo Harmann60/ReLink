@@ -15,6 +15,10 @@ Snow has blocked four roads near Kalpa. One crew is available. A two-hour job lo
 
 On the Kalpa screen, choose **Present**. The opening film pauses at 0:42 for a phone vote or show of hands. Close the vote to compare the shortest-repair rule and ReLink on synchronised maps. Continue the film or open the simulator. [Run the presentation on Wi-Fi or offline](docs/PRESENTATION.md). The phone vote needs the included local server or a configured shared database on Vercel.
 
+## Follow the snowplough in 3D
+
+Choose **Kalpa → Start simulation → 3D terrain → Follow C1**. Pause at hour 1.5, when Peo town road is half clear. Step to hour 3 and select **Reckong Peo** to see the hospital route that just reopened. The elevation grid and road geometry are real. Snow cover and crew movement are simulated. [Try the live closure and explore the data sources](docs/TERRAIN.md).
+
 ## A two-minute demonstration
 
 Use the review build or open [ReLink.html](ReLink.html) offline. Select **Guided exercise** under the Kalpa headline. Choose one of the two jobs the snowplough can reach, watch the hospital route return, then compare the Chungling emergency and a breakdown. **Take control** opens the current scenario in a separate Operations draft. Regular drafts stay available. The tour waits for the decision and starts paused when reduced motion is enabled.
@@ -55,7 +59,7 @@ The Operations model adds crew travel, starting points, shifts, resources, inspe
 
 | Open | Try this |
 |---|---|
-| Simulator | Start the snow exercise. Switch between the street map and diagram, trace a route and step through repairs. |
+| Simulator | Start the snow exercise. Switch between the street map, diagram and 3D terrain, trace a route and step through repairs. |
 | Operations | Press **Setup** if the editor is closed. Select a road, test another first choice, then compare waits. Pause during a job and choose a stop before pressing **Replan**. |
 | Live drill | Add a new closure during playback or explore an alternative hospital. This exercise uses its own clock. |
 | Compare | Compare the introductory plans and replay the hour of the largest gap. Operations has its own **Compare** tab for constrained schedules. |
