@@ -3,7 +3,7 @@ import {regions} from './ops/model'
 export const paths = {
   'Operations':'operations', 'Live drill':'live', 'Compare plans':'compare','Experiments':'research',
   'How it works':'methodology','Street test':'streets','Route audit':'routes','Field planner':'field',
-  'First road challenge':'challenge','Simulator':'simulator','History':'history','Guided exercise':'tour','Presentation':'present'
+  'First road challenge':'challenge','Simulator':'simulator','History':'history','Validation':'validation','Guided exercise':'tour','Presentation':'present'
 } as const
 export type Page=keyof typeof paths
 export type View=Page|'Home'
