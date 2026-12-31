@@ -49,6 +49,7 @@ import {
 import { MapView, number } from './MapView'
 import { Editor, Dialog, Method, download } from './Details'
 import { Experiments } from './Experiments'
+import { Terrain } from './terrain/Terrain'
 import { StreetMap } from './StreetMap'
 import { Operations } from './ops/Operations'
 import { Presentation } from './presentation/Presentation'
@@ -82,6 +83,10 @@ import './field-review.css'
 const networks: Network[] = data.map(validateNetwork)
 const winter = snowDrill(networks.find(n => n.id === 'kalpa')!)
 const maps = [...networks, winter]
+function requestedLayer(region:number) {
+  const params=new URLSearchParams(location.hash.split('?')[1])
+  return maps[region].id==='kalpa' && params.get('map')==='terrain' ? 2 : 0
+}
 const entry=readRoute(location.hash,maps)
 type Modal = 'Guided exercise' | 'History' | 'Operations' | 'Live drill' | 'Build my plan' | 'Edit scenario' | 'How it works' | 'Compare plans' | 'Experiments' | 'Field planner' | 'Street test' | 'Route audit' | 'First road challenge' | null
 
@@ -144,9 +149,10 @@ function App() {
       localStorage.setItem('relink.theme',night?'dark':'light')
     }catch{ /* Some offline contexts disallow storage. */ }
   },[hi,night])
-  const [street, setStreet] = useState(true)
+  const [layer, setLayer] = useState(()=>entry.view==='Simulator'?requestedLayer(entry.region):0)
   const geographic = ['pune', 'kalpa'].includes(maps[region].id)
-  const View = geographic && street ? StreetMap : MapView
+  const terrain = maps[region].id==='kalpa' && layer===2
+  const View = terrain ? Terrain : geographic && layer!==1 ? StreetMap : MapView
   const n = maps[region]
   const winterDrill = n.preset === 'snow'
   const [cfg, setCfg] = useState(entry.cfg)
@@ -262,7 +268,7 @@ function App() {
   function reset(r = region) {
     bump((v) => v + 1)
     setPlace(maps[r].id === 'pune' ? 'Pune' : 'Kalpa')
-    setStreet(true)
+    setLayer(0)
     setRegion(r)
     select(0)
     update(initial(maps[r]), true)
@@ -302,6 +308,7 @@ function App() {
   useEffect(()=>{
     function restore(){
       const next=readRoute(location.hash,maps)
+      if(next.view==='Simulator')setLayer(requestedLayer(next.region))
       guide(undefined);refresh(k=>k+1);setView(next.view);setPlace(next.place);setEditor(null);setMenuOpen(false)
       setFocus(false);play(false)
       if(next.region!==region||JSON.stringify(next.cfg)!==JSON.stringify(cfg)){
@@ -314,10 +321,10 @@ function App() {
   },[region,cfg])
   useEffect(()=>{
     const tab=view==='Operations'?location.hash.match(/&tab=(Compare|Files|Risk)$/)?.[0]:''
-    const url=href(view,n,cfg,place)+(view==='Operations'&&location.hash.includes('&from=lab')?'&from=lab':'')+(tab??'')
+    const url=href(view,n,cfg,place)+(view==='Operations'&&location.hash.includes('&from=lab')?'&from=lab':'')+(tab??'')+(view==='Simulator'&&terrain?'&map=terrain':'')
     if(location.hash!==url) history.replaceState(null,'',url)
     document.title='ReLink · '+(home?(hi?'सड़क बहाली':'Road recovery'):tr(view))+' · '+n.name
-  },[view,n,cfg,place,hi])
+  },[view,n,cfg,place,hi,terrain])
   function scrollToMap() {
     document.getElementById('recovery-map')?.scrollIntoView({ block: 'start' })
   }
@@ -325,6 +332,7 @@ function App() {
   if(view==='Presentation') return <Hindi.Provider value={hi}>
     <Presentation n={winter} exit={()=>navigate('Home')} run={()=>{
       reset(maps.indexOf(winter))
+      setLayer(2)
       navigate('Simulator','Kalpa')
     }}/>
   </Hindi.Provider>
@@ -457,13 +465,13 @@ function App() {
             <div className="row map-top">
               {geographic ? (
                 <div className="views">
-                  {['Street map', 'Diagram'].map((label, i) => (
+                  {(n.id==='kalpa'?['Street map', 'Diagram', '3D terrain']:['Street map','Diagram']).map((label, i) => (
                     <button
                       key={label}
-                      aria-pressed={street === (i === 0)}
+                      aria-pressed={(layer===2 && !terrain?0:layer)===i}
                       onClick={() => {
                         if (expanded && i === 1) closeMap()
-                        setStreet(i === 0)
+                        setLayer(i)
                       }}
                     >
                       {tr(label)}
@@ -490,7 +498,7 @@ function App() {
                   </select>
                   <ChevronDown size={15} />
                 </label>
-                {geographic && street && (
+                {geographic && layer!==1 && (
                   <button
                     title={expanded ? 'Exit full screen' : 'Full-screen map'}
                     onClick={toggleMap}
