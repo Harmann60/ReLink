@@ -33,7 +33,7 @@ const hi:Record<string,string>={
   ' people without hospital access.':' लोग अस्पताल नहीं पहुँच सकते।','Everyone has a hospital route.':'सभी के पास अस्पताल का मार्ग है।',
   'Reconnect people to the hospital as quickly as you can.':'जल्द से जल्द अस्पताल का रास्ता खोलें।',
   'Minimise the time people spend on detours.':'लंबे रास्ते पर लगने वाला समय घटाएँ।',
-  'Guided exercise':'निर्देशित अभ्यास','Compare plans':'योजनाओं की तुलना','How it works':'कार्यविधि',Experiments:'शोध',
+  'Presentation':'प्रस्तुति','Guided exercise':'निर्देशित अभ्यास','Compare plans':'योजनाओं की तुलना','How it works':'कार्यविधि',Experiments:'शोध',
   'Assumptions and sources':'मान्यताएँ और स्रोत','No priced work':'लागत दर्ज नहीं है','Active min':'कार्य मिनट','Fuel min left':'शेष ईंधन (मिनट)',
   'Extra person-minutes':'अतिरिक्त व्यक्ति-मिनट',
   Home:'मुखपृष्ठ',Simulator:'सिम्युलेटर',Operations:'कार्य योजना','Live drill':'अभ्यास',Compare:'तुलना',

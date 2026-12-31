@@ -10,6 +10,6 @@ export default defineConfig(({ mode }) => ({
     target: 'es2020',
     cssCodeSplit: false,
     // Separate passes keep each HTML file usable on its own.
-    ...(mode === 'guide' && { emptyOutDir: false, rollupOptions: { input: 'guide.html' } }),
+    ...(['guide', 'vote'].includes(mode) && { emptyOutDir: false, copyPublicDir: false, rollupOptions: { input: mode + '.html' } }),
   },
 }))
