@@ -4,6 +4,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+offline = Path(os.getenv('RELINK_HTML', root / 'ReLink.html')).resolve()
 base = 'http://relink.localhost:' + os.getenv('PORT', '8000')
 shots = Path(os.getenv('SHOTS','/tmp/relink-present'))
 shots.mkdir(exist_ok=True, parents=True)
@@ -84,8 +85,8 @@ with sync_playwright() as pw:
     p.close()
 
     p=browser()
-    p.goto((root/'ReLink.html').as_uri())
     p.context.set_offline(True)
+    p.goto(offline.as_uri())
     p.get_by_text('Present',exact=True).click()
     p.wait_for_function("document.querySelector('video')?.currentTime > 0")
     p.get_by_text('Skip to vote').click()
@@ -110,5 +111,30 @@ with sync_playwright() as pw:
     p.wait_for_selector('.ops-panel table')
     assert 'Peo town road' in p.locator('.ops-panel').inner_text()
     print('Server failure, offline video, tally, map, timeline, schedule and CSV passed.')
+    p.close()
+
+    if 'RELINK_STANDALONE' in os.environ:
+        p=browser(390,844)
+        p.context.set_offline(True)
+        p.goto((offline.parent / 'frontend/dist/guide.html').as_uri())
+        expect(p.locator('#contents a[href="#snow"]')).to_have_count(1)
+        p.wait_for_function("""() => document.images.length > 0 &&
+            Array.from(document.images).every(img => img.complete && img.naturalWidth > 0)""")
+        print('Offline guide loaded all',p.locator('img').count(),'illustrations.')
+
+        # The separate HTML download has no adjacent film. A presenter
+        # should still be able to vote and show the two repair plans.
+        p.goto(Path(os.environ['RELINK_STANDALONE']).resolve().as_uri())
+        p.get_by_text('Present',exact=True).click()
+        expect(p.get_by_text('The opening film is unavailable.')).to_be_visible()
+        p.get_by_text('Skip to vote').click()
+        p.get_by_label('Add vote for Peo town road').click()
+        p.get_by_text('Compare plans').click()
+        expect(p.locator('.film-tally h1')).to_contain_text('Peo town road')
+        expect(p.locator('.film-plans section b')).to_have_text(['0','3,400'])
+        p.get_by_text('Open simulator',exact=True).click()
+        expect(p.locator('.stats')).to_be_visible()
+        print('Standalone HTML without the film passed on a phone viewport.')
+        p.close()
     b.close()
 assert not errors,errors

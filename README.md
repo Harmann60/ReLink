@@ -357,6 +357,10 @@ The [workspace review](docs/FIELD-READINESS.md) follows one exercise from a phot
 
 ## Testing and rebuilding
 
+The [ReLink review workflow](.github/workflows/review.yml) checks pull requests to `main`. It runs both test suites, compares Python and browser schedules, builds all three pages and rehearses a freshly extracted classroom ZIP. It also compares the built simulator with the checked-in offline copy and audits the frontend dependencies. The review has read-only repository access and does not publish a release.
+
+To [run the rehearsal locally](docs/RELEASES.md#rehearse-a-pull-request), build the frontend and run `python scripts/check_classroom.py` on Linux. It starts and stops its own local server, uses a temporary voting database and tests the standalone download without its film.
+
 From the repository root, with the virtual environment active and frontend dependencies installed, run the following.
 
 ```bash
