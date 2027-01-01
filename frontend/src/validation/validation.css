@@ -62,13 +62,36 @@
 @media (max-width:800px){
   .reading{grid-template-columns:1fr;gap:14px}
   .reading aside{border-left:0;padding-left:0}
-  .validation-nav{flex-wrap:wrap;gap:0 18px;margin-bottom:24px}
-  .validation-nav button:first-child{flex-basis:100%;justify-content:start}
-  .validation-nav button:not(:first-child){text-align:left;font-size:13px;max-width:53%}
   .access-picks{display:grid;grid-template-columns:1fr 1fr}
   .record-answer{width:100%;min-height:44px}
   .compare-curves{gap:15px}
   .compare-curves h3{font-size:18px}
   .log-scrub{gap:5px}
   .log-scrub input{flex-basis:100%;min-height:38px}
+}
+
+.work-measure{margin:16px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.work-measure figcaption,.work-measure div{grid-column:1/-1}
+.work-measure div{height:12px;background:var(--accent)}
+.work-measure i{display:block;height:100%;background:var(--green);border-right:2px solid var(--tint)}
+.work-measure strong{color:var(--green)}
+.work-measure strong:last-child{color:var(--accent);text-align:right}
+.file-check-layout{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(30px,5vw,80px);border-top:1px solid var(--line);padding-top:26px;margin-top:25px}
+.file-check-layout section{min-width:0}
+.decision-clock{display:grid;gap:10px;font-size:15px;font-weight:600}
+.decision-clock input{color-scheme:light;font:inherit;font-weight:450;color:var(--ink);background:var(--tint);padding:12px 10px;border-radius:6px;border:1px solid var(--line);width:100%;min-width:0;max-width:345px}
+[data-theme=dark] .decision-clock input{color-scheme:dark}
+.field-check summary{cursor:pointer;padding:10px 0;font-size:15px;font-weight:600}
+.check-result{scroll-margin-top:78px;border-left:1px solid var(--line);padding-left:clamp(22px,3vw,40px)}
+.check-result>b{display:block;font-size:14px;margin:0 0 9px;color:var(--accent)}
+.check-result ul{padding:0;list-style:none}
+.check-result li{font-size:15px;color:var(--muted);line-height:1.45;border-top:1px solid var(--line);padding:12px 0}
+.check-result li strong{display:block;color:var(--ink);font-size:14px;margin-bottom:6px}
+.check-result .primary{height:auto;min-height:44px;white-space:normal}
+@media(max-width:800px){
+  .validation-nav{display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;margin-bottom:24px}
+  .validation-nav button:first-child{grid-column:1/-1;justify-content:start}
+  .validation-nav button:not(:first-child){font-size:13px;white-space:normal;text-align:center;line-height:1.25;padding:6px 0}
+  .file-check-layout{display:block;padding-top:18px}
+  .check-result{padding:20px 0 0;border-left:0;border-top:1px solid var(--line);margin-top:20px}
 }

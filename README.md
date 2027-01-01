@@ -41,9 +41,9 @@ The same four clearances include four hours at Kalpa bends. The extra three hour
 
 ## Evidence for review
 
-Open **Research lab → Validation** in the review build or this branch’s offline file. Read six reports about the September 2023 Nigulsari landslide and record what was known at each publication time. Then try **Compare repair orders** to freeze a forecast and test it against a separate completion log. The built-in comparison uses synthetic Kalpa data. The Nigulsari reports cannot establish how an alternative repair schedule would have performed.
+Open **Research lab → Validation** in the review build or this branch’s offline file. Read nine reports about the September 2023 Nigulsari landslide and record what was known at each publication time. Use **Field records → Try an incomplete log** to see why a late estimate and a missing reopening block a comparison. The checker reads a local copy of the pilot CSV and exports a checklist without cell values. Then try **Compare repair orders** to freeze a forecast and test it against a separate completion log. The built-in comparison uses synthetic Kalpa data. The Nigulsari reports cannot establish how an alternative repair schedule would have performed.
 
-[Walk through both exercises and the JSON templates](docs/validation/REPLAY.md)
+[Try the replay, check a worksheet and compare repair orders](docs/validation/REPLAY.md)
 
 - [Research draft](docs/PAPER.md) · [Implementation report and before/after screenshots](docs/FIELD-READINESS.md)
 - [Nigulsari evidence ledger](docs/NIGULSARI.md) · [Pilot workbook](docs/validation/ReLink-Pilot.xlsx) · [Engineer interview and evaluation method](docs/validation/README.md)
@@ -73,7 +73,7 @@ The Operations model adds crew travel, starting points, shifts, resources, inspe
 | Operations | Press **Setup** if the editor is closed. Select a road, test another first choice, then compare waits. Pause during a job and choose a stop before pressing **Replan**. |
 | Live drill | Add a new closure during playback or explore an alternative hospital. This exercise uses its own clock. |
 | Compare | Compare the introductory plans and replay the hour of the largest gap. Operations has its own **Compare** tab for constrained schedules. |
-| Research lab | Use **Fairness** or **Uncertainty** to open a linked Operations view. Return with **Research lab**. Expand **Operations benchmarks**, choose a reference policy and download raw results. Use **Himachal history** for a retrospective walkthrough or **Validation** for the timed evidence exercise and repair-order comparisons. |
+| Research lab | Use **Fairness** or **Uncertainty** to open a linked Operations view. Return with **Research lab**. Expand **Operations benchmarks**, choose a reference policy and download raw results. Use **Himachal history** for a retrospective walkthrough or **Validation** for the source replay, field record checks and repair-order comparisons. |
 | Methodology | Check the assumptions behind the 12-hour and 15-hour results and inspect the source register. |
 
 The address bar preserves the workspace and common scenario inputs. Operations also restores drafts in the current tab. Use **Files → Report JSON** to move a complete Operations exercise between devices. Location links alone do not contain private edits or incident logs.
@@ -343,6 +343,7 @@ flowchart TD
 | Plan comparison | [Bklit UI chart and map replay](frontend/src/Comparison.tsx), [hourly values](frontend/src/recoverySeries.ts), [tests](frontend/tests/comparison.test.ts) |
 | Maps and playback | [Leaflet street map](frontend/src/StreetMap.tsx), [network diagram](frontend/src/MapView.tsx), [repair vehicles](frontend/src/Vehicle.ts) |
 | Live drill | [Scheduling and rerouting](frontend/src/live/dispatch.ts), [map and terrain](frontend/src/live/LiveMap.tsx), [source notes and limits](docs/M7-REPORT.md) |
+| Validation | [Publication timeline](frontend/src/validation/history.ts), [worksheet checks](frontend/src/validation/records.ts), [repair-order comparison](frontend/src/validation/compare.ts), [offline checks](scripts/check_validation.py) |
 | Browser solver | [Scheduling and scoring](frontend/src/engine.ts), [network validation](frontend/src/validateNetwork.ts), [server checks](frontend/src/Optimizer.tsx) |
 | Experiments | [Crew comparisons](frontend/src/study.ts), [interactive results](frontend/src/Experiments.tsx), [benchmark runner](scripts/benchmark.py) |
 | Solver lab | [Search algorithms](backend/search.py), [scaling study](scripts/scaling.py), [lab and replay](frontend/src/SolverLab.tsx) |
@@ -382,7 +383,7 @@ python scripts/check_workspaces.py --offline
 python scripts/check_validation.py
 ```
 
-The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 122 frontend tests, 52 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 129 frontend tests, 52 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
 
 GitHub counts the source files by language. [The repository rule](.gitattributes) marks only the generated root `ReLink.html` as a build product. The file bundles the app, fonts, photographs and maps for offline use. Keep it in sync with the build.
 

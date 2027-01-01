@@ -321,7 +321,9 @@ function App() {
     return ()=>window.removeEventListener('hashchange',restore)
   },[region,cfg])
   useEffect(()=>{
-    const tab=view==='Operations'?location.hash.match(/&tab=(Compare|Files|Risk)$/)?.[0]:''
+    const fieldTab=new URLSearchParams(location.hash.split('?')[1]).get('tab')
+    const tab=view==='Operations'?location.hash.match(/&tab=(Compare|Files|Risk)$/)?.[0]:
+      view==='Validation'&&(fieldTab==='records'||fieldTab==='orders')?'&tab='+fieldTab:''
     const url=href(view,n,cfg,place)+(view==='Operations'&&location.hash.includes('&from=lab')?'&from=lab':'')+(tab??'')+(view==='Simulator'&&terrain?'&map=terrain':'')
     if(location.hash!==url) history.replaceState(null,'',url)
     document.title='ReLink · '+(home?(hi?'सड़क बहाली':'Road recovery'):tr(view))+' · '+n.name

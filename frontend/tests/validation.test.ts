@@ -10,10 +10,10 @@ import networks from '../src/networks.json'
 const input=JSON.stringify(example), log=JSON.stringify(exampleLog)
 test('publication cutoff excludes retrospective events and changes at the report second',()=>{
   const before=available('2023-09-17T10:51:34Z')
-  assert.equal(before.length,3)
+  assert.equal(before.length,6)
   assert.ok(before.every(s=>s.state==='closed'))
   assert.equal(available('2023-09-17T16:21:35+05:30').at(-1)?.state,'restricted')
-  assert.equal(available('2023-09-17T20:29:59+05:30').length,4)
+  assert.equal(available('2023-09-17T20:29:59+05:30').length,7)
   assert.throws(()=>available('missing'))
 })
 test('a partial review exposes no future reports or answers',()=>{
@@ -26,9 +26,9 @@ test('a partial review exposes no future reports or answers',()=>{
   assert.throws(()=>replay(Array(reportCount+1).fill('full')))
 })
 test('ordered report categories distinguish overstatements and understatements',()=>{
-  const done=replay(['closed','full','foot','restricted','closed','restricted'])
+  const done=replay(['closed','full','foot','closed','closed','closed','restricted','closed','restricted'])
   assert.equal(done.next,undefined)
-  assert.deepEqual([done.audit.matched,done.audit.overstated,done.audit.understated],[3,2,1])
+  assert.deepEqual([done.audit.matched,done.audit.overstated,done.audit.understated],[6,2,1])
   assert.equal(done.audit.decisions.length,reportCount)
 })
 test('the independent graph matches the winter solver and its full first-release timeline',()=>{
@@ -83,4 +83,21 @@ test('a local two-road case preserves minute resolution and handles a tie',()=>{
     {road:'Chini approach',start:'2025-01-10T04:01:00Z',reopened:'2025-01-10T04:02:00Z'}]}))
   assert.equal(outcome.recorded.personMinutes,3)
   assert.equal(outcome.differencePersonMinutes,0)
+})
+
+test('the three additional sources distinguish metres cleared from road access',()=>{
+  const all=available('2023-09-19T00:00:00Z')
+  assert.equal(reportCount,9)
+  assert.equal(new Set(all.map(r=>r.link)).size,reportCount)
+  assert.equal(available('2023-09-11T09:24:59Z').length,4)
+  const justBefore=replay(['closed','closed','closed'])
+  assert.ok(!JSON.stringify(justBefore).includes('restoredMetres'))
+  const current=replay(['closed','closed','closed','closed'])
+  assert.deepEqual(current.next?.work,{restoredMetres:280,totalMetres:380})
+  assert.ok(!JSON.stringify(current.audit).includes('restoredMetres'))
+  const after=replay(['closed','closed','closed','closed','full'])
+  assert.equal(after.answers[4].result,'overstated')
+  assert.equal(after.audit.decisions[4].reported,'closed')
+  assert.equal(after.audit.decisions[4].work?.totalMetres,380)
+  assert.equal(after.next?.work,undefined)
 })
