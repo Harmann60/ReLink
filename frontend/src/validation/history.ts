@@ -40,6 +40,25 @@ const updates=[
   {...legacy[1], at:'2023-09-08T16:42:00+05:30',state:'closed',
     why:'Equipment at the site is evidence of a response. The crossing is still reported blocked.',
     reason:'मशीनें तैनात होने की सूचना है। रास्ता अब भी बंद बताया गया है।'},
+  {at:'2023-09-08T19:15:00+05:30',state:'closed',source:"Akashvani · Shimla",
+    link:"https://newsonair.gov.in/hi/%E0%A4%95%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A8%E0%A5%8C%E0%A4%B0-%E0%A4%AE%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A5%80-%E0%A4%9C%E0%A4%97%E0%A4%A4-%E0%A4%B8%E0%A4%BF%E0%A4%82%E0%A4%B9-%E0%A4%A8-3/",
+    fact:"After inspecting the site, the minister called for arrangements to transfer people and goods across the disruption. Medical support for pedestrians was reported near the blockage.",
+    hi:"स्थल का निरीक्षण करने के बाद मंत्री ने यात्रियों और सामान के स्थानांतरण की व्यवस्था करने को कहा। अवरोध के पास पैदल यात्रियों के लिए चिकित्सा सहायता की सूचना मिली।",
+    why:"Help for pedestrians near a blockage does not establish a crossing. No passage has been confirmed.",
+    reason:"सड़क के पास पैदल यात्रियों को मदद मिलना इस बात की पुष्टि नहीं करता कि वे अवरोध पार कर सके।"},
+  {at:'2023-09-08T19:41:00+05:30',state:'closed',source:"Akashvani · Tapri",
+    link:"https://newsonair.gov.in/hi/%E0%A4%95%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A8%E0%A5%8C%E0%A4%B0-%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B8%E0%A5%8D%E0%A4%B5-%E0%A4%AE%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A5%80-%E0%A4%9C%E0%A4%97/",
+    fact:"At Tapri market, growers were told that a cable crossing for produce would be arranged. Road work was still under way.",
+    hi:"टापरी मंडी में बागवानों को बताया गया कि फसल भेजने के लिए स्पैन की व्यवस्था की जाएगी। सड़क बहाली का काम जारी था।",
+    why:"A plan to carry crops by cable leaves the status of the road unchanged.",
+    reason:"फसल को स्पैन से भेजने की योजना से सड़क की स्थिति नहीं बदलती।"},
+  {at:'2023-09-11T14:55:00+05:30',state:'closed',source:"Akashvani · Kinnaur",
+    link:"https://newsonair.gov.in/hi/%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B8%E0%A5%8D%E0%A4%B5-%E0%A4%AE%E0%A4%82%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A5%80-%E0%A4%9C%E0%A4%97%E0%A4%A4-%E0%A4%B8%E0%A4%BF%E0%A4%82%E0%A4%B9-%E0%A4%A8%E0%A5%87-2/",
+    fact:"The review lists 40 workers, a junior engineer, one dozer, two ROC machines and three air compressors. A ropeway carries produce.",
+    hi:"समीक्षा के अनुसार 40 श्रमिक, एक कनिष्ठ अभियंता, एक डोज़र, दो आरओसी मशीनें और तीन एयर कंप्रेसर तैनात थे। फसल के लिए रज्जुमार्ग लगाया गया था।",
+    work:{restoredMetres:280,totalMetres:380},
+    why:"A gap remains. The ropeway carries produce. The reported workforce gives no job-by-job schedule.",
+    reason:"सड़क का एक हिस्सा अब भी अधूरा है। रज्जुमार्ग फसलों के लिए है। श्रमिकों की संख्या से हर काम की अवधि नहीं पता चलती।"},
   {...legacy[2], at:'2023-09-16T12:50:00+05:30',state:'closed',
     why:'Produce moved on a different road. That leaves the last reported status of NH-5 unchanged.',
     reason:'माल दूसरे रास्ते से गया। इससे एनएच 5 की पिछली स्थिति नहीं बदलती।'},
@@ -73,14 +92,15 @@ export function replay(picks:Status[]){
     const report=released[i],expected=report.state
     const gap=statuses.indexOf(value)-statuses.indexOf(expected)
     return {at:report.at,source:report.source,link:report.link,fact:report.fact,why:report.why,
+      ...('work' in report?{work:report.work}:{}),
       response:value,reported:expected,
       result:gap===0?'match':gap>0?'overstated':'understated'}
   })
   const next=released[picks.length]
   return {
-    next:next&&{at:next.at,source:next.source,link:next.link,fact:next.fact,hi:next.hi},
+    next:next&&{at:next.at,source:next.source,link:next.link,fact:next.fact,hi:next.hi,work:'work' in next?next.work:undefined},
     answers:decisions.map((row,i)=>({...row,reason:released[i].reason})),
-    audit:{case:'Nigulsari NH-5 · September 2023',clock:'Published or updated at, IST',
+    audit:{case:'Nigulsari NH-5 · September 2023',clock:'Published or updated at, IST assumed where unspecified',
       exercise:'Reading published reports only. No verified repair schedule or impact estimate.',
       decisions,matched:decisions.filter(d=>d.result==='match').length,
       overstated:decisions.filter(d=>d.result==='overstated').length,

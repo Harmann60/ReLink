@@ -2,7 +2,7 @@
 
 Use this kit for a retrospective tabletop exercise. No field review has been conducted. Do not collect patient details, live team locations or personal contacts. Ask permission before taking notes or retaining records. Agree who can see them and when they will be deleted.
 
-- [Source replay and repair-order comparison](REPLAY.md) with two JSON templates in Research lab
+- [Source replay, worksheet checks and repair-order comparison](REPLAY.md) in Research lab
 - [Pilot workbook](ReLink-Pilot.xlsx) with blank closure, equipment and incident records, usability scoring and model validation
 - [Technical limitations](limitations.md)
 - [One-page proposal](proposal.md)
@@ -10,7 +10,9 @@ Use this kit for a retrospective tabletop exercise. No field review has been con
 - [Equipment inventory](equipment.csv)
 - [Historical case record](case.md)
 
-The worksheets are for human review. The JSON pair in Validation is a separate import format for a much narrower exercise. They intentionally hold more information than the simulator accepts. Retain the originals privately. In a separate copy map the authority ID to the correct local road, replace identifying details with aggregate values, convert estimates to whole minutes and use the in-app CSV template. Missing measurements stay blank. Leave unconfirmed links Unknown. Never assume zero work from an empty cell.
+Use **Research lab → Validation → Field records** to check a de-identified copy of [closures.csv](closures.csv) against one crew’s recorded shift. The [worksheet guide](REPLAY.md#check-a-closure-worksheet) explains exactly what the checker reads and what still needs human review. Keep the original files private. Leave unknown measurements blank. Never assume zero work from an empty cell.
+
+For **Compare repair orders**, prepare the separate forecast and completion JSON templates after independent review. For an **Operations** exercise, map each authority ID to the correct local road, remove identifying details, convert estimates to whole minutes and use the Operations CSV template. Keep unconfirmed links Unknown. The equipment inventory and case notes are for human review.
 
 ## Engineer interview
 

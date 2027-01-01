@@ -4,6 +4,7 @@ import {useHindi} from '../locale'
 import {replay,reportCount,statuses,type Status} from './history'
 import {freeze,compareLog} from './compare'
 import {example,exampleLog} from './example'
+import {FieldRecords} from './FieldRecords'
 import './validation.css'
 
 function useWords(){
@@ -17,6 +18,16 @@ function Export({name,value,label}:{name:string;value:unknown;label:string}){
 function clock(when:string,hi:boolean){
   return new Intl.DateTimeFormat(hi?'hi-IN':'en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',
     hour:'2-digit',minute:'2-digit',hourCycle:'h23',...(when.slice(17,19)!=='00'?{second:'2-digit'}:{})}).format(new Date(when))
+}
+function WorkProgress({work}:{work:{restoredMetres:number;totalMetres:number}}){
+  const t=useWords()
+  const {restoredMetres:done,totalMetres:total}=work
+  return <figure className="work-measure">
+    <figcaption>{t('Reported road work','सड़क बहाली की रिपोर्ट')} · {total} {t('m','मीटर')}</figcaption>
+    <div aria-hidden="true"><i style={{width:100*done/total+'%'}}/></div>
+    <strong>{done} {t('m restored','मीटर बहाल')}</strong>
+    <strong>{total-done} {t('m remaining','मीटर शेष')}</strong>
+  </figure>
 }
 function Reading(){
   const hi=useHindi(),t=useWords()
@@ -42,13 +53,14 @@ function Reading(){
         <h1>{t('Nigulsari, NH-5','निगुलसरी, एनएच 5')}</h1>
         <span>{t('Kinnaur landslide · September 2023','किन्नौर भूस्खलन · सितंबर 2023')}</span>
       </div>
-      <p>{t('Step through six reports in publication order. Record the strongest access claim each update supports at this crossing.',
-        'प्रकाशन क्रम में छह रिपोर्ट पढ़ें। हर बार दर्ज करें कि इस स्थान पर कितनी आवाजाही का प्रमाण है।')}</p>
+      <p>{t('Read each update in publication order. What can cross this stretch of NH-5, given the evidence so far?',
+        'रिपोर्ट प्रकाशन के क्रम में पढ़ें। अब तक के प्रमाण के अनुसार एनएच-5 का यह हिस्सा कौन पार कर सकता है?')}</p>
       <div className="evidence-progress" aria-hidden="true">{Array.from({length:reportCount},(_,i)=>
         <i key={i} className={i<choices.length?'recorded-step':i===choices.length?'report-now':''}/>)}</div>
       <div className="briefing">
         <h2 ref={heading} tabIndex={-1}>{next?t('Report ','रिपोर्ट ')+(choices.length+1)+' / '+reportCount:t('Review complete','समीक्षा पूरी हुई')}</h2>
         {next?<><time dateTime={next.at}>{clock(next.at,hi)} IST</time>
+          {next.work&&<WorkProgress work={next.work}/>}
           <p>{hi?next.hi:next.fact}</p>
           <a href={next.link} target="_blank" rel="noreferrer">{next.source}<ArrowUpRight aria-hidden="true" size={16}/></a></>:
           <><strong>{audit.matched} / {reportCount} {t('matched the reports','रिपोर्ट से मेल खाते हैं')}</strong>
@@ -63,8 +75,8 @@ function Reading(){
       </>}
       <div className="verification-note">
         <b>{t('Can we compare repair schedules?','क्या मरम्मत क्रम की तुलना संभव है?')}</b>
-        <p>{t('No. These reports lack a verified crew roster, individual job times and hospital catchments. Dates show when information appeared in this collection.',
-        'नहीं। इन रिपोर्ट में दलों की सूची, हर काम का समय और अस्पताल पर निर्भर आबादी की पुष्टि नहीं है। तिथियाँ इस संग्रह में सूचना मिलने का समय दिखाती हैं।')}</p>
+        <p>{t('No. These reports lack a verified crew roster, individual job times and hospital catchments. We use the publication or update time and assume IST if the source omits a time zone.',
+        'नहीं। इन रिपोर्ट में दलों की सूची, हर काम का समय और अस्पताल पर निर्भर आबादी की पुष्टि नहीं है। समय प्रकाशन या अपडेट का है। समय क्षेत्र न मिलने पर भारतीय समय माना गया है।')}</p>
       </div>
     </div>
     <aside>
@@ -79,6 +91,7 @@ function Reading(){
         <time dateTime={row.at}>{clock(row.at,hi)} IST</time>
         <strong>{row.result==='match'?t('Matches','मेल खाता है'):row.result==='overstated'?t('Overstated','अधिक दर्ज'):t('Understated','कम दर्ज')}</strong>
         <p>{t('You','आप')} · {label(row.response)}<br/>{t('Report','रिपोर्ट')} · {label(row.reported)}</p>
+        {row.work&&<WorkProgress work={row.work}/>}
         <p>{hi?row.reason:row.why}</p>
         <a href={row.link} target="_blank" rel="noreferrer">{row.source}<ArrowUpRight aria-hidden="true" size={16}/></a>
       </li>)}</ol>
@@ -203,14 +216,30 @@ function Comparison(){
 }
 
 export function Validation({back}:{back:()=>void}){
-  const [mode,select]=useState(0)
+  const tabs=['replay','orders','records']
+  const readTab=()=>Math.max(0,tabs.indexOf(new URLSearchParams(location.hash.split('?')[1]).get('tab')??''))
+  const [mode,setMode]=useState(readTab)
+  useEffect(()=>{
+    const sync=()=>setMode(readTab())
+    window.addEventListener('hashchange',sync)
+    return ()=>window.removeEventListener('hashchange',sync)
+  },[])
+  function select(i:number){
+    const [path,query]=location.hash.split('?')
+    const params=new URLSearchParams(query)
+    if(i===0)params.delete('tab')
+    else params.set('tab',tabs[i])
+    history.replaceState(null,'',path+'?'+params)
+    setMode(i)
+  }
   const t=useWords()
   return <div className="case-study">
     <div className="validation-nav">
       <button onClick={back}><ArrowLeft/>{t('Research lab','शोध')}</button>
-      {[t('Source replay','रिपोर्ट क्रम'),t('Compare repair orders','मरम्मत क्रम की तुलना')].map((name,i)=>
+      {[t('Source replay','रिपोर्ट क्रम'),t('Compare repair orders','मरम्मत क्रम की तुलना'),t('Field records','फील्ड रिकॉर्ड')].map((name,i)=>
         <button key={i} onClick={()=>select(i)} aria-pressed={mode===i}>{name}</button>)}
     </div>
     <div hidden={mode!==0}><Reading/></div><div hidden={mode!==1}><Comparison/></div>
+    <div hidden={mode!==2}><FieldRecords/></div>
   </div>
 }
