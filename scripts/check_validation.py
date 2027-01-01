@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import Page, expect, sync_playwright
 
 BASE_PATH = Path(__file__).resolve().parents[1]
-BASE = (BASE_PATH / "ReLink.html").as_uri()
+BASE = Path(os.getenv("RELINK_HTML", BASE_PATH / "ReLink.html")).resolve().as_uri()
 SCREENS = [(1920, 1080), (1440, 900), (1366, 768), (1280, 720), (1024, 768),
            (768, 1024), (430, 932), (390, 844), (360, 800)]
 

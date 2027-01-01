@@ -1,0 +1,55 @@
+name: ReLink review
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: relink-review-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  classroom:
+    name: Test simulator and classroom downloads
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Prepare the test environment
+        run: |
+          python -m pip install -r requirements.txt playwright==1.62.0
+          npm --prefix frontend ci --no-audit
+          # Use the runner's Chrome for the H.264 classroom film.
+          google-chrome --version
+          echo "CHROMIUM=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Run frontend and Python tests
+        run: |
+          npm --prefix frontend test
+          python -m unittest discover -s tests
+      - name: Compare browser and Python schedules
+        run: python scripts/check_results.py
+      - name: Typecheck and build simulator, guide and phone ballot
+        run: npm --prefix frontend run build
+      - name: Rehearse classroom ZIP, phone voting and offline HTML
+        run: python -u scripts/check_classroom.py
+      - name: Check for a stale offline simulator
+        run: |
+          if ! cmp -s frontend/dist/index.html ReLink.html; then
+            echo "::error file=ReLink.html::Rebuild with npm --prefix frontend run build and copy frontend/dist/index.html to ReLink.html."
+            exit 1
+          fi
+      - name: Audit frontend dependencies
+        run: npm --prefix frontend audit --audit-level=high

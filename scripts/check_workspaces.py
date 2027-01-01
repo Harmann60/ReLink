@@ -111,7 +111,8 @@ def exercise(page: Page, base: str, dest: Path) -> None:
 
 def main() -> None:
     offline = "--offline" in sys.argv
-    base = (ROOT / "ReLink.html").as_uri() if offline else os.getenv("BASE", "http://127.0.0.1:8000/")
+    html = Path(os.getenv("RELINK_HTML", ROOT / "ReLink.html"))
+    base = html.resolve().as_uri() if offline else os.getenv("BASE", "http://127.0.0.1:8000/")
     errors: list[str] = []
     with sync_playwright() as pw, TemporaryDirectory() as temp:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
