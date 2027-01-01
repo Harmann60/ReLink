@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useEffect, useMemo, useState } from 'react'
 import { closed, solve, evaluate, schedule, type Config, type Network, type Plan } from './engine'
 import { number } from './MapView'
@@ -89,6 +90,7 @@ export function AccessMeter({
   isolated: number
   status: string
 }) {
+  const tx=useCopy()
   const total = n.nodes.reduce((sum, v) => sum + v.population, 0)
   const pct = (100 * (total - isolated)) / total
   const hours = plan.timeline.reduce(
@@ -99,16 +101,16 @@ export function AccessMeter({
   return (
     <div className="meter">
       <div className="meter-line">
-        <strong>{pct.toFixed(1)}% have a hospital route</strong>
+        <strong>{pct.toFixed(1)}{tx("% have a hospital route")}</strong>
         <span>
-          {number(total - isolated)} of {number(total)} people
+          {number(total - isolated)} {tx("of")} {number(total)} {tx("people")}
         </span>
         <i>
           <b style={{ width: pct + '%' }} />
         </i>
       </div>
       <div className="exposure">
-        <strong>{number(hours)}</strong> person-hours isolated so far
+        <strong>{number(hours)}</strong> {tx("person-hours isolated so far")}
       </div>
       <div
         className="engine-status"

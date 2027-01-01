@@ -8,3 +8,6 @@ dist/
 .vscode/
 *.log
 .DS_Store
+
+# Assembled by frontend/scripts/opening.mjs
+frontend/public/ReLink_opening.mp4

@@ -4,8 +4,10 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "predev": "node scripts/opening.mjs",
+    "prebuild": "node scripts/opening.mjs",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build --mode guide && node scripts/notice.mjs",
+    "build": "tsc --noEmit && vite build && vite build --mode guide && vite build --mode vote && node scripts/notice.mjs",
     "test": "node --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
@@ -19,6 +21,7 @@
     "leaflet": "^1.9.4",
     "lenis": "^1.3.32",
     "lucide-react": "0.511.0",
+    "qrcode-generator": "2.0.4",
     "react": "19.1.1",
     "react-dom": "19.1.1"
   },

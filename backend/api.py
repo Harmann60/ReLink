@@ -9,11 +9,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from .ballots import router as polls
 from .field import FieldRequest, study as field_study, validate as validate_field
 from .fixtures import valley, city, example, pune, kalpa
 from .network import MAX_CLOSED, distances, Scenario
 
 app = FastAPI(title="ReLink classroom simulator", version="0.1.0")
+app.include_router(polls)
 scenarios = {s.id: s for s in (valley(), city(), example(), pune(), kalpa())}
 root = Path(__file__).resolve().parents[1]
 Hour = Annotated[int, Field(ge=1, le=24)]
@@ -100,6 +102,16 @@ def simulator():
     if not path.is_file():
         raise HTTPException(503, "Run npm run build in frontend first.")
     return FileResponse(path)
+
+
+@app.get("/vote.html", include_in_schema=False)
+def phone_ballot():
+    return FileResponse(root / "frontend/dist/vote.html")
+
+
+@app.get("/ReLink_opening.mp4", include_in_schema=False)
+def opening():
+    return FileResponse(root / "frontend/public/ReLink_opening.mp4", media_type="video/mp4")
 
 
 @app.get("/guide.html", include_in_schema=False)

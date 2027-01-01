@@ -2,12 +2,15 @@
 
 Use this kit for a retrospective tabletop exercise. No field review has been conducted. Do not collect patient details, live team locations or personal contacts. Ask permission before taking notes or retaining records. Agree who can see them and when they will be deleted.
 
+- [Source replay and repair-order comparison](REPLAY.md) with two JSON templates in Research lab
+- [Pilot workbook](ReLink-Pilot.xlsx) with blank closure, equipment and incident records, usability scoring and model validation
+- [Technical limitations](limitations.md)
 - [One-page proposal](proposal.md)
 - [Road closure worksheet](closures.csv)
 - [Equipment inventory](equipment.csv)
 - [Historical case record](case.md)
 
-The worksheets are for human review. They intentionally hold more information than the simulator accepts. Retain the originals privately. In a separate copy map the authority ID to the correct local road, replace identifying details with aggregate values, convert estimates to whole minutes and use the in-app CSV template. Missing measurements stay blank. Leave unconfirmed links Unknown. Never assume zero work from an empty cell.
+The worksheets are for human review. The JSON pair in Validation is a separate import format for a much narrower exercise. They intentionally hold more information than the simulator accepts. Retain the originals privately. In a separate copy map the authority ID to the correct local road, replace identifying details with aggregate values, convert estimates to whole minutes and use the in-app CSV template. Missing measurements stay blank. Leave unconfirmed links Unknown. Never assume zero work from an empty cell.
 
 ## Engineer interview
 

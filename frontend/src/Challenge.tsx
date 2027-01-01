@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Check, Download, RotateCcw } from 'lucide-react'
 import { closed, hospitalRoute, impact, stateAt, type Config, type Network, type Plan } from './engine'
@@ -59,6 +60,7 @@ function Diagram({ n, cfg, mask, hot }: { n: Network; cfg: Config; mask: number;
 }
 
 function Scoreboard({ n, cfg, yours, best }: { n: Network; cfg: Config; yours: Plan; best: Plan }) {
+  const tx=useCopy()
   // Inspect both plans at the same hour, starting when the optimal first job finishes.
   const [at, seek] = useState<number>()
   const [mine, showMine] = useState(true)
@@ -71,12 +73,12 @@ function Scoreboard({ n, cfg, yours, best }: { n: Network; cfg: Config; yours: P
     <div className="dispatch-switch">
       {([['Your pick', yours], ['ReLink', best]] as const).map(([title, p], i) =>
         <button key={title} aria-pressed={mine === (i === 0)} onClick={() => showMine(i === 0)}>
-          {title}<b>{number(stateAt(p, hour).isolated)} isolated</b>
+          {title}<b>{number(stateAt(p, hour).isolated)} {tx("isolated")}</b>
         </button>)}
     </div>
     <Diagram n={n} cfg={cfg} mask={snap.mask} hot={next?.road ?? -1} />
     <div className="dispatch-clock">
-      <div><strong>Hour {hour}</strong> {next ? `${name} · opens at ${next.end} h` : 'All roads open'}</div>
+      <div><strong>{tx("Hour")} {hour}</strong> {next ? `${name} · opens at ${next.end} h` : 'All roads open'}</div>
       <input type="range" aria-label="Challenge replay hour" min={0} max={plan.finish} value={hour}
         onChange={e => seek(Number(e.target.value))} />
     </div>
@@ -111,6 +113,7 @@ function calculation(plan: Plan) {
 function Results({ n, cfg, pick, retry }: {
   n: Network; cfg: Config; pick: number; retry: () => void
 }) {
+  const tx=useCopy()
   const [road, setRoad] = useState(() => firstRoads(n, cfg).best.road)
   const [hours, setHours] = useState(cfg.hours[road])
   const { rounds, bands } = useMemo(() => sensitivity(n, cfg, road), [n, cfg, road])
@@ -126,9 +129,9 @@ function Results({ n, cfg, pick, retry }: {
   }
   return <>
     <div className="dispatch-board">
-      <p>{n.name} · One crew · Simulation</p>
+      <p>{n.name} {tx("· One crew · Simulation")}</p>
       <Scoreboard n={n} cfg={cfg} yours={yours.plan} best={best.plan} />
-      <div className="dispatch-key"><span>Blocked</span><span>In progress</span><span>Cleared</span></div>
+      <div className="dispatch-key"><span>{tx("Blocked")}</span><span>{tx("In progress")}</span><span>{tx("Cleared")}</span></div>
     </div>
     <div className="dispatch-panel">
       <div role="status">
@@ -137,10 +140,10 @@ function Results({ n, cfg, pick, retry }: {
           : reason(n, best)}</p>
       </div>
       <div className="dispatch-scores">
-        <div><span>First road</span><span>Person-hours isolated</span></div>
+        <div><span>{tx("First road")}</span><span>{tx("Person-hours isolated")}</span></div>
         {choices.map(({ road: id, plan }) => (
           <div key={id} className={winners.includes(id) ? 'optimal' : ''}>
-            <span>{n.roads[id].name} {id === pick && <small>Yours</small>}</span>
+            <span>{n.roads[id].name} {id === pick && <small>{tx("Yours")}</small>}</span>
             {winners.includes(id) && <Check aria-label="Best" />} <b>{number(plan.isolation)}</b>
           </div>
         ))}
@@ -150,7 +153,7 @@ function Results({ n, cfg, pick, retry }: {
           : `Isolation ties. Your choice adds ${number(yours.plan.delay - best.plan.delay)} person-minutes × hours of detour burden.`}</p>
       <div className="dispatch-test">
         <div>
-          <label htmlFor="estimate-link">Change estimate</label>
+          <label htmlFor="estimate-link">{tx("Change estimate")}</label>
           <select id="estimate-link" value={road} onChange={e => {
             const id = Number(e.target.value)
             setRoad(id)
@@ -166,25 +169,26 @@ function Results({ n, cfg, pick, retry }: {
         </div>
         {bands.map(({ from, to, winners }) =>
           <div className={hours >= from && hours <= to ? 'band current' : 'band'} key={from}>
-            <span>{from === to ? from : `${from}–${to}`} h</span><span>{names(winners)} first</span>
+            <span>{from === to ? from : `${from}–${to}`} h</span><span>{names(winners)} {tx("first")}</span>
           </div>)}
       </div>
       <details>
-        <summary>How the score works</summary>
-        <p>One resident waiting one hour counts as one person-hour. Each first road gets its best possible remaining order with one crew. Lower isolation wins. If isolation ties, the smaller total detour burden wins. Each hour adds the extra minutes on reachable routes multiplied by their populations. The slider changes just one road for both plans. Your simulator settings stay unchanged.</p>
-        <p><strong>Your order</strong> · {yours.order.map(i => n.roads[i].name).join(' → ')}<br />{calculation(yours.plan)}</p>
+        <summary>{tx("How the score works")}</summary>
+        <p>{tx("One resident waiting one hour counts as one person-hour. Each first road gets its best possible remaining order with one crew. Lower isolation wins. If isolation ties, the smaller total detour burden wins. Each hour adds the extra minutes on reachable routes multiplied by their populations. The slider changes just one road for both plans. Your simulator settings stay unchanged.")}</p>
+        <p><strong>{tx("Your order")}</strong> · {yours.order.map(i => n.roads[i].name).join(' → ')}<br />{calculation(yours.plan)}</p>
         {yours !== best && <p><strong>ReLink</strong> · {best.order.map(i => n.roads[i].name).join(' → ')}<br />{calculation(best.plan)}</p>}
-        {!gap && !matched && <p>Detour burden · Your pick {number(yours.plan.delay)} · ReLink {number(best.plan.delay)} person-minutes × hours</p>}
+        {!gap && !matched && <p>{tx("Detour burden · Your pick")} {number(yours.plan.delay)} · ReLink {number(best.plan.delay)} {tx("person-minutes × hours")}</p>}
       </details>
       <div className="dispatch-bottom">
-        <button className="text" onClick={save}><Download /> Challenge CSV</button>
-        <button className="primary" onClick={retry}><RotateCcw /> Try again</button>
+        <button className="text" onClick={save}><Download /> {tx("Challenge CSV")}</button>
+        <button className="primary" onClick={retry}><RotateCcw /> {tx("Try again")}</button>
       </div>
     </div>
   </>
 }
 
 export function Challenge({ n, cfg }: { n: Network; cfg: Config }) {
+  const tx=useCopy()
   const [selected, select] = useState<number>()
   const [pick, submit] = useState<number>()
   const [hot, setHot] = useState(-1)
@@ -200,15 +204,15 @@ export function Challenge({ n, cfg }: { n: Network; cfg: Config }) {
   return <div className="dispatch" ref={scroll}>
     {pick === undefined ? <>
       <div className="dispatch-board">
-        <p>{n.name} · {n.event}</p>
-        <h3 ref={start} tabIndex={-1}>Which road would you clear?</h3>
-        <p className="dispatch-lead">One crew. {isolated ? number(isolated) + ' people without hospital access.' : 'Everyone has a hospital route.'}</p>
+        <p>{n.name} · {tx(n.event)}</p>
+        <h3 ref={start} tabIndex={-1}>{tx("Which road would you clear?")}</h3>
+        <p className="dispatch-lead">{tx("One crew.")} {isolated ? number(isolated) + tx(' people without hospital access.') : tx('Everyone has a hospital route.')}</p>
         <Diagram n={n} cfg={drill} mask={cfg.mask} hot={hot >= 0 ? hot : selected ?? -1} />
-        <div className="dispatch-key"><span>Blocked</span><span>Selected</span>Simulated population</div>
+        <div className="dispatch-key"><span>{tx("Blocked")}</span><span>{tx("Selected")}</span>{tx("Simulated population")}</div>
       </div>
       <div className="dispatch-panel">
-        <h3>Choose your first road</h3>
-        <p>{isolated ? 'Reconnect people to the hospital as quickly as you can.' : 'Minimise the time people spend on detours.'} ReLink schedules the remaining repairs for both plans.</p>
+        <h3>{tx("Choose your first road")}</h3>
+        <p>{tx(isolated ? 'Reconnect people to the hospital as quickly as you can.' : 'Minimise the time people spend on detours.')} {tx("ReLink schedules the remaining repairs for both plans.")}</p>
         <div className="dispatch-roads" role="group" aria-label="Blocked roads">
           {ids.map(i => {
             const r = n.roads[i]
@@ -216,14 +220,14 @@ export function Challenge({ n, cfg }: { n: Network; cfg: Config }) {
               onMouseEnter={() => setHot(i)} onMouseLeave={() => setHot(-1)}
               onFocus={() => setHot(i)} onBlur={() => setHot(-1)}>
               <span>{code(i)}</span>
-              <span>{r.name}<small>{n.nodes[r.a].name} to {n.nodes[r.b].name}</small></span>
+              <span>{r.name}<small>{n.nodes[r.a].name} {tx("to")} {n.nodes[r.b].name}</small></span>
               <b>{drill.hours[i]} h</b>
               <i>{selected === i && <Check />}</i>
             </button>
           })}
         </div>
         <button className="primary dispatch-lock" disabled={selected === undefined}
-          onClick={() => { setHot(-1); submit(selected) }}>Compare my choice <ArrowRight /></button>
+          onClick={() => { setHot(-1); submit(selected) }}>{tx("Compare my choice")} <ArrowRight /></button>
       </div>
     </> : <Results n={n} cfg={drill} pick={pick} retry={() => { select(undefined); submit(undefined) }} />}
   </div>

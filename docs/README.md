@@ -2,9 +2,13 @@
 
 Start with the [illustrated guide](https://relink-red.vercel.app/guide.html) for the Kinnaur and Pune walkthroughs. The [project README](../README.md) has setup commands, API examples and a code map. This page connects each research question to its original experiment.
 
+## Field evaluation
+
+Start with the [implementation report](FIELD-READINESS.md), [paper draft](PAPER.md), [stress results](field-results.csv), [Nigulsari evidence ledger](NIGULSARI.md) and [pilot workbook](validation/ReLink-Pilot.xlsx).
+
 ## Workspace review
 
-Read the [current technical report](WORKSPACE-REVIEW.md) for the time comparison, emergency trade-off, browser checks, limitations and remaining work.
+Read the [previous technical report](WORKSPACE-REVIEW.md) for the time comparison, emergency trade-off, browser checks, limitations and remaining work.
 
 ## Review Operations
 

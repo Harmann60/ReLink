@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Download, Scan } from 'lucide-react'
 import L from 'leaflet'
@@ -69,66 +70,68 @@ function Routes({ n, cfg, s, site, mask }: Props & { s: Study, site: number, mas
 }
 
 function Finding({ s }: { s: Study }) {
+  const tx=useCopy()
   const { saved, delay, finish, baseline } = s
-  if (!baseline.jobs.length) return <>No closures to compare</>
-  if (saved) return <>{pct(saved, baseline.isolation)} less isolation</>
-  if (delay) return <>{pct(delay, baseline.delay)} less detour burden</>
-  if (finish) return <>Repairs finish {finish} h earlier</>
-  return <>Both plans tie</>
+  if (!baseline.jobs.length) return <>{tx("No closures to compare")}</>
+  if (saved) return <>{pct(saved, baseline.isolation)} {tx("less isolation")}</>
+  if (delay) return <>{pct(delay, baseline.delay)} {tx("less detour burden")}</>
+  if (finish) return <>{tx("Repairs finish")} {finish} {tx("h earlier")}</>
+  return <>{tx("Both plans tie")}</>
 }
 
 function Uncertainty({ n, s }: { n: Network, s: Study }) {
+  const tx=useCopy()
   const losses = s.shifted.filter(t => t.winner === 'Drill')
   return <details className="street-risk">
-    <summary>What if the location is wrong?</summary>
-    <p>Keep both schedules fixed at their {s.sample.percent}% choices and move every blockage together.</p>
+    <summary>{tx("What if the location is wrong?")}</summary>
+    <p>{tx("Keep both schedules fixed at their")} {s.sample.percent}{tx("% choices and move every blockage together.")}</p>
     {s.shifted.map(t => <div className="street-shift" key={t.percent}>
-      <span>Moved to {t.percent}%</span><b>{t.winner === 'Tie' ? 'Tie' : t.winner + ' order wins'}</b>
+      <span>{tx("Moved to")} {t.percent}%</span><b>{t.winner === 'Tie' ? 'Tie' : t.winner + ' order wins'}</b>
     </div>)}
-    <h3>Plan for uncertainty</h3>
+    <h3>{tx("Plan for uncertainty")}</h3>
     <p>{losses.length > 0 && 'The street order can lose its advantage. '}
-      The minimax order limits the worst isolation across all three positions.
-      Ties go to lower worst detour burden, then earlier completion.</p>
+      {tx("The minimax order limits the worst isolation across all three positions. Ties go to lower worst detour burden, then earlier completion.")}</p>
     <table>
-      <thead><tr><th>Order</th><th>Max isolation<small>person-hours</small></th>
-        <th>Max detour<small>person-min × h</small></th><th>Finish</th></tr></thead>
+      <thead><tr><th>{tx("Order")}</th><th>{tx("Max isolation")}<small>{tx("person-hours")}</small></th>
+        <th>{tx("Max detour")}<small>{tx("person-min × h")}</small></th><th>{tx("Finish")}</th></tr></thead>
       <tbody>{[s.drillMax, s.streetMax, s.robust].map((p, i) =>
         <tr key={i}><th>{['Drill', 'Street', 'Minimax'][i]}</th><td>{number(p.isolation)}</td>
           <td>{number(Number((p.delay/60).toFixed(1)))}</td><td>{p.finish} h</td></tr>)}</tbody>
     </table>
-    <h3>Minimax schedule</h3>
+    <h3>{tx("Minimax schedule")}</h3>
     {s.robust.jobs.map(j => <div key={j.road} className="street-job">
-      <span>{j.start}–{j.end} h</span><span>{n.roads[j.road].name}</span><span>Crew {j.crew+1}</span>
+      <span>{j.start}–{j.end} h</span><span>{n.roads[j.road].name}</span><span>{tx("Crew")} {j.crew+1}</span>
     </div>)}
-    <p>Each maximum can occur at a different position. Mixed positions and other locations remain untested.</p>
+    <p>{tx("Each maximum can occur at a different position. Mixed positions and other locations remain untested.")}</p>
   </details>
 }
 
 function CompareOrders({ n, s }: { n: Network, s: Study }) {
+  const tx=useCopy()
   const { baseline: a, revised: b } = s
   const wave = (p: Plan) => firstWave(p).map(i => n.roads[i].name).join(', ') || '—'
   const names = ['Drill order', 'Street order']
   const plans = [a, b]
   return <section className="street-result" aria-label="Plan scores">
     <strong aria-live="polite"><Finding s={s} /></strong>
-    <p>Both orders run on the same directed streets with one blockage per closed corridor. Repair times and populations are simulated.</p>
+    <p>{tx("Both orders run on the same directed streets with one blockage per closed corridor. Repair times and populations are simulated.")}</p>
     <table className="street-scores">
-      <thead><tr><th>Full recovery</th>{names.map(name => <th key={name}>{name}</th>)}</tr></thead>
+      <thead><tr><th>{tx("Full recovery")}</th>{names.map(name => <th key={name}>{name}</th>)}</tr></thead>
       <tbody>
-        <tr><th>Start with</th>{plans.map((p,i) => <td key={i}>{wave(p)}</td>)}</tr>
-        <tr><th>Isolation <small>person-hours</small></th>{plans.map((p,i) => <td key={i}>{number(p.isolation)}</td>)}</tr>
-        <tr><th>Detour burden <small>person-min × h</small></th>{plans.map((p,i) => <td key={i}>{number(Number((p.delay/60).toFixed(1)))}</td>)}</tr>
-        <tr><th>Finish</th>{plans.map((p,i) => <td key={i}>{p.finish} h</td>)}</tr>
+        <tr><th>{tx("Start with")}</th>{plans.map((p,i) => <td key={i}>{wave(p)}</td>)}</tr>
+        <tr><th>{tx("Isolation")} <small>{tx("person-hours")}</small></th>{plans.map((p,i) => <td key={i}>{number(p.isolation)}</td>)}</tr>
+        <tr><th>{tx("Detour burden")} <small>{tx("person-min × h")}</small></th>{plans.map((p,i) => <td key={i}>{number(Number((p.delay/60).toFixed(1)))}</td>)}</tr>
+        <tr><th>{tx("Finish")}</th>{plans.map((p,i) => <td key={i}>{p.finish} h</td>)}</tr>
       </tbody>
     </table>
     <p>{s.saved > 0 && s.delay < 0 ? 'The street order restores access sooner overall, at the cost of more time on detours.' :
       'ReLink minimises isolation first, then detour burden, then the time to finish.'}</p>
     {a.jobs.length > 0 && <Uncertainty n={n} s={s} />}
-    {a.jobs.length > 0 && <details><summary>Full repair schedules</summary>
+    {a.jobs.length > 0 && <details><summary>{tx("Full repair schedules")}</summary>
       {plans.map((plan, i) => <div key={i}>
         <h3>{names[i]}</h3>
         {plan.jobs.map(j => <div key={j.road} className="street-job">
-          <span>{j.start}–{j.end} h</span><span>{n.roads[j.road].name}</span><span>Crew {j.crew+1}</span>
+          <span>{j.start}–{j.end} h</span><span>{n.roads[j.road].name}</span><span>{tx("Crew")} {j.crew+1}</span>
         </div>)}
       </div>)}
     </details>}
@@ -136,6 +139,7 @@ function CompareOrders({ n, s }: { n: Network, s: Study }) {
 }
 
 function Replay({ n, cfg, s }: Props & { s: Study }) {
+  const tx=useCopy()
   const focus = example(n, s)
   const [at, setTime] = useState(focus.at)
   const [site, setSite] = useState(focus.site)
@@ -152,30 +156,31 @@ function Replay({ n, cfg, s }: Props & { s: Study }) {
         </button>)}
       </div>
       <Routes n={n} cfg={cfg} s={s} site={site} mask={(street ? b : a).mask} />
-      <label className="street-clock">Hour {at}
+      <label className="street-clock">{tx("Hour")} {at}
         <input aria-label="Recovery hour" type="range" min={0} max={end} disabled={!end}
           value={at} onChange={e => setTime(+e.target.value)} />
         <span>{end} h</span>
       </label>
       <div className="street-origin">
-        <label>A · From
+        <label>{tx("A · From")}
           <select aria-label="Community" value={site} onChange={e => setSite(+e.target.value)}>
             {s.report.routes.map((r, i) => <option key={r.node} value={i+1}>{r.name}</option>)}
           </select>
         </label>
-        <span>B · {s.report.hospital.name} approach</span>
+        <span>B · {s.report.hospital.name} {tx("approach")}</span>
       </div>
       <p className="street-at" aria-live="polite">
-        {hasIsolation ? 'People without a route' : 'People on detours'} at hour {at} · Drill {number(hasIsolation ? a.isolated : a.detour)}
-        {' · '}Street {number(hasIsolation ? b.isolated : b.detour)}
+        {hasIsolation ? 'People without a route' : 'People on detours'} {tx("at hour")} {at} {tx("· Drill")} {number(hasIsolation ? a.isolated : a.detour)}
+        {' · '}{tx("Street")} {number(hasIsolation ? b.isolated : b.detour)}
       </p>
-      <p>Blue shows the available route. Dashes trace the original path where it differs. A missing route means no path in this extract.</p>
+      <p>{tx("Blue shows the available route. Dashes trace the original path where it differs. A missing route means no path in this extract.")}</p>
     </div>
     <CompareOrders n={n} s={s} />
   </div>
 }
 
 export function StreetTest({ n, cfg }: Props) {
+  const tx=useCopy()
   const [index, select] = useState(1)
   const s = useMemo(() => streetStudy(n, cfg, index), [n, cfg, index])
   const { graph, date, hospital, speed } = s.report
@@ -183,27 +188,20 @@ export function StreetTest({ n, cfg }: Props) {
     <div className="audit-controls">
       <b>{n.event} · {cfg.crews} {cfg.crews === 1 ? 'crew' : 'crews'}</b>
       <div className="audit-toggle" role="group" aria-label="Blockage position along each corridor">
-        Blockage position
+        {tx("Blockage position")}
         <div>{[25, 50, 75].map((x, i) =>
           <button key={x} aria-pressed={index === i} onClick={() => select(i)}>{x}%</button>)}</div>
       </div>
       <button className="street-export" onClick={() => saveCsv(streetCsv(n, cfg, s),
-        ['ReLink', n.preset ?? n.id, 'streets', s.sample.percent].join('-') + '.csv')}><Download /> Export street CSV</button>
+        ['ReLink', n.preset ?? n.id, 'streets', s.sample.percent].join('-') + '.csv')}><Download /> {tx("Export street CSV")}</button>
     </div>
     <Replay n={n} cfg={cfg} s={s} key={index} />
     <div className="street-notes">
-      <p>One segment closes in both directions on each
-        blocked corridor. The drill order assumes whole corridors close. The street order accounts for bypasses.
-        This test leaves the main drill unchanged.</p>
-      <p>{date} · {number(graph.arcs)} directed links · {graph.turns} turn restrictions applied, {graph.skippedTurns.length} skipped.
-        Trips assume {speed} km/h and stop {hospital.gap} m from the hospital marker. Entrance unverified. Simulation only.</p>
-      <section><h3>Reading the comparison</h3>
-        <p>Position follows each corridor from its first endpoint. The nearest distinct mapped segment is used.
-          The map starts at an hour when the street order restores access for the largest individual community
-          ahead of the drill order. If none qualifies, it shows the biggest population-weighted trip improvement or hour zero.</p>
-        <p>Isolation counts people without a route multiplied by hours cut off. Detour burden counts extra minutes
-          to the approach for everyone with a route, multiplied by the hours each detour lasts.
-          The table rounds this measure to one decimal place. It describes potential access. Trips are simulated. The CSV includes exact seconds, repair times and two simpler strategies.</p>
+      <p>{tx("One segment closes in both directions on each blocked corridor. The drill order assumes whole corridors close. The street order accounts for bypasses. This test leaves the main drill unchanged.")}</p>
+      <p>{date} · {number(graph.arcs)} {tx("directed links ·")} {graph.turns} {tx("turn restrictions applied,")} {graph.skippedTurns.length} {tx("skipped. Trips assume")} {speed} {tx("km/h and stop")} {hospital.gap} {tx("m from the hospital marker. Entrance unverified. Simulation only.")}</p>
+      <section><h3>{tx("Reading the comparison")}</h3>
+        <p>{tx("Position follows each corridor from its first endpoint. The nearest distinct mapped segment is used. The map starts at an hour when the street order restores access for the largest individual community ahead of the drill order. If none qualifies, it shows the biggest population-weighted trip improvement or hour zero.")}</p>
+        <p>{tx("Isolation counts people without a route multiplied by hours cut off. Detour burden counts extra minutes to the approach for everyone with a route, multiplied by the hours each detour lasts. The table rounds this measure to one decimal place. It describes potential access. Trips are simulated. The CSV includes exact seconds, repair times and two simpler strategies.")}</p>
       </section>
     </div>
   </div>

@@ -1,6 +1,6 @@
 import { villages as credits } from './villages'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Pause, Play, MapPin, ChevronDown } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Pause, Play, Projector, MapPin, ChevronDown } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -43,10 +43,12 @@ interface Props {
   change: (id: Drill['id']) => void
   challenge?: () => void
   start: () => void
+  present: ()=>void
+  tour: ()=>void
   count: number
 }
 
-export function Masthead({ place, choose, operations, n, mask, scene, isolated, change, challenge, start, count }: Props) {
+export function Masthead({ place, choose, operations, n, mask, scene, isolated, change, challenge, start, count, tour, present }: Props) {
   const hi=useHindi()
   const picker=useRef<HTMLDetailsElement>(null)
   const local = place === 'Nako' || place === 'Chitkul'
@@ -130,7 +132,10 @@ export function Masthead({ place, choose, operations, n, mask, scene, isolated, 
               </details>
             </div>
           </div>
-          {!local && challenge && <button className="decide" onClick={challenge}>{hi?'पहली सड़क खुद चुनें':'Pick the first road'} <ArrowUpRight/></button>}
+          <div className="guided-actions">{!local && challenge && <button className="decide" onClick={challenge}>{hi?'पहली सड़क खुद चुनें':'Pick the first road'} <ArrowUpRight/></button>}
+            <button className="decide" onClick={tour}><Play size={16}/>{hi?'निर्देशित अभ्यास':'Guided exercise'}</button>
+            {snow && !local && <button className="decide" onClick={present}><Projector size={18}/>{hi?'प्रस्तुति':'Present'}</button>}
+          </div>
         </div>
         <div className="scene-strip">
           <div className="folio" role="group" aria-label="Kinnaur">

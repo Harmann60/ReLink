@@ -9,7 +9,7 @@ from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREENS = [(1440, 900), (1366, 768), (820, 1024), (390, 844)]
-ROUTES = ("", "simulator", "operations", "live", "compare", "research", "history",
+ROUTES = ("", "simulator", "operations", "live", "compare", "research", "history", "validation",
           "methodology", "challenge", "field", "streets", "routes")
 
 
@@ -79,7 +79,7 @@ def exercise(page: Page, base: str, dest: Path) -> None:
     page.locator(".ops-commit button").last.click()
     wait_for_map()
     click("हिन्दी")
-    click("Dark theme")
+    click("गहरी थीम")
     assert "89,811.7" in page.locator(".ops-stats").inner_text()
     click("English")
     click("Light theme")
@@ -94,6 +94,11 @@ def exercise(page: Page, base: str, dest: Path) -> None:
     click("Himachal history")
     click("Keep closed")
     page.locator(".record-nav button").last.click()
+    for phrase in ("falling stones", "Sumdo"):
+        assert phrase in page.locator("article").first.inner_text()
+        assert "Pedestrians can cross" not in page.locator("article").first.inner_text()
+        click("Keep closed")
+        page.locator(".record-nav button").last.click()
     assert "Pedestrians can cross" in page.locator("article").first.inner_text()
     page.go_back()
     click("Uncertainty")

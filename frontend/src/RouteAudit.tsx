@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Download, ExternalLink, Scan } from 'lucide-react'
 import L from 'leaflet'
@@ -55,21 +56,17 @@ function AuditMap({ hp, route, index }: { hp: boolean, route: Route, index: numb
 }
 
 function Evidence({ report }: { report: Audit }) {
+  const tx=useCopy()
   const { graph, hospital: h } = report
   return (
     <div className="audit-notes">
       <h3>{h.name}</h3>
-      <p>The <a href={osm(h.road)} target="_blank" rel="noreferrer">road approach</a> is {h.gap} m from
-        the <a href={osm(h.site)} target="_blank" rel="noreferrer">hospital marker</a> and {h.drillOffset} m
-        from the drill marker. {h.gate ? <>The <a href={osm(h.gate)} target="_blank" rel="noreferrer">gate</a> {h.gateGap} m
-        away is tagged private.</> : 'No public entrance was confirmed.'} Verify vehicle access on site.</p>
-      <h3>Origins and travel estimates</h3>
-      <p>Shift measures the distance from the drill point to its road sample. WorldPop {report.populationYear} estimates
-        sum available cells within 400 m, assigning overlaps to the nearest sample.
-        Coverage shows cells with data. Missing cells are excluded. The drill keeps its simulated weights.</p>
+      <p>{tx("The")} <a href={osm(h.road)} target="_blank" rel="noreferrer">{tx("road approach")}</a> {tx("is")} {h.gap} {tx("m from the")} <a href={osm(h.site)} target="_blank" rel="noreferrer">{tx("hospital marker")}</a> {tx("and")} {h.drillOffset} {tx("m from the drill marker.")} {h.gate ? <>{tx("The")} <a href={osm(h.gate)} target="_blank" rel="noreferrer">{tx("gate")}</a> {h.gateGap} {tx("m away is tagged private.")}</> : 'No public entrance was confirmed.'} {tx("Verify vehicle access on site.")}</p>
+      <h3>{tx("Origins and travel estimates")}</h3>
+      <p>{tx("Shift measures the distance from the drill point to its road sample. WorldPop")} {report.populationYear} {tx("estimates sum available cells within 400 m, assigning overlaps to the nearest sample. Coverage shows cells with data. Missing cells are excluded. The drill keeps its simulated weights.")}</p>
       <div className="audit-scroll" role="region" aria-label="Origin comparison" tabIndex={0}>
         <table>
-          <thead><tr><th>Origin</th><th>Shift</th><th>Drill</th><th>WorldPop</th><th>Coverage</th><th>To approach</th><th>Return</th><th>Model</th><th>OSRM in</th></tr></thead>
+          <thead><tr><th>{tx("Origin")}</th><th>{tx("Shift")}</th><th>{tx("Drill")}</th><th>WorldPop</th><th>{tx("Coverage")}</th><th>{tx("To approach")}</th><th>{tx("Return")}</th><th>{tx("Model")}</th><th>{tx("OSRM in")}</th></tr></thead>
           <tbody>{report.routes.map(r => <tr key={r.node}>
             <td><a href={osm(r.node)} target="_blank" rel="noreferrer">{r.name}</a></td>
             <td>{r.offset} m</td><td>{number(r.drillWeight)}</td><td>{number(r.population)}</td><td>{r.covered}/{r.cells}</td>
@@ -78,21 +75,19 @@ function Evidence({ report }: { report: Audit }) {
           </tr>)}</tbody>
         </table>
       </div>
-      <p>At {report.speed} km/h the mean absolute difference from <a href={report.query} target="_blank" rel="noreferrer">OSRM driving estimates</a> is {mins(report.meanErrorSeconds)} across seven inbound trips.
-        Both models use OpenStreetMap. No trips were timed in the field.</p>
-      <h3>Drill corridors</h3>
-      <p>Each row checks consecutive points in the original drill against the road extract.
-        Missing matches may reflect rounding or access restrictions. The last two columns count segments that oppose each direction.</p>
+      <p>{tx("At")} {report.speed} {tx("km/h the mean absolute difference from")} <a href={report.query} target="_blank" rel="noreferrer">{tx("OSRM driving estimates")}</a> {tx("is")} {mins(report.meanErrorSeconds)} {tx("across seven inbound trips. Both models use OpenStreetMap. No trips were timed in the field.")}</p>
+      <h3>{tx("Drill corridors")}</h3>
+      <p>{tx("Each row checks consecutive points in the original drill against the road extract. Missing matches may reflect rounding or access restrictions. The last two columns count segments that oppose each direction.")}</p>
       <div className="audit-scroll" role="region" aria-label="Corridor comparison" tabIndex={0}>
         <table>
-          <thead><tr><th>Corridor</th><th>Segments</th><th>Unmatched</th><th>Against A → B</th><th>Against B → A</th></tr></thead>
+          <thead><tr><th>{tx("Corridor")}</th><th>{tx("Segments")}</th><th>{tx("Unmatched")}</th><th>{tx("Against A → B")}</th><th>{tx("Against B → A")}</th></tr></thead>
           <tbody>{report.corridors.map(r => <tr key={r.name}><td>{r.name}</td>
             <td>{r.segments}</td><td>{r.unmatched}</td><td>{r.againstAB}</td><td>{r.againstBA}</td>
           </tr>)}</tbody>
         </table>
       </div>
-      <p>{report.date} · {number(graph.nodes)} road nodes, {number(graph.arcs)} directed links, {graph.turns} turn restrictions applied,
-        {' '}{graph.skippedTurns.length} skipped. All repair hours are estimates.</p>
+      <p>{report.date} · {number(graph.nodes)} {tx("road nodes,")} {number(graph.arcs)} {tx("directed links,")} {graph.turns} {tx("turn restrictions applied,")}
+        {' '}{graph.skippedTurns.length} {tx("skipped. All repair hours are estimates.")}</p>
       <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors · ODbL</a> ·
         {' '}<a href="https://doi.org/10.5258/SOTON/WP00645" target="_blank" rel="noreferrer">WorldPop &amp; CIESIN</a> ·
         {' '}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
@@ -101,6 +96,7 @@ function Evidence({ report }: { report: Audit }) {
 }
 
 export function RouteAudit({ n, cfg }: { n: Network, cfg: Config }) {
+  const tx=useCopy()
   const hp = n.id === 'kalpa'
   const report: Audit = hp ? cases.kalpa : cases.pune
   const [origin, setOrigin] = useState(hp ? 1 : 0)
@@ -111,20 +107,20 @@ export function RouteAudit({ n, cfg }: { n: Network, cfg: Config }) {
   const extra = choice.metres === null ? null : choice.metres - route.metres
   return <>
     <div className="field-nav audit-nav">
-      <button aria-pressed={!notes} onClick={() => setNotes(false)}>Bypass test</button>
-      <button aria-pressed={notes} onClick={() => setNotes(true)}>Evidence</button>
-      <button onClick={() => saveCsv(auditCsv(report, cfg, n), 'ReLink-' + n.id + '-audit.csv')}><Download /> Audit CSV</button>
+      <button aria-pressed={!notes} onClick={() => setNotes(false)}>{tx("Bypass test")}</button>
+      <button aria-pressed={notes} onClick={() => setNotes(true)}>{tx("Evidence")}</button>
+      <button onClick={() => saveCsv(auditCsv(report, cfg, n), 'ReLink-' + n.id + '-audit.csv')}><Download /> {tx("Audit CSV")}</button>
     </div>
     <div className="dlg-content audit" key={String(notes)}>
       {notes ? <Evidence report={report} /> : <>
         <div className="audit-controls">
-          <label>From
+          <label>{tx("From")}
             <select aria-label="Route origin" value={origin} onChange={e => setOrigin(+e.target.value)}>
               {report.routes.map((r, i) => <option key={r.node} value={i}>{r.name}</option>)}
             </select>
           </label>
           <div className="audit-toggle" role="group" aria-label="Block one segment along the route">
-            Block at
+            {tx("Block at")}
             <div>{route.samples.map((s, i) =>
               <button key={s.percent} aria-pressed={index === i} onClick={() => setIndex(i)}>{s.percent}%</button>
             )}</div>
@@ -133,21 +129,19 @@ export function RouteAudit({ n, cfg }: { n: Network, cfg: Config }) {
         <div className="audit-grid">
           <AuditMap hp={hp} route={route} index={index} />
           <div className="audit-reading" aria-live="polite">
-            <span>A → B &nbsp; {report.hospital.name} approach</span>
+            <span>{tx("A → B")} {report.hospital.name} {tx("approach")}</span>
             <strong>{extra === null ? 'No bypass found' : extra === 0 ? 'Same distance' : km(extra) + ' farther'}</strong>
-            <div className="audit-row"><i />Original route <b>{km(route.metres)}</b></div>
-            <div className="audit-row"><i className="bypass" />Bypass <b>{choice.metres === null ? '—' : km(choice.metres)}</b></div>
+            <div className="audit-row"><i />{tx("Original route")} <b>{km(route.metres)}</b></div>
+            <div className="audit-row"><i className="bypass" />{tx("Bypass")} <b>{choice.metres === null ? '—' : km(choice.metres)}</b></div>
             <p>{extra === null ? 'No route inside this extract. Roads outside its boundary may still connect.' :
               'The bypass avoids the marked segment in both directions.'}</p>
-            <p>At {report.speed} km/h, the original trip takes {mins(route.seconds)}.
-              OSRM estimates {mins(route.reference[1])}.</p>
+            <p>{tx("At")} {report.speed} {tx("km/h, the original trip takes")} {mins(route.seconds)}{tx(". OSRM estimates")} {mins(route.reference[1])}.</p>
             <p>{route.back === null ? 'Return route missing here. OSRM finds a route back.' :
               'Return distance before closure is ' + km(route.back) + '.'}</p>
-            <a href={osm(choice.way, 'way')} target="_blank" rel="noreferrer">Inspect blocked road <ExternalLink size={13} /></a>
+            <a href={osm(choice.way, 'way')} target="_blank" rel="noreferrer">{tx("Inspect blocked road")} <ExternalLink size={13} /></a>
           </div>
         </div>
-        <p className="audit-disclosure">Routes stop at the road, {report.hospital.gap} m from the mapped hospital.
-          Entrance unverified. This single closure is separate from your drill.</p>
+        <p className="audit-disclosure">{tx("Routes stop at the road,")} {report.hospital.gap} {tx("m from the mapped hospital. Entrance unverified. This single closure is separate from your drill.")}</p>
       </>}
     </div>
   </>

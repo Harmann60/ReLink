@@ -15,7 +15,7 @@ export function Brief({ n,s,plan,access,hour,mask,working,mode,best }: {
     <div className="brief-note">{n.event} · Hour {hour} · {mode} · Planning window {s.at}–{plan.until} h</div>
     <div className="brief-grid">
       <LiveMap n={n} area={s.area} mask={mask} hospitals={s.hospitals} access={access}
-        layer="Heatmap" angle={0} focus={-1} highlight={-1} working={working}/>
+        layer="Heatmap" focus={-1} highlight={-1} working={working}/>
       <div>
         <h3>{number(access.isolated)} people isolated</h3>
         <p>At hour {hour}, {s.area.roads.filter(i=>mask & (1<<i)).length} roads remain blocked. Red dashes indicate closures.</p>

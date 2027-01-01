@@ -1,0 +1,17 @@
+@font-face{font-family:'Inter Variable';font-weight:100 900;font-display:swap;src:url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2')}
+*{box-sizing:border-box}
+body{background:#0c2335;color:white;font:1.1rem/1.5 'Inter Variable',sans-serif}
+main{width:min(88vw,500px);margin:auto;padding:5svh 0}
+.place{display:flex;align-items:center;gap:1.2rem;color:#d2e1eb}
+strong,h1{font:700 2rem/1 Mukta,sans-serif;letter-spacing:-.04em;color:white}
+h1{font-size:clamp(2.7rem,12vw,4.3rem);margin:12svh 0 1rem;text-wrap:balance}
+p{color:#dae6f0}
+.choices{margin:2rem 0;display:grid;gap:16px}
+button{background:transparent;color:inherit;border:1px solid #91aaba;display:flex;justify-content:space-between;align-items:center;gap:.5rem;
+font:600 1.17rem/1.35 'Inter Variable',sans-serif;padding:1.25rem 1rem;border-radius:6px;cursor:pointer;text-align:left}
+button b{font-weight:500;white-space:nowrap}
+button[aria-pressed=true]{background:#ff945a;color:#091e31;border-color:transparent}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+button:disabled{cursor:default}
+.choices small{display:block;font-size:.9rem;font-weight:450;line-height:1.45;margin-top:6px}
+@media(max-height:720px){h1{margin-top:6svh}.choices{margin:1.3rem 0}}

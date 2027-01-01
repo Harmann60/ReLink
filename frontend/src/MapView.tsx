@@ -1,3 +1,4 @@
+import {useText as useCopy} from './locale'
 import { useMemo, useRef, useState, memo, useLayoutEffect, type PointerEvent } from 'react'
 import { contours } from 'd3-contour'
 import { geoPath } from 'd3-geo'
@@ -174,6 +175,7 @@ export function MapView({
   hot: number
   setHot: (i: number) => void
 }) {
+  const tx=useCopy()
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState([0, 0])
   const [hospital, showHospital] = useState(false)
@@ -335,7 +337,7 @@ export function MapView({
       </svg>
       <div className="map-tag">
         <span />
-        Simulated network
+        {tx("Simulated network")}
       </div>
       <div className="zoom">
         <button title="Zoom in" disabled={zoom >= 2.5} onClick={() => changeZoom(zoom + 0.5)}>
@@ -360,12 +362,12 @@ export function MapView({
             <X size={15} />
           </button>
           <b>{n.nodes[0].name}</b>
-          <p>Hospital access point</p>
+          <p>{tx("Hospital access point")}</p>
         </aside>
       )}
       {hot >= 0 && !selected && (
         <div className="hover-info">
-          {code(hot)} · {n.roads[hot].name} · {cfg.hours[hot]} h repair
+          {code(hot)} · {n.roads[hot].name} · {cfg.hours[hot]} {tx("h repair")}
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-[![ReLink · Kalpa, Himachal Pradesh. A road recovery exercise.](docs/images/relink.jpg)](docs/WORKSPACE-REVIEW.md)
+[![ReLink · Kalpa, Himachal Pradesh. A road recovery exercise.](docs/images/relink.jpg)](docs/FIELD-READINESS.md)
 
 [**Open ReLink**](https://relink-red.vercel.app/) · [Illustrated guide](https://relink-red.vercel.app/guide.html) · [Download the offline simulator](https://raw.githubusercontent.com/Harmann60/ReLink/main/ReLink.html) · [Photo credits](#map-data-and-limitations)
 
@@ -11,9 +11,49 @@ Snow has blocked four roads near Kalpa. One crew is available. A two-hour job lo
 > [!IMPORTANT]
 > ReLink is a classroom research prototype. The mapped drills use real road geometry. The disruptions, hospital access points, population weights and durations are simulated. Do not use these results for emergency dispatch.
 
+## Downloads and packages
+
+[**Classroom edition v0.1.0**](https://github.com/Harmann60/ReLink/releases/tag/v0.1.0) · [Download the classroom ZIP](https://github.com/Harmann60/ReLink/releases/download/v0.1.0/ReLink-v0.1.0-classroom.zip) · [Standalone HTML](https://github.com/Harmann60/ReLink/releases/download/v0.1.0/ReLink-v0.1.0.html)
+
+Extract the ZIP and open **ReLink.html** for the film, simulation and offline vote. The standalone file runs the simulator without the film. To host the voting server with Docker, see [GitHub Packages](https://github.com/Harmann60/ReLink/pkgs/container/relink) and the [setup guide](docs/RELEASES.md).
+
+## Present to a class
+
+On the Kalpa screen, choose **Present**. The opening film pauses at 0:42 for a phone vote or show of hands. Close the vote to compare the shortest-repair rule and ReLink on synchronised maps. Continue the film or open the simulator. [Run the presentation on Wi-Fi or offline](docs/PRESENTATION.md). The phone vote needs the included local server or a configured shared database on Vercel.
+
+## Follow the snowplough in 3D
+
+Choose **Kalpa → Start simulation → 3D terrain → Follow C1**. Pause at hour 1.5, when Peo town road is half clear. Step to hour 3 and select **Reckong Peo** to see the hospital route that just reopened. The elevation grid and road geometry are real. Snow cover and crew movement are simulated. [Try the live closure and explore the data sources](docs/TERRAIN.md).
+
+## A two-minute demonstration
+
+Use the review build or open [ReLink.html](ReLink.html) offline. Select **Guided exercise** under the Kalpa headline. Choose one of the two jobs the snowplough can reach, watch the hospital route return, then compare the Chungling emergency and a breakdown. **Take control** opens the current scenario in a separate Operations draft. Regular drafts stay available. The tour waits for the decision and starts paused when reduced motion is enabled.
+
+![A live calculation showing the change in Chungling’s wait and the extra isolation elsewhere](docs/images/guided.jpg)
+
+| Kalpa exercise | Finish | Chungling waits | Person-hours |
+|---|---:|---:|---:|
+| Simulator, immediate arrival | 12 h | 12 h | 43,780.0 |
+| Operations, least isolation | 15 h | 15 h | 52,855.2 |
+| Operations, emergency first | 15 h 25 min | 5 h 20 min | 76,271.7 |
+
+The same four clearances include four hours at Kalpa bends. The extra three hours in the middle row are 20 minutes of driving, 40 minutes of inspection and two hours of crew rest. The emergency plan gives Chungling access 9 h 40 min earlier at a cost of 23,416.5 more person-hours across the network. [Check all 24 orders independently](scripts/independent_kalpa.py).
+
+## Evidence for review
+
+Open **Research lab → Validation** in the review build or this branch’s offline file. Read six reports about the September 2023 Nigulsari landslide and record what was known at each publication time. Then try **Compare repair orders** to freeze a forecast and test it against a separate completion log. The built-in comparison uses synthetic Kalpa data. The Nigulsari reports cannot establish how an alternative repair schedule would have performed.
+
+[Walk through both exercises and the JSON templates](docs/validation/REPLAY.md)
+
+- [Research draft](docs/PAPER.md) · [Implementation report and before/after screenshots](docs/FIELD-READINESS.md)
+- [Nigulsari evidence ledger](docs/NIGULSARI.md) · [Pilot workbook](docs/validation/ReLink-Pilot.xlsx) · [Engineer interview and evaluation method](docs/validation/README.md)
+- [Raw stress study](docs/field-results.csv) · [Scenario definitions](frontend/scripts/field-review.ts) · [Reproduction check](scripts/check_field_results.py)
+
+Across 20 deliberately varied scenarios, least isolation beat shortest repair in 13 feasible pairs and tied in three. Four pairs were excluded for infeasibility. Against gain per hour, the counts were two wins, thirteen ties and five exclusions. The search considers those baselines and is judged on its own objective. These are internal consistency checks. The data do not establish real-world impact.
+
 ## Try the Kinnaur exercise
 
-[Technical report](docs/WORKSPACE-REVIEW.md) · [Earlier interface walkthrough](docs/images/walkthrough.mp4) · [Operations handbook](docs/OPERATIONS.md) · [Evidence and map sources](docs/SOURCES.md) · [Field review kit](docs/validation/README.md)
+[Technical report](docs/FIELD-READINESS.md) · [Earlier interface walkthrough](docs/images/walkthrough.mp4) · [Operations handbook](docs/OPERATIONS.md) · [Evidence and map sources](docs/SOURCES.md) · [Field review kit](docs/validation/README.md)
 
 Start on Kalpa and choose **Operations** in the top menu. Nako and Chitkul have their own photographs and road exercises. Choose Sangla, Pooh or Pune in the exercise menu. These are separate local models. All photos are credited [below](#map-data-and-limitations).
 
@@ -29,11 +69,11 @@ The Operations model adds crew travel, starting points, shifts, resources, inspe
 
 | Open | Try this |
 |---|---|
-| Simulator | Start the snow exercise. Switch between the street map and diagram, trace a route and step through repairs. |
+| Simulator | Start the snow exercise. Switch between the street map, diagram and 3D terrain, trace a route and step through repairs. |
 | Operations | Press **Setup** if the editor is closed. Select a road, test another first choice, then compare waits. Pause during a job and choose a stop before pressing **Replan**. |
 | Live drill | Add a new closure during playback or explore an alternative hospital. This exercise uses its own clock. |
 | Compare | Compare the introductory plans and replay the hour of the largest gap. Operations has its own **Compare** tab for constrained schedules. |
-| Research lab | Expand **Operations benchmarks**, choose a reference policy and download raw results. Open **Himachal history** to examine a report before seeing the next observation. |
+| Research lab | Use **Fairness** or **Uncertainty** to open a linked Operations view. Return with **Research lab**. Expand **Operations benchmarks**, choose a reference policy and download raw results. Use **Himachal history** for a retrospective walkthrough or **Validation** for the timed evidence exercise and repair-order comparisons. |
 | Methodology | Check the assumptions behind the 12-hour and 15-hour results and inspect the source register. |
 
 The address bar preserves the workspace and common scenario inputs. Operations also restores drafts in the current tab. Use **Files → Report JSON** to move a complete Operations exercise between devices. Location links alone do not contain private edits or incident logs.
@@ -312,7 +352,7 @@ flowchart TD
 | Python solver | [FastAPI endpoints](backend/api.py), [NetworkX routing](backend/network.py), [offline data compiler](backend/build_data.py) |
 | Deployment | [Vercel routing](vercel.json) for the Vite frontend and Python API |
 
-The [workspace review](docs/WORKSPACE-REVIEW.md) follows one exercise from a photo to a road decision. It includes the algorithm, failure cases, project evidence and browser review. The new entry points are [navigation](frontend/src/navigation.ts), [scenario reconciliation](frontend/src/ops/bridge.ts), [operations](frontend/src/ops/Operations.tsx), [historical records](frontend/src/Evidence.tsx), [incident import](frontend/src/incident.ts) and [language support](frontend/src/locale.tsx).
+The [workspace review](docs/FIELD-READINESS.md) follows one exercise from a photo to a road decision. It includes the algorithm, failure cases, project evidence and browser review. The new entry points are [navigation](frontend/src/navigation.ts), [scenario reconciliation](frontend/src/ops/bridge.ts), [operations](frontend/src/ops/Operations.tsx), [historical records](frontend/src/Evidence.tsx), [incident import](frontend/src/incident.ts) and [language support](frontend/src/locale.tsx).
 
 ## Testing and rebuilding
 
@@ -322,6 +362,7 @@ From the repository root, with the virtual environment active and frontend depen
 python -m unittest discover -s tests -v
 npm --prefix frontend test
 python scripts/check_results.py
+python scripts/check_field_results.py
 python scripts/check_challenge.py
 python scripts/check_live.py
 python scripts/check_operations.py
@@ -338,9 +379,12 @@ For optional browser tests, use an environment that already has Python Playwrigh
 ```bash
 python scripts/check_workspaces.py
 python scripts/check_workspaces.py --offline
+python scripts/check_validation.py
 ```
 
-The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 100 frontend tests, 44 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+The [guide tests](tests/test_guide.py) check chapter links, illustrations, API examples and the winter score breakdown. The [cross-language checker](scripts/check_results.py) compares schedules and access events across different closures, crew counts and repair estimates. The current suite includes 122 frontend tests, 52 Python tests, 456 full plan checks and 114 lookahead comparisons across 114 deterministic cases, plus 126 benchmark plan checks. The field study verifies 35 cases and 1,120 paired trials across Python and TypeScript. The [technical audit](docs/TECHNICAL-AUDIT.md) and [first milestone report](docs/M1-REPORT.md) document earlier findings and verification work.
+
+GitHub counts the source files by language. [The repository rule](.gitattributes) marks only the generated root `ReLink.html` as a build product. The file bundles the app, fonts, photographs and maps for offline use. Keep it in sync with the build.
 
 To build the simulator and the self-contained guide without changing any scenario data, run the commands below. Open `frontend/dist/guide.html` directly or visit [the local guide](http://127.0.0.1:8000/guide.html) with FastAPI running. Without a local guide build, the Python service redirects that path to the hosted guide.
 
